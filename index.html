@@ -4245,7 +4245,27 @@
                 const ppnSatuan = qty > 0 ? Math.round((ppn + pph) / qty) : 0;
                 const hargaSatuanPlusPpn = qty > 0 ? Math.round((totalHargaSatuan + ppn) / qty) : hargaSatuan;
                 const ppnKeseluruhan = ppn + pph + pph05;
-                const totalBersih = Number(t.totalBersih || (totalHargaSatuan + ppn - pph) || 0);
+                const vendor = String(t.vendor || t.penerima || '').trim();
+                const textGabungan = `${t.uraian || t.transaksi || ''} ${t.kategori || ''} ${t.kelompok || ''} ${vendor}`.toLowerCase();
+
+                let groupName = '';
+                if (textGabungan.includes('tendik') || textGabungan.includes('tenaga kependidikan') || textGabungan.includes('kebersihan') || textGabungan.includes('penjaga')) {
+                    groupName = 'Honor Tenaga Kependidikan';
+                } else if (textGabungan.includes('pramuka')) {
+                    groupName = 'Instruktur Ektrakurikuler Pramuka';
+                } else if (textGabungan.includes('futsal')) {
+                    groupName = 'Instruktur Ektrakurikuler Futsal';
+                } else {
+                    groupName = vendor ? `Vendor: ${vendor}` : 'Vendor: Lainnya';
+                }
+
+                const isHonor = groupName === 'Honor Tenaga Kependidikan'
+                    || groupName === 'Instruktur Ektrakurikuler Pramuka'
+                    || groupName === 'Instruktur Ektrakurikuler Futsal';
+
+                const totalBersih = isHonor
+                    ? totalHargaSatuan
+                    : Number(t.totalBersih || (totalHargaSatuan + ppn - pph) || 0);
                 const rkasVal = t.rkas > 0 ? Number(t.rkas) : totalHargaSatuan;
 
                 const blnVals = months.map((m, mi) => {
@@ -4261,20 +4281,6 @@
                 sumPpnKeseluruhan += ppnKeseluruhan;
                 sumNetto += totalBersih;
                 sumRkas += rkasVal;
-
-                const vendor = String(t.vendor || t.penerima || '').trim();
-                const textGabungan = `${t.uraian || t.transaksi || ''} ${t.kategori || ''} ${t.kelompok || ''} ${vendor}`.toLowerCase();
-
-                let groupName = '';
-                if (textGabungan.includes('tendik') || textGabungan.includes('tenaga kependidikan') || textGabungan.includes('kebersihan') || textGabungan.includes('penjaga')) {
-                    groupName = 'Honor Tenaga Kependidikan';
-                } else if (textGabungan.includes('pramuka')) {
-                    groupName = 'Instruktur Ektrakurikuler Pramuka';
-                } else if (textGabungan.includes('futsal')) {
-                    groupName = 'Instruktur Ektrakurikuler Futsal';
-                } else {
-                    groupName = vendor ? `Vendor: ${vendor}` : 'Vendor: Lainnya';
-                }
 
                 if (!groups[groupName]) groups[groupName] = [];
                 groups[groupName].push({
