@@ -1526,6 +1526,8 @@
                 let res;
                 if (IS_GAS) {
                     res = await gasCall('verifyLogin', user, pass);
+                } else if (GAS_API_URL) {
+                    res = await callGasApi('verifyLogin', { username: user, password: pass });
                 } else {
                     res = (user === 'admin' && pass === 'srengseng01')
                         ? { ok: true, role: 'admin', nama: 'Administrator' }
@@ -1567,12 +1569,14 @@
             const tbody = document.getElementById('users-tbody');
             if (!tbody || isViewerRole()) return;
             try {
-                const list = IS_GAS ? await gasCall('getUsersList') : [];
+                let list = [];
+                if (IS_GAS) {
+                    list = await gasCall('getUsersList');
+                } else if (GAS_API_URL) {
+                    const res = await callGasApi('getUsersList');
+                    list = res && res.users ? res.users : [];
+                }
                 renderUsersTable(list || []);
-            } catch (err) {
-                tbody.innerHTML = `<tr><td colspan="5" class="px-3 py-4 text-center text-red-500 text-xs">Gagal memuat user: ${escapeHtml(err.message || err)}</td></tr>`;
-            }
-        }
 
         function renderUsersTable(list) {
             const tbody = document.getElementById('users-tbody');
@@ -1607,12 +1611,10 @@
             const username = document.getElementById('usr-username').value.trim();
             const password = document.getElementById('usr-password').value.trim();
             const role = document.getElementById('usr-role').value;
-            if (!IS_GAS) {
-                showToast('Fitur tambah user hanya aktif saat dijalankan di Google Apps Script.');
-                return;
-            }
             try {
-                const res = await gasCall('addAppUser', { nama, username, password, role });
+                const res = IS_GAS
+                    ? await gasCall('addAppUser', { nama, username, password, role })
+                    : await callGasApi('addAppUser', { user: { nama, username, password, role } });
                 if (res && res.ok) {
                     renderUsersTable(res.users || []);
                     e.target.reset();
@@ -1623,13 +1625,12 @@
             } catch (err) {
                 alert('Error: ' + (err.message || err));
             }
-        }
 
         async function handleDeleteUser(username) {
-            if (isViewerRole()) return;
-            if (!confirm(`Hapus user "${username}"?`)) return;
             try {
-                const res = await gasCall('deleteAppUser', username);
+                const res = IS_GAS
+                    ? await gasCall('deleteAppUser', username)
+                    : await callGasApi('deleteAppUser', { username });
                 if (res && res.ok) {
                     renderUsersTable(res.users || []);
                     showToast(`User "${username}" berhasil dihapus.`);
