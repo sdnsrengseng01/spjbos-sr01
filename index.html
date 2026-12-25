@@ -4194,84 +4194,149 @@
             if (!thead || !tbody) return;
 
             thead.innerHTML = `
-                <tr class="bg-slate-100 text-slate-900 font-bold text-center">
-                    <th rowspan="2" class="border border-slate-800 px-2 py-2 w-10">No</th>
-                    <th rowspan="2" class="border border-slate-800 px-2 py-2 min-w-[200px]">Uraian Transaksi</th>
-                    <th rowspan="2" class="border border-slate-800 px-2 py-2 min-w-[120px]">Vendor / Penerima</th>
-                    <th rowspan="2" class="border border-slate-800 px-2 py-2 w-24">RKAS / AKB</th>
-                    <th rowspan="2" class="border border-slate-800 px-2 py-2 w-24">Qty</th>
-                    <th rowspan="2" class="border border-slate-800 px-2 py-2 w-24">Harga</th>
-                    <th rowspan="2" class="border border-slate-800 px-2 py-2 w-28">Bruto</th>
-                    <th rowspan="2" class="border border-slate-800 px-2 py-2 w-24">PPN</th>
-                    <th rowspan="2" class="border border-slate-800 px-2 py-2 w-24">PPh</th>
-                    <th rowspan="2" class="border border-slate-800 px-2 py-2 w-28">Netto</th>
-                    <th colspan="3" class="border border-slate-800 px-2 py-1.5">Realisasi Bulan (${tw})</th>
-                </tr>
-                <tr class="bg-slate-100 text-slate-900 font-bold text-center">
-                    <th class="border border-slate-800 px-2 py-1.5 w-24">${months[0]}</th>
-                    <th class="border border-slate-800 px-2 py-1.5 w-24">${months[1]}</th>
-                    <th class="border border-slate-800 px-2 py-1.5 w-24">${months[2]}</th>
+                <tr class="bg-brand-800 text-white font-bold text-center align-middle">
+                    <th class="border border-brand-700 px-2 py-2.5 w-10">No</th>
+                    <th class="border border-brand-700 px-3 py-2.5 min-w-[260px]">Transaksi</th>
+                    <th class="border border-brand-700 px-2 py-2.5 w-12">Qty</th>
+                    <th class="border border-brand-700 px-2 py-2.5 w-16">Satuan</th>
+                    <th class="border border-brand-700 px-2 py-2.5">Harga<br>Satuan</th>
+                    <th class="border border-brand-700 px-2 py-2.5">TOTAL<br>HARGA<br>SATUAN</th>
+                    <th class="border border-brand-700 px-2 py-2.5">PPN/<br>PPh<br>Satuan</th>
+                    <th class="border border-brand-700 px-2 py-2.5">TOTAL<br>PPN</th>
+                    <th class="border border-brand-700 px-2 py-2.5">PPH<br>0,5%</th>
+                    <th class="border border-brand-700 px-2 py-2.5">Harga<br>Satuan +<br>PPN</th>
+                    <th class="border border-brand-700 px-2 py-2.5">PPN<br>Keseluruhan</th>
+                    <th class="border border-brand-700 px-2 py-2.5">Total</th>
+                    <th class="border border-brand-700 px-2 py-2.5">${months[0]}</th>
+                    <th class="border border-brand-700 px-2 py-2.5">${months[1]}</th>
+                    <th class="border border-brand-700 px-2 py-2.5">${months[2]}</th>
+                    <th class="border border-brand-700 px-2 py-2.5">RKAS/AKB</th>
                 </tr>
             `;
 
             if (!rows.length) {
-                tbody.innerHTML = `<tr><td colspan="13" class="border border-slate-800 px-4 py-8 text-center text-slate-500 italic">Belum ada data transaksi belanja pada ${tw}. Silakan tambahkan di menu Transaksi Belanja (SPJ).</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="16" class="border border-slate-300 px-4 py-8 text-center text-slate-500 italic">Belum ada data transaksi belanja pada ${tw}.</td></tr>`;
                 return;
             }
 
-            let sumRkas = 0, sumBruto = 0, sumPpn = 0, sumPph = 0, sumNetto = 0;
+            let sumTotalHargaSatuan = 0;
+            let sumTotalPpn = 0;
+            let sumPph05 = 0;
+            let sumPpnKeseluruhan = 0;
+            let sumNetto = 0;
+            let sumRkas = 0;
             const sumBulan = [0, 0, 0];
 
-            const fmt = (n) => n ? Math.round(Number(n)).toLocaleString('id-ID') : '-';
+            const fmt = (n) => {
+                const val = Math.round(Number(n) || 0);
+                return val === 0 ? '' : val.toLocaleString('id-ID');
+            };
 
-            const bodyHtml = rows.map((t, idx) => {
-                const rkasVal = t.rkas > 0 ? t.rkas : t.subtotal;
-                sumRkas += rkasVal;
-                sumBruto += t.subtotal;
-                sumPpn += t.ppnNom;
-                sumPph += t.pphNom;
-                sumNetto += t.totalBersih;
+            // Kelompokkan transaksi berdasarkan kategori / vendor
+            const groups = {};
+            rows.forEach(t => {
+                const qty = Number(t.qty || t.volume || 1);
+                const hargaSatuan = Number(t.hargaSatuan || t.harga || (qty > 0 ? t.subtotal / qty : t.subtotal) || 0);
+                const totalHargaSatuan = Number(t.subtotal || (qty * hargaSatuan) || 0);
+                const ppn = Number(t.ppnNom || 0);
+                const pph = Number(t.pphNom || 0);
+                const pph05 = Number(t.pph05 || 0);
+                const ppnSatuan = qty > 0 ? Math.round((ppn + pph) / qty) : 0;
+                const hargaSatuanPlusPpn = qty > 0 ? Math.round((totalHargaSatuan + ppn) / qty) : hargaSatuan;
+                const ppnKeseluruhan = ppn + pph + pph05;
+                const totalBersih = Number(t.totalBersih || (totalHargaSatuan + ppn - pph) || 0);
+                const rkasVal = t.rkas > 0 ? Number(t.rkas) : totalHargaSatuan;
 
                 const blnVals = months.map((m, mi) => {
                     const isMatch = String(t.bulan || '').trim().toLowerCase() === m.toLowerCase();
-                    const v = isMatch ? t.totalBersih : 0;
+                    const v = isMatch ? totalBersih : 0;
                     sumBulan[mi] += v;
                     return v;
                 });
 
-                return `
-                    <tr class="hover:bg-slate-50">
-                        <td class="border border-slate-800 px-2 py-1.5 text-center">${idx + 1}</td>
-                        <td class="border border-slate-800 px-2 py-1.5 font-medium">${escapeHtml(t.uraian)}</td>
-                        <td class="border border-slate-800 px-2 py-1.5">${escapeHtml(t.vendor)}</td>
-                        <td class="border border-slate-800 px-2 py-1.5 text-right tabular-nums">${fmt(rkasVal)}</td>
-                        <td class="border border-slate-800 px-2 py-1.5 text-center">${escapeHtml(t.qty)} ${escapeHtml(t.satuan)}</td>
-                        <td class="border border-slate-800 px-2 py-1.5 text-right tabular-nums">${fmt(t.harga)}</td>
-                        <td class="border border-slate-800 px-2 py-1.5 text-right tabular-nums">${fmt(t.subtotal)}</td>
-                        <td class="border border-slate-800 px-2 py-1.5 text-right tabular-nums text-amber-700">${t.ppnNom ? fmt(t.ppnNom) : '-'}</td>
-                        <td class="border border-slate-800 px-2 py-1.5 text-right tabular-nums text-red-700">${t.pphNom ? fmt(t.pphNom) : '-'}</td>
-                        <td class="border border-slate-800 px-2 py-1.5 text-right tabular-nums font-bold text-slate-900">${fmt(t.totalBersih)}</td>
-                        <td class="border border-slate-800 px-2 py-1.5 text-right tabular-nums">${blnVals[0] ? fmt(blnVals[0]) : '-'}</td>
-                        <td class="border border-slate-800 px-2 py-1.5 text-right tabular-nums">${blnVals[1] ? fmt(blnVals[1]) : '-'}</td>
-                        <td class="border border-slate-800 px-2 py-1.5 text-right tabular-nums">${blnVals[2] ? fmt(blnVals[2]) : '-'}</td>
-                    </tr>`;
-            }).join('');
+                sumTotalHargaSatuan += totalHargaSatuan;
+                sumTotalPpn += ppn;
+                sumPph05 += pph05;
+                sumPpnKeseluruhan += ppnKeseluruhan;
+                sumNetto += totalBersih;
+                sumRkas += rkasVal;
 
-            const totalRow = `
-                <tr class="bg-slate-200 font-extrabold text-slate-900">
-                    <td colspan="3" class="border border-slate-800 px-2 py-2 text-center uppercase">JUMLAH TOTAL (${tw})</td>
-                    <td class="border border-slate-800 px-2 py-2 text-right tabular-nums">${fmt(sumRkas)}</td>
-                    <td colspan="2" class="border border-slate-800 px-2 py-2"></td>
-                    <td class="border border-slate-800 px-2 py-2 text-right tabular-nums">${fmt(sumBruto)}</td>
-                    <td class="border border-slate-800 px-2 py-2 text-right tabular-nums">${fmt(sumPpn)}</td>
-                    <td class="border border-slate-800 px-2 py-2 text-right tabular-nums">${fmt(sumPph)}</td>
-                    <td class="border border-slate-800 px-2 py-2 text-right tabular-nums">${fmt(sumNetto)}</td>
-                    <td class="border border-slate-800 px-2 py-2 text-right tabular-nums">${fmt(sumBulan[0])}</td>
-                    <td class="border border-slate-800 px-2 py-2 text-right tabular-nums">${fmt(sumBulan[1])}</td>
-                    <td class="border border-slate-800 px-2 py-2 text-right tabular-nums">${fmt(sumBulan[2])}</td>
-                </tr>`;
+                const vendor = String(t.vendor || t.penerima || '').trim();
+                const groupName = t.kelompok || t.kategori || (vendor ? `Belanja Vendor: ${vendor}` : 'Lainnya');
 
-            tbody.innerHTML = bodyHtml + totalRow;
+                if (!groups[groupName]) groups[groupName] = [];
+                groups[groupName].push({
+                    uraian: t.uraian || t.transaksi || '-',
+                    vendor,
+                    qty,
+                    satuan: t.satuan || 'Paket',
+                    hargaSatuan,
+                    totalHargaSatuan,
+                    ppnSatuan,
+                    ppn,
+                    pph05,
+                    hargaSatuanPlusPpn,
+                    ppnKeseluruhan,
+                    totalBersih,
+                    blnVals,
+                    rkasVal
+                });
+            });
+
+            // Baris GRAND TOTAL di bagian paling atas (tepat di bawah header)
+            let html = `
+                <tr class="bg-slate-100 font-bold text-slate-900">
+                    <td class="border border-slate-300 px-2 py-2" colspan="5"></td>
+                    <td class="border border-slate-300 px-2 py-2 text-right">${fmt(sumTotalHargaSatuan)}</td>
+                    <td class="border border-slate-300 px-2 py-2 text-right"></td>
+                    <td class="border border-slate-300 px-2 py-2 text-right">${fmt(sumTotalPpn)}</td>
+                    <td class="border border-slate-300 px-2 py-2 text-right">${fmt(sumPph05)}</td>
+                    <td class="border border-slate-300 px-2 py-2 text-right"></td>
+                    <td class="border border-slate-300 px-2 py-2 text-right">${fmt(sumPpnKeseluruhan)}</td>
+                    <td class="border border-slate-300 px-2 py-2 text-right">${fmt(sumNetto)}</td>
+                    <td class="border border-slate-300 px-2 py-2 text-right">${fmt(sumBulan[0])}</td>
+                    <td class="border border-slate-300 px-2 py-2 text-right">${fmt(sumBulan[1])}</td>
+                    <td class="border border-slate-300 px-2 py-2 text-right">${fmt(sumBulan[2])}</td>
+                    <td class="border border-slate-300 px-2 py-2 text-right">${fmt(sumRkas)}</td>
+                </tr>
+            `;
+
+            // Render tiap kelompok & nomor urut mulai dari 1 per kelompok
+            Object.keys(groups).forEach(groupName => {
+                html += `
+                    <tr class="bg-blue-50/70 font-bold text-brand-900">
+                        <td colspan="16" class="border border-slate-300 px-3 py-2">${groupName}</td>
+                    </tr>
+                `;
+                groups[groupName].forEach((item, idx) => {
+                    const labelTransaksi = item.vendor && !item.uraian.includes(item.vendor)
+                        ? `${item.uraian} (${item.vendor})`
+                        : item.uraian;
+
+                    html += `
+                        <tr class="hover:bg-slate-50 text-slate-800">
+                            <td class="border border-slate-200 px-2 py-2 text-center">${idx + 1}</td>
+                            <td class="border border-slate-200 px-3 py-2">${labelTransaksi}</td>
+                            <td class="border border-slate-200 px-2 py-2 text-center">${item.qty}</td>
+                            <td class="border border-slate-200 px-2 py-2 text-center">${item.satuan}</td>
+                            <td class="border border-slate-200 px-2 py-2 text-right">${fmt(item.hargaSatuan)}</td>
+                            <td class="border border-slate-200 px-2 py-2 text-right">${fmt(item.totalHargaSatuan)}</td>
+                            <td class="border border-slate-200 px-2 py-2 text-right">${fmt(item.ppnSatuan)}</td>
+                            <td class="border border-slate-200 px-2 py-2 text-right">${fmt(item.ppn)}</td>
+                            <td class="border border-slate-200 px-2 py-2 text-right">${fmt(item.pph05)}</td>
+                            <td class="border border-slate-200 px-2 py-2 text-right">${fmt(item.hargaSatuanPlusPpn)}</td>
+                            <td class="border border-slate-200 px-2 py-2 text-right">${fmt(item.ppnKeseluruhan)}</td>
+                            <td class="border border-slate-200 px-2 py-2 text-right font-semibold">${fmt(item.totalBersih)}</td>
+                            <td class="border border-slate-200 px-2 py-2 text-right">${fmt(item.blnVals[0])}</td>
+                            <td class="border border-slate-200 px-2 py-2 text-right">${fmt(item.blnVals[1])}</td>
+                            <td class="border border-slate-200 px-2 py-2 text-right">${fmt(item.blnVals[2])}</td>
+                            <td class="border border-slate-200 px-2 py-2 text-right">${fmt(item.rkasVal)}</td>
+                        </tr>
+                    `;
+                });
+            });
+
+            tbody.innerHTML = html;
         }
 
         function downloadRingkasanExcel() {
