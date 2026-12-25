@@ -4168,5 +4168,62 @@
             }
         });
     </script>
+    <script>
+  // === KONFIGURASI SINKRONISASI GITHUB PAGES <-> GOOGLE SHEETS ===
+  const GAS_API_URL = "TEMPEL_URL_WEB_APP_ANDA_DI_SINI"; // Contoh: https://script.google.com/macros/s/AKfycb.../exec
+
+  // Simpan data ke Google Sheets (pakai text/plain agar bebas error CORS)
+  async function syncSaveToSheets(keyName, dataObject) {
+    if (!GAS_API_URL || GAS_API_URL.includes("TEMPEL_URL")) {
+      console.warn("GAS_API_URL belum diisi.");
+      return { ok: false, error: "URL API belum diisi" };
+    }
+    try {
+      const response = await fetch(GAS_API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify({
+          action: "save",
+          key: keyName,
+          data: dataObject
+        })
+      });
+      const result = await response.json();
+      if (result.ok) {
+        console.log("Berhasil sinkron ke Google Sheets:", result.updatedAt);
+      }
+      return result;
+    } catch (error) {
+      console.error("Gagal menyimpan ke Google Sheets:", error);
+      return { ok: false, error: String(error) };
+    }
+  }
+
+  // Ambil data dari Google Sheets
+  async function syncLoadFromSheets() {
+    if (!GAS_API_URL || GAS_API_URL.includes("TEMPEL_URL")) {
+      console.warn("GAS_API_URL belum diisi.");
+      return null;
+    }
+    try {
+      const response = await fetch(`${GAS_API_URL}?action=load`);
+      const result = await response.json();
+      if (result.ok) {
+        return result.data;
+      }
+      return null;
+    } catch (error) {
+      console.error("Gagal mengambil data dari Google Sheets:", error);
+      return null;
+    }
+  }
+
+  // Contoh penggunaan:
+  // 1) Simpan: await syncSaveToSheets('spj_bos_state', appState);
+  // 2) Muat:   const cloud = await syncLoadFromSheets();
+  //            if (cloud && cloud.spj_bos_state) { /* muat ke variabel state */ }
+</script>
 </body>
 </html>
