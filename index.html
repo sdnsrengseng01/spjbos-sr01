@@ -184,6 +184,7 @@
             pointer-events: none !important;
             opacity: 0.45 !important;
         }
+        body.role-viewer #card-kelola-user,
         body.role-viewer #badge-viewer-info {
             display: block;
         }
@@ -253,7 +254,7 @@
             body.printing-tt { page: kwitansi_f4_landscape; }
             body.printing-ringkasan {
                 page: kwitansi_f4_landscape;
-            }
+            }            
             body.printing-ringkasan main {
                 padding: 0 !important;
                 margin: 0 !important;
@@ -591,7 +592,7 @@
                     <span id="sync-status-title">Penyimpanan Aktif</span>
                 </div>
                 <button type="button" onclick="handleLogout()" class="mt-2.5 w-full flex items-center justify-center gap-2 bg-red-500/20 hover:bg-red-500/30 text-red-100 border border-red-400/30 text-xs font-semibold py-2 rounded-xl transition">
-                    <i class="ph ph-sign-out text-base"></i> Keluar (Logout)
+                <i class="ph ph-sign-out text-base"></i> Keluar (Logout)
                 </button>
                 <p id="sync-status-desc" class="text-[11px] text-blue-200 leading-relaxed">Menyiapkan koneksi...</p>
             </div>
@@ -622,7 +623,7 @@
                     <button type="button" onclick="syncFromCloud(true)" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-brand-800 border border-slate-200 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow-sm">
                         <i class="ph ph-arrows-clockwise text-base"></i> Muat Ulang Sheet
                     </button>
-                    <button type="button" onclick="resetBelanjaAwalTahun()" class="admin-only inline-flex items-center gap-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow-sm">
+                    <button type="button" onclick="resetBelanjaAwalTahun()" class="inline-flex items-center gap-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow-sm">
                         <i class="ph ph-trash-simple text-base"></i> Reset Belanja
                     </button>
                 </div>
@@ -638,7 +639,7 @@
                         </h3>
                         <p class="text-xs text-slate-500 mt-0.5">Dana masuk awal &amp; SiLPA manual, sisa dana tiap TW otomatis, serta saldo akhir.</p>
                     </div>
-                    <button type="button" onclick="saveAnggaranSemester()" class="admin-only inline-flex items-center gap-2 bg-brand-800 hover:bg-brand-900 text-white font-semibold text-xs px-4 py-2 rounded-xl shadow-sm w-fit">
+                    <button type="button" onclick="saveAnggaranSemester()" class="inline-flex items-center gap-2 bg-brand-800 hover:bg-brand-900 text-white font-semibold text-xs px-4 py-2 rounded-xl shadow-sm w-fit">
                         <i class="ph ph-floppy-disk text-base"></i> Simpan Anggaran &amp; TW
                     </button>
                 </div>
@@ -859,7 +860,7 @@
                         <button type="button" onclick="downloadTemplateTransaksi()" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-semibold text-xs px-3.5 py-2 rounded-xl shadow-sm">
                             <i class="ph ph-download-simple text-base"></i> Template Excel
                         </button>
-                        <label class="admin-only inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs px-3.5 py-2 rounded-xl shadow-sm cursor-pointer">
+                        <label class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs px-3.5 py-2 rounded-xl shadow-sm cursor-pointer">
                             <i class="ph ph-upload-simple text-base"></i> Upload Spreadsheet
                             <input type="file" id="import-trx-excel-input" accept=".xlsx,.xls,.csv" onchange="importTransaksiSpreadsheet(event)" class="hidden">
                         </label>
@@ -1272,7 +1273,7 @@
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center justify-between gap-2 no-print">
-                    <button type="button" onclick="openModalPilihFutsal()" class="admin-only inline-flex items-center gap-2 bg-brand-800 hover:bg-brand-900 text-white font-semibold text-sm px-4 py-2 rounded-xl shadow-sm">
+                    <button type="button" onclick="openModalPilihFutsal()" class="inline-flex items-center gap-2 bg-brand-800 hover:bg-brand-900 text-white font-semibold text-sm px-4 py-2 rounded-xl shadow-sm">
                         <i class="ph ph-user-check text-lg"></i> Pilih / Centang Siswa Futsal
                     </button>
                     <span id="futsal-count-badge" class="text-xs font-semibold text-slate-600 bg-white border border-slate-200 px-3 py-1.5 rounded-xl"></span>
@@ -1315,7 +1316,7 @@
                     <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Data Master, Export &amp; Import Excel</h2>
                     <p class="text-sm text-slate-500 mt-0.5">Kelola identitas sekolah, pejabat, pegawai, dan backup `.xlsx`.</p>
                 </div>
-                <button type="button" onclick="resetAllData()" class="admin-only inline-flex items-center gap-2 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-semibold text-sm px-4 py-2 rounded-xl">
+                <button type="button" onclick="resetAllData()" class="inline-flex items-center gap-2 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-semibold text-sm px-4 py-2 rounded-xl">
                     <i class="ph ph-arrow-counter-clockwise text-lg"></i> Reset Data ke Awal
                 </button>
             </div>
@@ -1327,7 +1328,7 @@
                 </div>
                 <div class="flex flex-wrap gap-3">
                     <button type="button" onclick="exportToExcel()" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm"><i class="ph ph-download-simple text-lg"></i> Export Excel</button>
-                    <label class="admin-only inline-flex items-center gap-2 bg-white hover:bg-slate-50 text-emerald-800 border border-emerald-300 font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm cursor-pointer">
+                    <label class="inline-flex items-center gap-2 bg-white hover:bg-slate-50 text-emerald-800 border border-emerald-300 font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm cursor-pointer">
                         <i class="ph ph-upload-simple text-lg"></i> Import Excel
                         <input type="file" id="import-excel-input" accept=".xlsx,.xls" onchange="importFromExcel(event)" class="hidden">
                     </label>
@@ -1343,14 +1344,14 @@
                         <div id="logo-upload-status" class="text-[11px] font-semibold text-slate-500 mt-0.5">Logo kiri kop surat: belum ada.</div>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <label class="admin-only inline-flex items-center gap-1.5 bg-brand-800 text-white font-semibold text-xs px-4 py-2 rounded-xl cursor-pointer">
+                        <label class="inline-flex items-center gap-1.5 bg-brand-800 text-white font-semibold text-xs px-4 py-2 rounded-xl cursor-pointer">
                             Upload Kop <input type="file" id="kop-image-input" accept="image/png,image/jpeg,image/webp" onchange="handleKopImageUpload(event)" class="hidden">
                         </label>
-                        <button type="button" onclick="removeKopImage()" class="admin-only bg-white text-red-700 border border-red-200 font-semibold text-xs px-3.5 py-2 rounded-xl">Hapus Kop</button>
-                        <label class="admin-only inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-brand-800 border border-brand-800 font-semibold text-xs px-4 py-2 rounded-xl cursor-pointer">
+                        <button type="button" onclick="removeKopImage()" class="bg-white text-red-700 border border-red-200 font-semibold text-xs px-3.5 py-2 rounded-xl">Hapus Kop</button>
+                        <label class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-brand-800 border border-brand-800 font-semibold text-xs px-4 py-2 rounded-xl cursor-pointer">
                             Upload Logo <input type="file" id="logo-image-input" accept="image/png,image/jpeg,image/webp" onchange="handleLogoImageUpload(event)" class="hidden">
                         </label>
-                        <button type="button" onclick="removeLogoImage()" class="admin-only bg-white text-red-700 border border-red-200 font-semibold text-xs px-3.5 py-2 rounded-xl">Hapus Logo</button>
+                        <button type="button" onclick="removeLogoImage()" class="bg-white text-red-700 border border-red-200 font-semibold text-xs px-3.5 py-2 rounded-xl">Hapus Logo</button>
                     </div>
                 </div>
                 <div id="kop-preview-box" class="hidden mb-5 p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-4">
@@ -1508,9 +1509,10 @@
             </div>
         </section>
     </main>
+    
 
     <script>
-        const LOGIN_SESSION_KEY = 'spj_bos_auth_ok';
+      const LOGIN_SESSION_KEY = 'spj_bos_auth_ok';
         const LOGIN_ROLE_KEY = 'spj_bos_auth_role';
         const LOGIN_NAME_KEY = 'spj_bos_auth_name';
 
@@ -1519,11 +1521,11 @@
         }
 
         function applyRoleUI() {
-            const isViewer = isViewerRole();
-            document.body.classList.toggle('role-viewer', isViewer);
-            if (isViewer) {
-                showToast('Mode Lihat Saja: Anda tidak memiliki izin untuk mengubah data.');
-            }
+          const isViewer = isViewerRole();
+          document.body.classList.toggle('role-viewer', isViewer);
+          if (isViewer) {
+              showToast('Mode Lihat Saja: Anda tidak memiliki izin untuk mengubah data.');
+          }
         }
 
         function checkLoginState() {
@@ -1681,9 +1683,8 @@
                 alert('Error: ' + (err.message || err));
             }
         }
-
         const STORAGE_KEY = 'spj_bos_2026_srg01_v2';
-        const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzGeFMxnQMpZZtSJq2XpW8-8f1qL_e6_O-Sw3dmca1r9izVpoOMb2DEnYNF_M0_m2wW/exec';
+        const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzGeFMxnQMpZZtSJq2XpW8-8f1qL_e6_O-Sw3dmca1r9izVpoOMb2DEnYNF_M0_m2wW/exec'; // ganti dengan URL /exec dari Apps Script
         const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
         const NAMA_HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
         const NAMA_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -1930,7 +1931,9 @@
             const curYear = String(appData.sekolah?.tahun || '2026');
             if (next === curYear) return;
 
+            // Simpan snapshot tahun aktif sebelum berpindah
             snapshotCurrentYearToArchive();
+            // Muat data tahun tujuan
             loadYearFromArchive(next);
             saveData();
             initAllViews(false);
@@ -1968,6 +1971,7 @@
                 showToast('Masukkan 4 digit tahun yang valid (contoh: 2027).', 'error');
                 return;
             }
+            // Arsipkan tahun saat ini
             snapshotCurrentYearToArchive();
 
             const alreadyExists = Boolean(appData.arsipTahunan[newYear]);
@@ -1980,6 +1984,7 @@
                 return;
             }
 
+            // Buat lembar tahun baru yang bersih (data master sekolah, pegawai, siswa tetap utuh)
             appData.arsipTahunan[newYear] = {
                 transaksi: [],
                 anggaranSemester: createEmptyAnggaranSemester(),
@@ -2023,7 +2028,7 @@
                             throw new Error(json?.error || 'Respon gagal');
                         }
                     } else {
-                        setSyncStatus('Mode Lokal', 'Tersimpan di localStorage browser.', true);
+                setSyncStatus('Mode Lokal', 'Tersimpan di localStorage browser.', true);
                     }
                 } catch (err) {
                     console.error(err);
@@ -2045,6 +2050,7 @@
                     if (json && json.ok && json.data && json.data[STORAGE_KEY]) {
                         cloud = json.data[STORAGE_KEY];
                     } else {
+                        // Jika di Sheet masih kosong, langsung upload data awal dari browser
                         await fetch(GAS_API_URL, {
                             method: 'POST',
                             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -2083,7 +2089,7 @@
                 console.error(err);
                 setSyncStatus('Mode Lokal', 'Gagal konek ke Sheet: ' + (err.message || err), false);
             }
-        }
+        }       
 
         function formatRupiah(n) { return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID'); }
         function formatAngkaRibuan(n) { return Math.round(Number(n) || 0).toLocaleString('id-ID'); }
@@ -3364,9 +3370,9 @@
         function handleTambahLibur(e) {
             e.preventDefault();
             appData.hariLibur.push({ id: 'lib-' + Date.now(), tanggal: document.getElementById('libur-tanggal').value, keterangan: document.getElementById('libur-ket').value.trim() });
-            saveData(); e.target.reset(); renderLiburTable(); renderDaftarHadirTendik(); renderDaftarHadirEkskul('pramuka'); renderDaftarHadirEkskul('futsal'); renderDaftarHadirSiswaEkskul('pramuka'); renderDaftarHadirSiswaEkskul('futsal');
+            saveData(); e.target.reset(); renderLiburTable(); renderDaftarHadirTendik();
         }
-        function hapusLibur(id) { appData.hariLibur = appData.hariLibur.filter(x => x.id !== id); saveData(); renderLiburTable(); renderDaftarHadirTendik(); renderDaftarHadirEkskul('pramuka'); renderDaftarHadirEkskul('futsal'); renderDaftarHadirSiswaEkskul('pramuka'); renderDaftarHadirSiswaEkskul('futsal'); }
+        function hapusLibur(id) { appData.hariLibur = appData.hariLibur.filter(x => x.id !== id); saveData(); renderLiburTable(); renderDaftarHadirTendik(); }
         function renderLiburEkskulTable() {
             const list = [...(appData.hariLiburEkskul || [])].sort((a, b) => a.tanggal.localeCompare(b.tanggal));
             document.getElementById('libur-ekskul-table-body').innerHTML = list.map((l, i) => `<tr><td class="px-4 py-3">${i + 1}</td><td class="px-4 py-3">${formatTanggalIndo(l.tanggal)}</td><td class="px-4 py-3">${escapeHtml(l.keterangan)}</td><td class="px-4 py-3 text-center"><button type="button" onclick="hapusLiburEkskul('${escapeHtml(l.id)}')" class="text-red-500"><i class="ph ph-trash text-lg"></i></button></td></tr>`).join('');
@@ -3374,449 +3380,804 @@
         function handleTambahLiburEkskul(e) {
             e.preventDefault();
             appData.hariLiburEkskul.push({ id: 'libeks-' + Date.now(), tanggal: document.getElementById('libur-ekskul-tanggal').value, keterangan: document.getElementById('libur-ekskul-ket').value.trim() });
-            saveData(); e.target.reset(); renderLiburEkskulTable(); renderDaftarHadirEkskul('pramuka'); renderDaftarHadirEkskul('futsal'); renderDaftarHadirSiswaEkskul('pramuka'); renderDaftarHadirSiswaEkskul('futsal');
+            saveData(); e.target.reset(); renderLiburEkskulTable(); renderDaftarHadirEkskul('pramuka'); renderDaftarHadirEkskul('futsal'); renderDaftarHadirSiswaPramuka();
         }
-        function hapusLiburEkskul(id) { appData.hariLiburEkskul = appData.hariLiburEkskul.filter(x => x.id !== id); saveData(); renderLiburEkskulTable(); renderDaftarHadirEkskul('pramuka'); renderDaftarHadirEkskul('futsal'); renderDaftarHadirSiswaEkskul('pramuka'); renderDaftarHadirSiswaEkskul('futsal'); }
+        function hapusLiburEkskul(id) { appData.hariLiburEkskul = appData.hariLiburEkskul.filter(x => x.id !== id); saveData(); renderLiburEkskulTable(); renderDaftarHadirEkskul('pramuka'); renderDaftarHadirEkskul('futsal'); renderDaftarHadirSiswaPramuka(); }
 
         function renderDaftarHadirTendik() {
+            const wrapper = document.getElementById('dh-tendik-print-wrapper');
+            const list = appData.pegawai.filter(p => !isEkskulPegawai(p));
+            const peg = list.find(p => p.id === document.getElementById('dh-tendik-pegawai').value) || list[0];
+            if (!peg) { wrapper.innerHTML = `<div class="text-center text-slate-500 py-8 text-sm">Belum ada data Tendik.</div>`; return; }
+            const b = Number(document.getElementById('dh-tendik-bulan').value);
+            const th = Number(document.getElementById('dh-tendik-tahun').value) || 2026;
+            const tglTtd = document.getElementById('dh-tendik-tanggal')?.value || '';
+            const days = new Date(th, b + 1, 0).getDate();
+            const mm = String(b + 1).padStart(2, '0');
             const s = appData.sekolah;
-            const peg = appData.pegawai.find(p => p.id === document.getElementById('dh-tendik-pegawai').value) || appData.pegawai[0];
-            const bulan = Number(document.getElementById('dh-tendik-bulan').value) || 0;
-            const tahun = Number(document.getElementById('dh-tendik-tahun').value) || 2026;
-            const tglTtd = formatTanggalIndo(document.getElementById('dh-tendik-tanggal').value);
-            const days = new Date(tahun, bulan + 1, 0).getDate();
-            const liburMap = new Map((appData.hariLibur || []).map(l => [l.tanggal, l.keterangan]));
-            let rows = '', kerja = 0;
-            for (let d = 1; d <= days; d++) {
-                const dt = new Date(tahun, bulan, d);
-                const iso = `${tahun}-${String(bulan + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-                const lib = dt.getDay() === 0 || dt.getDay() === 6 ? (dt.getDay() === 0 ? 'Libur Minggu' : 'Libur Sabtu') : (liburMap.get(iso) || '');
-                if (!lib) kerja++;
-                rows += `<tr class="${lib ? 'bg-red-100 text-red-700' : ''}"><td class="border border-slate-800 px-1.5 py-0.5 text-center">${d}</td><td class="border border-slate-800 px-1.5 py-0.5 text-center">${NAMA_HARI[dt.getDay()]}</td><td class="border border-slate-800 px-1.5 py-0.5 text-center">${d} ${NAMA_BULAN[bulan]} ${tahun}</td><td class="border border-slate-800 px-1.5 py-0.5 text-center">${lib ? '—' : '06:30'}</td><td class="border border-slate-800 px-1.5 py-0.5 text-center">${lib ? '—' : '15:00'}</td><td class="border border-slate-800 px-1.5 py-0.5 text-center text-[10px]">${escapeHtml(lib)}</td></tr>`;
-            }
-            document.getElementById('dh-tendik-print-wrapper').innerHTML = `<div class="dh-fit-f4">${getKopHTML()}<div class="text-center mb-3"><h3 class="text-sm font-extrabold uppercase underline">DAFTAR HADIR TENAGA KEPENDIDIKAN</h3><p class="text-[11px]">Bulan ${NAMA_BULAN[bulan]} ${tahun}</p></div><div class="text-[11px] mb-2 grid grid-cols-2"><div>Nama: <b>${escapeHtml(peg?.nama || '-')}</b><br>Jabatan: <b>${escapeHtml(peg?.jabatan || '-')}</b></div><div class="text-right">Hari Kerja Efektif: <b>${kerja} Hari</b></div></div><table class="w-full text-[10.5px] border-collapse border border-slate-800 mb-3"><thead><tr class="bg-slate-100"><th class="border border-slate-800 p-1">No</th><th class="border border-slate-800 p-1">Hari</th><th class="border border-slate-800 p-1">Tanggal</th><th class="border border-slate-800 p-1">Datang</th><th class="border border-slate-800 p-1">Pulang</th><th class="border border-slate-800 p-1">Keterangan / TTD</th></tr></thead><tbody>${rows}</tbody></table><div class="grid grid-cols-2 text-center text-[11px]"><div><p>Mengetahui,<br>Kepala ${escapeHtml(s.nama)}</p><div class="dh-sig-space h-14"></div><p class="font-bold underline">${escapeHtml(s.kepsek.nama)}</p><p>NIP. ${escapeHtml(s.kepsek.nip)}</p></div><div><p>Jakarta, ${escapeHtml(tglTtd)}<br>Tendik / Pegawai</p><div class="dh-sig-space h-14"></div><p class="font-bold underline">${escapeHtml(peg?.nama || '-')}</p></div></div></div>`;
-        }
-
-        function renderDaftarHadirEkskul(jenis = 'pramuka') {
-            const isF = jenis === 'futsal';
-            const pre = isF ? 'dh-futsal' : 'dh-ekskul';
-            const s = appData.sekolah;
-            const bulan = Number(document.getElementById(`${pre}-bulan`).value) || 0;
-            const tahun = Number(document.getElementById(`${pre}-tahun`).value) || 2026;
-            const hariTarget = Number(document.getElementById(`${pre}-hari`).value);
-            const tglTtd = formatTanggalIndo(document.getElementById(`${pre}-tanggal`).value);
-            const libMap = new Map([...(appData.hariLibur || []), ...(appData.hariLiburEkskul || [])].map(l => [l.tanggal, l.keterangan]));
-            const dates = [];
-            for (let d = 1; d <= new Date(tahun, bulan + 1, 0).getDate(); d++) {
-                const dt = new Date(tahun, bulan, d);
-                if (dt.getDay() === hariTarget) {
-                    const iso = `${tahun}-${String(bulan + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-                    dates.push({ tgl: `${d} ${NAMA_BULAN[bulan]} ${tahun}`, lib: libMap.get(iso) || '' });
-                }
-            }
-            const pegList = appData.pegawai.filter(isF ? isFutsalPegawai : isPramukaPegawai);
             let rows = '';
-            dates.forEach(dt => {
-                (pegList.length ? pegList : [{ nama: '(Belum ada data)', jabatan: isF ? 'Instruktur Futsal' : 'Instruktur Pramuka' }]).forEach((p, idx) => {
-                    rows += `<tr class="${dt.lib ? 'bg-red-100 text-red-700' : ''}"><td class="border border-slate-800 px-2 py-2 text-center">${idx === 0 ? escapeHtml(dt.tgl) : ''}</td><td class="border border-slate-800 px-2 py-2">${escapeHtml(p.nama)}</td><td class="border border-slate-800 px-2 py-2">${escapeHtml(p.jabatan)}</td><td class="border border-slate-800 px-2 py-2 text-center">${dt.lib ? escapeHtml(dt.lib) : '13:30 - 15:00'}</td><td class="border border-slate-800 px-2 py-2"></td></tr>`;
-                });
-            });
-            document.getElementById(`${pre}-print-wrapper`).innerHTML = `${getKopHTML()}<div class="text-center mb-4"><h3 class="text-sm font-extrabold uppercase underline">DAFTAR HADIR INSTRUKTUR EKSTRAKURIKULER ${isF ? 'FUTSAL' : 'PRAMUKA'}</h3><p class="text-xs">Bulan ${NAMA_BULAN[bulan]} ${tahun} — Setiap ${NAMA_HARI[hariTarget]}</p></div><table class="w-full text-xs border-collapse border border-slate-800 mb-6"><thead><tr class="bg-slate-100"><th class="border border-slate-800 p-2">Tanggal</th><th class="border border-slate-800 p-2">Nama</th><th class="border border-slate-800 p-2">Jabatan</th><th class="border border-slate-800 p-2">Waktu / Ket</th><th class="border border-slate-800 p-2 w-28">TTD</th></tr></thead><tbody>${rows}</tbody></table><div class="grid grid-cols-2 text-center text-xs"><div><p>Mengetahui,<br>Kepala ${escapeHtml(s.nama)}</p><div class="h-16"></div><p class="font-bold underline">${escapeHtml(s.kepsek.nama)}</p><p>NIP. ${escapeHtml(s.kepsek.nip)}</p></div><div><p>Jakarta, ${escapeHtml(tglTtd)}<br>Bendahara BOS</p><div class="h-16"></div><p class="font-bold underline">${escapeHtml(s.bendahara.nama)}</p><p>NIP. ${escapeHtml(s.bendahara.nip)}</p></div></div>`;
+            for (let d = 1; d <= days; d++) {
+                const obj = new Date(th, b, d);
+                const ds = `${th}-${mm}-${String(d).padStart(2, '0')}`;
+                const lib = (appData.hariLibur || []).find(l => l.tanggal === ds);
+                const wknd = obj.getDay() === 0 || obj.getDay() === 6;
+                const bg = lib ? 'background:#fdba74;' : (wknd ? 'background:#ef4444;' : '');
+                rows += `<tr style="${bg}"><td class="border border-slate-900 px-2 py-[1px] leading-[1.15]">${NAMA_HARI[obj.getDay()]}, ${String(d).padStart(2, '0')} ${NAMA_BULAN[b]} ${th}</td><td class="border border-slate-900 w-24 py-[1px] h-6"></td><td class="border border-slate-900 w-24 py-[1px] h-6"></td><td class="border border-slate-900 px-2 py-[1px] leading-[1.15]">${escapeHtml(lib?.keterangan || '')}</td></tr>`;
+            }
+            const labelTtd = tglTtd ? formatTanggalIndo(tglTtd) : `${days} ${NAMA_BULAN[b]} ${th}`;
+            wrapper.innerHTML = `
+                ${getKopHTML()}
+                <div style="font-family:Arial,Helvetica,sans-serif;">
+                    <div class="text-center mt-2 mb-4 leading-snug">
+                        <h3 class="text-[15px] font-bold uppercase tracking-wide">DAFTAR HADIR TENAGA HONOR MURNI</h3>
+                        <p class="text-[15px] font-bold uppercase tracking-wide">${escapeHtml(s.nama)}</p>
+                    </div>
+                    <table class="text-[14px] mb-4 border-collapse" style="margin-left:18px;">
+                        <tr>
+                            <td class="py-0.5 pr-4 align-top" style="width:92px;">Nama</td>
+                            <td class="py-0.5 pr-2 align-top" style="width:14px;">:</td>
+                            <td class="py-0.5 align-top">${escapeHtml(peg.nama)}</td>
+                        </tr>
+                        <tr>
+                            <td class="py-0.5 pr-4 align-top">Jabatan</td>
+                            <td class="py-0.5 pr-2 align-top">:</td>
+                            <td class="py-0.5 align-top">${escapeHtml(peg.jabatan)}</td>
+                        </tr>
+                        <tr>
+                            <td class="py-0.5 pr-4 align-top">Bulan</td>
+                            <td class="py-0.5 pr-2 align-top">:</td>
+                            <td class="py-0.5 align-top">${NAMA_BULAN[b]} ${th}</td>
+                        </tr>
+                    </table>
+                    <table class="w-full text-xs border-collapse border border-slate-900 mb-5">
+                        <thead>
+                            <tr>
+                                <th class="border border-slate-900 p-1">Hari, tanggal</th>
+                                <th class="border border-slate-900 p-1">Datang</th>
+                                <th class="border border-slate-900 p-1">Pulang</th>
+                                <th class="border border-slate-900 p-1">Ket</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rows}</tbody>
+                    </table>
+                    <div class="grid grid-cols-2 gap-8 text-center text-xs">
+                        <div><p>Mengetahui,<br>Ka. ${escapeHtml(s.nama)}</p><div class="h-14"></div><p class="font-bold underline">${escapeHtml(s.kepsek.nama)}</p><p>NIP. ${escapeHtml(s.kepsek.nip)}</p></div>
+                        <div><p>Jakarta, ${labelTtd}<br>Bendahara</p><div class="h-14"></div><p class="font-bold underline">${escapeHtml(s.bendahara.nama)}</p><p>NIP. ${escapeHtml(s.bendahara.nip)}</p></div>
+                    </div>
+                </div>`;
         }
 
-        // === DATA MASTER REKAP & DAFTAR HADIR SISWA EKSKUL (PRAMUKA & FUTSAL) ===
-        function getUniqueKelasList() {
-            const set = new Set();
-            (appData.siswaEkskul || []).forEach(s => { if (s.kelas) set.add(String(s.kelas).trim()); });
-            return Array.from(set).sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
+        function renderDaftarHadirEkskul(jenis) {
+            const isFutsal = jenis === 'futsal';
+            const wrapper = document.getElementById(isFutsal ? 'dh-futsal-print-wrapper' : 'dh-ekskul-print-wrapper');
+            const b = Number(document.getElementById(isFutsal ? 'dh-futsal-bulan' : 'dh-ekskul-bulan').value);
+            const th = Number(document.getElementById(isFutsal ? 'dh-futsal-tahun' : 'dh-ekskul-tahun').value) || 2026;
+            const targetHari = Number(document.getElementById(isFutsal ? 'dh-futsal-hari' : 'dh-ekskul-hari').value);
+            const tglTtd = document.getElementById(isFutsal ? 'dh-futsal-tanggal' : 'dh-ekskul-tanggal')?.value || '';
+            const list = appData.pegawai.filter(isFutsal ? isFutsalPegawai : isPramukaPegawai);
+            const days = new Date(th, b + 1, 0).getDate();
+            const mm = String(b + 1).padStart(2, '0');
+            const dates = [];
+            for (let d = 1; d <= days; d++) {
+                const o = new Date(th, b, d);
+                if (o.getDay() !== targetHari) continue;
+                const ds = `${th}-${mm}-${String(d).padStart(2, '0')}`;
+                dates.push({ dd: String(d).padStart(2, '0'), label: `${String(d).padStart(2, '0')}/${mm}/${th}`, libur: (appData.hariLiburEkskul || []).find(l => l.tanggal === ds) });
+            }
+            const s = appData.sekolah;
+            const bodyRows = list.length ? list.map((p, i) => `<tr><td class="border border-slate-900 p-1 text-center">${i + 1}</td><td class="border border-slate-900 p-1">${escapeHtml(p.nama)}</td><td class="border border-slate-900 p-1">${escapeHtml(p.jabatan)}</td>${dates.map(td => `<td class="border border-slate-900 h-9" style="${td.libur ? 'background:#ef4444;' : ''}"></td>`).join('')}<td class="border border-slate-900"></td></tr>`).join('') : `<tr><td colspan="${4 + dates.length}" class="border border-slate-900 p-4 text-center italic">Belum ada instruktur.</td></tr>`;
+            wrapper.innerHTML = `${getKopHTML()}<div style="font-family:Arial,Helvetica,sans-serif;"><p class="text-sm mb-3">Bulan: <b>${NAMA_BULAN[b]} ${th}</b></p><table class="w-full text-xs border-collapse border border-slate-900 mb-5"><thead><tr><th class="border border-slate-900 p-1">No</th><th class="border border-slate-900 p-1">Nama</th><th class="border border-slate-900 p-1">Jabatan</th>${dates.map(td => `<th class="border border-slate-900 p-1">${td.label}</th>`).join('')}<th class="border border-slate-900 p-1">Ket</th></tr></thead><tbody>${bodyRows}</tbody></table><div class="grid grid-cols-2 gap-8 text-center text-xs"><div><p>Mengetahui,<br>Ka. ${escapeHtml(s.nama)}</p><div class="h-14"></div><p class="font-bold underline">${escapeHtml(s.kepsek.nama)}</p><p>NIP. ${escapeHtml(s.kepsek.nip)}</p></div><div><p>Jakarta, ${tglTtd ? formatTanggalIndo(tglTtd) : `${days} ${NAMA_BULAN[b]} ${th}`}<br>Bendahara</p><div class="h-14"></div><p class="font-bold underline">${escapeHtml(s.bendahara.nama)}</p><p>NIP. ${escapeHtml(s.bendahara.nip)}</p></div></div></div>`;
+        }
+
+        // === REKAP SISWA EKSKUL PER KELAS ===
+        function renderPencarianSiswaEkskul() {
+            const input = document.getElementById('siswa-nama-search');
+            const box = document.getElementById('siswa-nama-result-box');
+            const tbody = document.getElementById('siswa-nama-result-body');
+            if (!input || !box || !tbody) return;
+
+            const q = input.value.trim().toLowerCase();
+            if (!q) {
+                box.classList.add('hidden');
+                tbody.innerHTML = '';
+                return;
+            }
+
+            const matches = (appData.siswaEkskul || [])
+                .filter(s => `${s.nama || ''} ${s.kelas || ''}`.toLowerCase().includes(q))
+                .sort((a, b) => String(a.kelas).localeCompare(String(b.kelas), 'id', { numeric: true }) || String(a.nama).localeCompare(String(b.nama)));
+
+            box.classList.remove('hidden');
+            if (!matches.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-4 text-center text-slate-400 italic">Nama siswa "${escapeHtml(input.value.trim())}" tidak ditemukan.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = matches.map((s, i) => `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-2 text-center">${i + 1}</td>
+                    <td class="px-4 py-2 font-semibold text-slate-800">${escapeHtml(s.nama)}</td>
+                    <td class="px-4 py-2 text-center">Kelas ${escapeHtml(s.kelas)}</td>
+                    <td class="px-4 py-2 text-center">${escapeHtml(s.jk || 'L')}</td>
+                    <td class="px-4 py-2 text-center">
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                            <input type="checkbox" ${s.futsal ? 'checked' : ''} onchange="toggleSiswaEkskul('${escapeHtml(s.id)}', 'futsal', this.checked); renderPencarianSiswaEkskul();" class="w-4 h-4 rounded border-slate-300 text-brand-800">
+                            <span class="text-xs font-semibold ${s.futsal ? 'text-brand-800' : 'text-slate-400'}">${s.futsal ? 'Ikut' : 'Tidak'}</span>
+                        </label>
+                    </td>
+                </tr>`).join('');
         }
 
         function renderSiswaTable() {
             const tbody = document.getElementById('siswa-table-body');
             if (!tbody) return;
             const q = (document.getElementById('siswa-search')?.value || '').trim().toLowerCase();
-            const mapKelas = {};
-            (appData.siswaEkskul || []).forEach(raw => {
-                const s = normalizeSiswaItem(raw);
-                const k = s.kelas || 'Tanpa Kelas';
-                if (!mapKelas[k]) mapKelas[k] = { kelas: k, l: 0, p: 0, total: 0, pramuka: 0, futsal: 0 };
-                if (s.jk === 'P') mapKelas[k].p++; else mapKelas[k].l++;
-                mapKelas[k].total++;
-                if (s.pramuka) mapKelas[k].pramuka++;
-                if (s.futsal) mapKelas[k].futsal++;
+
+            // Kelompokkan data siswa berdasarkan kelas
+            const mapKelas = new Map();
+            (appData.siswaEkskul || []).forEach(s => {
+                const kelas = String(s.kelas || '-').trim();
+                if (!mapKelas.has(kelas)) {
+                    mapKelas.set(kelas, { kelas, L: 0, P: 0, total: 0, pramuka: 0, futsal: 0 });
+                }
+                const rec = mapKelas.get(kelas);
+                const isP = String(s.jk || 'L').toUpperCase().startsWith('P');
+                if (isP) rec.P++; else rec.L++;
+                rec.total++;
+                if (s.pramuka !== false) rec.pramuka++;
+                if (s.futsal) rec.futsal++;
             });
-            const rows = Object.values(mapKelas)
+
+            // Urutkan nama kelas & terapkan pencarian
+            const list = Array.from(mapKelas.values())
                 .sort((a, b) => a.kelas.localeCompare(b.kelas, 'id', { numeric: true }))
-                .filter(r => !q || r.kelas.toLowerCase().includes(q));
+                .filter(r => `kelas ${r.kelas}`.toLowerCase().includes(q));
 
-            if (!rows.length) {
-                tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">Belum ada data siswa ekskul di Google Sheets / Excel.</td></tr>`;
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">Belum ada data siswa ekskul.</td></tr>`;
                 return;
             }
-            const totL = rows.reduce((a, r) => a + r.l, 0);
-            const totP = rows.reduce((a, r) => a + r.p, 0);
-            const totAll = rows.reduce((a, r) => a + r.total, 0);
-            const totPram = rows.reduce((a, r) => a + r.pramuka, 0);
-            const totFut = rows.reduce((a, r) => a + r.futsal, 0);
 
-            tbody.innerHTML = rows.map((r, i) => `
+            let sumL = 0, sumP = 0, sumTotal = 0, sumPramuka = 0, sumFutsal = 0;
+            const rowsHtml = list.map((r, i) => {
+                sumL += r.L;
+                sumP += r.P;
+                sumTotal += r.total;
+                sumPramuka += r.pramuka;
+                sumFutsal += r.futsal;
+                return `
                 <tr class="hover:bg-slate-50">
-                    <td class="px-4 py-2.5 text-center">${i + 1}</td>
-                    <td class="px-4 py-2.5 font-bold text-brand-800">Kelas ${escapeHtml(r.kelas)}</td>
-                    <td class="px-4 py-2.5 text-center font-medium">${r.l}</td>
-                    <td class="px-4 py-2.5 text-center font-medium">${r.p}</td>
-                    <td class="px-4 py-2.5 text-center font-bold">${r.total}</td>
-                    <td class="px-4 py-2.5 text-center"><span class="bg-blue-50 text-brand-800 font-semibold px-2.5 py-0.5 rounded-full text-xs">${r.pramuka}</span></td>
-                    <td class="px-4 py-2.5 text-center"><span class="bg-emerald-50 text-emerald-700 font-semibold px-2.5 py-0.5 rounded-full text-xs">${r.futsal}</span></td>
-                </tr>`).join('') + `
-                <tr class="bg-slate-100 font-bold border-t-2 border-slate-300">
-                    <td colspan="2" class="px-4 py-3 text-right uppercase text-xs">Total Keseluruhan</td>
-                    <td class="px-4 py-3 text-center">${totL}</td>
-                    <td class="px-4 py-3 text-center">${totP}</td>
-                    <td class="px-4 py-3 text-center text-brand-900">${totAll}</td>
-                    <td class="px-4 py-3 text-center text-brand-800">${totPram}</td>
-                    <td class="px-4 py-3 text-center text-emerald-700">${totFut}</td>
+                    <td class="px-4 py-3 text-center">${i + 1}</td>
+                    <td class="px-4 py-3 font-semibold text-slate-800">Kelas ${escapeHtml(r.kelas)}</td>
+                    <td class="px-4 py-3 text-center">${r.L}</td>
+                    <td class="px-4 py-3 text-center">${r.P}</td>
+                    <td class="px-4 py-3 text-center font-bold text-brand-800">${r.total}</td>
+                    <td class="px-4 py-3 text-center"><span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">${r.pramuka}</span></td>
+                    <td class="px-4 py-3 text-center"><span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-brand-800">${r.futsal}</span></td>
                 </tr>`;
+            }).join('');
+
+            const totalRowHtml = `
+                <tr class="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-200">
+                    <td class="px-4 py-3 text-center" colspan="2">TOTAL KESELURUHAN</td>
+                    <td class="px-4 py-3 text-center">${sumL}</td>
+                    <td class="px-4 py-3 text-center">${sumP}</td>
+                    <td class="px-4 py-3 text-center text-brand-800">${sumTotal}</td>
+                    <td class="px-4 py-3 text-center text-emerald-700">${sumPramuka}</td>
+                    <td class="px-4 py-3 text-center text-brand-800">${sumFutsal}</td>
+                </tr>`;
+
+            tbody.innerHTML = rowsHtml + totalRowHtml;
         }
 
-        function renderPencarianSiswaEkskul() {
-            const box = document.getElementById('siswa-nama-result-box');
-            const tbody = document.getElementById('siswa-nama-result-body');
-            if (!box || !tbody) return;
-            const q = (document.getElementById('siswa-nama-search')?.value || '').trim().toLowerCase();
-            if (!q) {
-                box.classList.add('hidden');
-                return;
+        function handleSimpanSiswa(e) {
+            e.preventDefault();
+            if (!Array.isArray(appData.siswaEkskul)) appData.siswaEkskul = [];
+            const id = document.getElementById('siswa-id').value;
+            const payload = {
+                id: id || ('sis-' + Date.now()),
+                nama: document.getElementById('siswa-nama').value.trim().toUpperCase(),
+                kelas: document.getElementById('siswa-kelas').value.trim(),
+                jk: document.getElementById('siswa-jk').value === 'P' ? 'P' : 'L',
+                pramuka: document.getElementById('siswa-pramuka').checked,
+                futsal: document.getElementById('siswa-futsal').checked
+            };
+            if (id) {
+                const idx = appData.siswaEkskul.findIndex(x => x.id === id);
+                if (idx >= 0) appData.siswaEkskul[idx] = payload;
+                showToast('Data siswa berhasil diperbarui.');
+            } else {
+                appData.siswaEkskul.push(payload);
+                showToast('Data siswa berhasil ditambahkan.');
             }
-            box.classList.remove('hidden');
-            const matches = (appData.siswaEkskul || []).filter(s =>
-                String(s.nama || '').toLowerCase().includes(q) ||
-                String(s.kelas || '').toLowerCase().includes(q)
-            ).slice(0, 50);
-
-            if (!matches.length) {
-                tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-4 text-center text-slate-400">Tidak ditemukan siswa dengan kata kunci "${escapeHtml(q)}".</td></tr>`;
-                return;
-            }
-            tbody.innerHTML = matches.map((s, i) => `
-                <tr class="hover:bg-blue-50/40">
-                    <td class="px-4 py-2 text-center">${i + 1}</td>
-                    <td class="px-4 py-2 font-semibold text-slate-800">${escapeHtml(s.nama)}</td>
-                    <td class="px-4 py-2 text-center text-slate-600">${escapeHtml(s.kelas)}</td>
-                    <td class="px-4 py-2 text-center text-slate-600">${escapeHtml(s.jk)}</td>
-                    <td class="px-4 py-2 text-center">
-                        <input type="checkbox" ${s.futsal ? 'checked' : ''} onchange="toggleSiswaFutsal('${escapeHtml(s.id)}', this.checked)" class="w-4 h-4 accent-emerald-600 cursor-pointer">
-                    </td>
-                </tr>`).join('');
-        }
-
-        function toggleSiswaFutsal(id, checked) {
-            const s = (appData.siswaEkskul || []).find(x => x.id === id);
-            if (!s) return;
-            s.futsal = Boolean(checked);
+            resetFormSiswa();
             saveData();
             renderSiswaTable();
-            updateFutsalCountBadge();
+            populateSiswaEkskulControls();
+            renderDaftarHadirSiswaEkskul('pramuka');
             renderDaftarHadirSiswaEkskul('futsal');
         }
 
-        function updateFutsalCountBadge() {
+        function editSiswa(id) {
+            const s = (appData.siswaEkskul || []).find(x => x.id === id);
+            if (!s) return;
+            document.getElementById('siswa-id').value = s.id;
+            document.getElementById('siswa-nama').value = s.nama;
+            document.getElementById('siswa-kelas').value = s.kelas;
+            document.getElementById('siswa-jk').value = s.jk || 'L';
+            document.getElementById('siswa-pramuka').checked = s.pramuka !== false;
+            document.getElementById('siswa-futsal').checked = Boolean(s.futsal);
+            document.getElementById('btn-simpan-siswa').textContent = 'Simpan Edit';
+            document.getElementById('btn-batal-siswa').classList.remove('hidden');
+            document.getElementById('siswa-nama').focus();
+        }
+
+        function resetFormSiswa() {
+            const f = document.getElementById('form-siswa');
+            if (f) f.reset();
+            document.getElementById('siswa-id').value = '';
+            document.getElementById('siswa-pramuka').checked = true;
+            document.getElementById('siswa-futsal').checked = false;
+            document.getElementById('btn-simpan-siswa').textContent = 'Tambah';
+            document.getElementById('btn-batal-siswa').classList.add('hidden');
+        }
+
+        function toggleSiswaEkskul(id, ekskul, val) {
+            const s = (appData.siswaEkskul || []).find(x => x.id === id);
+            if (!s) return;
+            s[ekskul] = Boolean(val);
+            saveData();
+            renderSiswaTable();
+            populateSiswaEkskulControls();
+            renderDaftarHadirSiswaEkskul('pramuka');
+            renderDaftarHadirSiswaEkskul('futsal');
+        }
+
+        function hapusSiswa(id) {
+            if (!confirm('Hapus data siswa ini?')) return;
+            appData.siswaEkskul = (appData.siswaEkskul || []).filter(x => x.id !== id);
+            saveData();
+            renderSiswaTable();
+            populateSiswaEkskulControls();
+            renderDaftarHadirSiswaEkskul('pramuka');
+            renderDaftarHadirSiswaEkskul('futsal');
+        }
+
+        function downloadTemplateSiswa() {
+            const sample = [
+                { 'Nama Siswa': 'ADNAN PRADANA', 'Kelas': '5A', 'L/P': 'L', 'Pramuka': 'Ya', 'Futsal': 'Ya' },
+                { 'Nama Siswa': 'AISYAH RAHMA', 'Kelas': '5A', 'L/P': 'P', 'Pramuka': 'Ya', 'Futsal': 'Tidak' }
+            ];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sample), 'Data_Siswa');
+            XLSX.writeFile(wb, 'Template_Import_Siswa_Ekskul.xlsx');
+        }
+
+        function importSiswaExcel(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+                    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+                    const toBool = (v, defVal) => {
+                        const s = String(v ?? '').trim().toLowerCase();
+                        if (!s) return defVal;
+                        return ['ya', 'yes', 'true', '1', 'v', 'x', 'ikut', '✓'].includes(s);
+                    };
+                    const added = [];
+                    rows.forEach((r, idx) => {
+                        const nama = String(r['Nama Siswa'] || r['Nama'] || r['nama'] || r['NAMA'] || '').trim();
+                        if (!nama) return;
+                        const kelas = String(r['Kelas'] || r['kelas'] || r['KELAS'] || '').trim() || '-';
+                        const jkRaw = String(r['L/P'] || r['JK'] || r['jk'] || r['Jenis Kelamin'] || 'L').trim().toUpperCase();
+                        const jk = jkRaw.startsWith('P') ? 'P' : 'L';
+                        const pramuka = toBool(r['Pramuka'] ?? r['pramuka'], true);
+                        const futsal = toBool(r['Futsal'] ?? r['futsal'], false);
+                        added.push({ id: `sis-${Date.now()}-${idx}`, nama: nama.toUpperCase(), kelas, jk, pramuka, futsal });
+                    });
+                    if (!added.length) { showToast('Tidak ada data siswa valid di file Excel.', 'error'); return; }
+                    if (!Array.isArray(appData.siswaEkskul)) appData.siswaEkskul = [];
+                    appData.siswaEkskul.push(...added);
+                    saveData();
+                    renderSiswaTable();
+                    populateSiswaEkskulControls();
+                    renderDaftarHadirSiswaEkskul('pramuka');
+                    renderDaftarHadirSiswaEkskul('futsal');
+                    showToast(`Berhasil import ${added.length} data siswa.`);
+                } catch (err) {
+                    console.error(err);
+                    showToast('Gagal membaca file Excel.', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function populateSiswaPramukaControls() { populateSiswaEkskulControls(); }
+        function populateSiswaEkskulControls() {
+            const kelasSet = new Set((appData.siswaEkskul || []).map(s => String(s.kelas || '').trim()).filter(Boolean));
+            const sortedKelas = Array.from(kelasSet).sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
+
+            const kelasOpts = `<option value="ALL">Semua Kelas</option>` + sortedKelas.map(k => `<option value="${escapeHtml(k)}">Kelas ${escapeHtml(k)}</option>`).join('');
+            const selKelasP = document.getElementById('dh-siswa-kelas');
+            if (selKelasP) {
+                const prev = selKelasP.value;
+                selKelasP.innerHTML = kelasOpts;
+                if (prev && (prev === 'ALL' || sortedKelas.includes(prev))) selKelasP.value = prev;
+            }
+            const selKelasF = document.getElementById('dh-futsal-siswa-kelas');
+            if (selKelasF) {
+                const prev = selKelasF.value;
+                selKelasF.innerHTML = kelasOpts;
+                if (prev && (prev === 'ALL' || sortedKelas.includes(prev))) selKelasF.value = prev;
+            }
+
+            const pemListP = (appData.pegawai || []).filter(isPramukaPegawai);
+            const fallbackPeg = appData.pegawai || [];
+            const selPemP = document.getElementById('dh-siswa-pembina');
+            if (selPemP) {
+                const prev = selPemP.value;
+                const src = pemListP.length ? pemListP : fallbackPeg;
+                selPemP.innerHTML = src.length ? src.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.nama)}</option>`).join('') : `<option value="">-- Belum ada Pembina --</option>`;
+                if (prev && src.some(p => p.id === prev)) selPemP.value = prev;
+            }
+
+            const pemListF = (appData.pegawai || []).filter(isFutsalPegawai);
+            const selPemF = document.getElementById('dh-futsal-siswa-pembina');
+            if (selPemF) {
+                const prev = selPemF.value;
+                const src = pemListF.length ? pemListF : fallbackPeg;
+                selPemF.innerHTML = src.length ? src.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.nama)}</option>`).join('') : `<option value="">-- Belum ada Pelatih --</option>`;
+                if (prev && src.some(p => p.id === prev)) selPemF.value = prev;
+            }
+
             const badge = document.getElementById('futsal-count-badge');
-            if (!badge) return;
-            const total = (appData.siswaEkskul || []).filter(s => s.futsal).length;
-            const putra = (appData.siswaEkskul || []).filter(s => s.futsal && s.jk === 'L').length;
-            const putri = (appData.siswaEkskul || []).filter(s => s.futsal && s.jk === 'P').length;
-            badge.textContent = `Peserta Futsal: ${total} siswa (Putra: ${putra}, Putri: ${putri})`;
+            if (badge) {
+                const totalF = (appData.siswaEkskul || []).filter(s => s.futsal).length;
+                const totalFL = (appData.siswaEkskul || []).filter(s => s.futsal && (s.jk || 'L') === 'L').length;
+                const totalFP = (appData.siswaEkskul || []).filter(s => s.futsal && s.jk === 'P').length;
+                badge.textContent = `Peserta Futsal: ${totalF} siswa (L: ${totalFL}, P: ${totalFP})`;
+            }
         }
 
         function openModalPilihFutsal() {
-            const kelasSel = document.getElementById('pilih-futsal-kelas');
-            if (kelasSel) {
-                const classes = getUniqueKelasList();
-                kelasSel.innerHTML = `<option value="ALL">Semua Kelas</option>` + classes.map(k => `<option value="${escapeHtml(k)}">Kelas ${escapeHtml(k)}</option>`).join('');
-            }
-            const m = document.getElementById('modal-pilih-futsal');
-            if (m) {
-                m.classList.remove('hidden');
-                m.classList.add('flex');
-            }
+            const kelasSet = new Set((appData.siswaEkskul || []).map(s => String(s.kelas || '').trim()).filter(Boolean));
+            const sortedKelas = Array.from(kelasSet).sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
+            const sel = document.getElementById('pilih-futsal-kelas');
+            sel.innerHTML = `<option value="ALL">Semua Kelas</option>` + sortedKelas.map(k => `<option value="${escapeHtml(k)}">Kelas ${escapeHtml(k)}</option>`).join('');
+            document.getElementById('pilih-futsal-search').value = '';
+            document.getElementById('pilih-futsal-jk').value = 'ALL';
             renderListPilihFutsal();
+            const m = document.getElementById('modal-pilih-futsal');
+            m.classList.remove('hidden'); m.classList.add('flex');
         }
-
         function closeModalPilihFutsal() {
             const m = document.getElementById('modal-pilih-futsal');
-            if (m) {
-                m.classList.add('hidden');
-                m.classList.remove('flex');
-            }
+            m.classList.add('hidden'); m.classList.remove('flex');
             renderSiswaTable();
-            updateFutsalCountBadge();
+            populateSiswaEkskulControls();
             renderDaftarHadirSiswaEkskul('futsal');
         }
-
-        function getFilteredSiswaForFutsalModal() {
+        function getFilteredPilihFutsal() {
             const q = (document.getElementById('pilih-futsal-search')?.value || '').trim().toLowerCase();
-            const k = document.getElementById('pilih-futsal-kelas')?.value || 'ALL';
             const jk = document.getElementById('pilih-futsal-jk')?.value || 'ALL';
-            return (appData.siswaEkskul || []).filter(s => {
-                if (k !== 'ALL' && String(s.kelas).trim() !== k) return false;
-                if (jk !== 'ALL' && s.jk !== jk) return false;
-                if (q && !`${s.nama} ${s.kelas}`.toLowerCase().includes(q)) return false;
-                return true;
-            }).sort((a, b) => a.kelas.localeCompare(b.kelas, 'id', { numeric: true }) || a.nama.localeCompare(b.nama, 'id'));
+            const kls = document.getElementById('pilih-futsal-kelas')?.value || 'ALL';
+            return (appData.siswaEkskul || [])
+                .filter(s => (jk === 'ALL' || (s.jk || 'L') === jk) && (kls === 'ALL' || String(s.kelas) === kls) && (`${s.nama} ${s.kelas}`.toLowerCase().includes(q)))
+                .sort((a, b) => String(a.kelas).localeCompare(String(b.kelas), 'id', { numeric: true }) || String(a.nama).localeCompare(String(b.nama)));
         }
-
         function renderListPilihFutsal() {
-            const listEl = document.getElementById('pilih-futsal-list');
-            const infoEl = document.getElementById('pilih-futsal-info');
-            if (!listEl) return;
-            const totalSelected = (appData.siswaEkskul || []).filter(s => s.futsal).length;
-            if (infoEl) infoEl.textContent = `${totalSelected} siswa terpilih ikut Ekskul Futsal`;
-            const filtered = getFilteredSiswaForFutsalModal();
-            if (!filtered.length) {
-                listEl.innerHTML = `<div class="py-8 text-center text-sm text-slate-400">Tidak ada siswa yang sesuai filter.</div>`;
-                return;
-            }
-            listEl.innerHTML = filtered.map(s => `
-                <label class="flex items-center justify-between px-3 py-2.5 hover:bg-slate-50 cursor-pointer select-none">
+            const list = getFilteredPilihFutsal();
+            const totalSel = (appData.siswaEkskul || []).filter(s => s.futsal).length;
+            document.getElementById('pilih-futsal-info').textContent = `${totalSel} siswa terpilih ikut Futsal`;
+            const container = document.getElementById('pilih-futsal-list');
+            container.innerHTML = list.length ? list.map(s => `
+                <label class="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-slate-50 cursor-pointer">
                     <div class="flex items-center gap-3 min-w-0">
-                        <input type="checkbox" ${s.futsal ? 'checked' : ''} onchange="toggleSiswaFutsal('${escapeHtml(s.id)}', this.checked); const i=document.getElementById('pilih-futsal-info'); if(i) i.textContent=(appData.siswaEkskul||[]).filter(x=>x.futsal).length+' siswa terpilih ikut Ekskul Futsal';" class="w-4 h-4 rounded border-slate-300 text-brand-800 accent-brand-800">
-                        <div class="truncate">
+                        <input type="checkbox" ${s.futsal ? 'checked' : ''} onchange="toggleFutsalInModal('${escapeHtml(s.id)}', this.checked)" class="w-4 h-4 rounded border-slate-300 text-brand-800">
+                        <div class="min-w-0">
                             <div class="text-sm font-semibold text-slate-800 truncate">${escapeHtml(s.nama)}</div>
                             <div class="text-xs text-slate-500">Kelas ${escapeHtml(s.kelas)} • ${s.jk === 'P' ? 'Perempuan' : 'Laki-laki'}</div>
                         </div>
                     </div>
-                    ${s.futsal ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0">Futsal</span>' : ''}
-                </label>`).join('');
+                    <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${s.futsal ? 'bg-blue-100 text-brand-800' : 'bg-slate-100 text-slate-500'}">${s.futsal ? 'Ikut' : '-'}</span>
+                </label>`).join('') : `<div class="p-6 text-center text-sm text-slate-400">Tidak ada siswa yang sesuai filter.</div>`;
         }
-
-        function setAllFilteredFutsal(state) {
-            const filteredIds = new Set(getFilteredSiswaForFutsalModal().map(s => s.id));
-            (appData.siswaEkskul || []).forEach(s => {
-                if (filteredIds.has(s.id)) s.futsal = Boolean(state);
-            });
+        function toggleFutsalInModal(id, checked) {
+            const s = (appData.siswaEkskul || []).find(x => x.id === id);
+            if (!s) return;
+            s.futsal = Boolean(checked);
             saveData();
             renderListPilihFutsal();
-            renderSiswaTable();
-            updateFutsalCountBadge();
-            renderDaftarHadirSiswaEkskul('futsal');
+        }
+        function setAllFilteredFutsal(checked) {
+            getFilteredPilihFutsal().forEach(s => { s.futsal = Boolean(checked); });
+            saveData();
+            renderListPilihFutsal();
         }
 
-        function populateSiswaEkskulControls() {
-            const classes = getUniqueKelasList();
-            const fillKelas = (id) => {
-                const el = document.getElementById(id);
-                if (!el) return;
-                const prev = el.value;
-                el.innerHTML = `<option value="ALL">Semua Kelas</option>` + classes.map(k => `<option value="${escapeHtml(k)}">Kelas ${escapeHtml(k)}</option>`).join('');
-                if (prev && (prev === 'ALL' || classes.includes(prev))) el.value = prev;
-                else if (classes.length && id === 'dh-siswa-kelas') el.value = classes[0];
-            };
-            fillKelas('dh-siswa-kelas');
-            fillKelas('dh-futsal-siswa-kelas');
-
-            const pramSel = document.getElementById('dh-siswa-pembina');
-            if (pramSel) {
-                const prevP = pramSel.value;
-                const pembinaList = (appData.pegawai || []).filter(isPramukaPegawai);
-                const list = pembinaList.length ? pembinaList : (appData.pegawai || []);
-                pramSel.innerHTML = list.length ? list.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.nama)}</option>`).join('') : `<option value="">-- Belum ada Pembina --</option>`;
-                if (prevP && list.some(p => p.id === prevP)) pramSel.value = prevP;
-            }
-            const futSel = document.getElementById('dh-futsal-siswa-pembina');
-            if (futSel) {
-                const prevF = futSel.value;
-                const pelatihList = (appData.pegawai || []).filter(isFutsalPegawai);
-                const list = pelatihList.length ? pelatihList : (appData.pegawai || []);
-                futSel.innerHTML = list.length ? list.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.nama)}</option>`).join('') : `<option value="">-- Belum ada Pelatih --</option>`;
-                if (prevF && list.some(p => p.id === prevF)) futSel.value = prevF;
-            }
-            updateFutsalCountBadge();
-        }
-        function populateSiswaPramukaControls() { populateSiswaEkskulControls(); }
-
-        function getAbsensiKey(siswaId, isoDate, jenis = 'pramuka') {
-            return jenis === 'futsal' ? `futsal__${siswaId}__${isoDate}` : `${siswaId}__${isoDate}`;
+        function getAbsensiStatus(ekskul, siswaId, dateStr) {
+            const key = `${ekskul}_${siswaId}_${dateStr}`;
+            return (appData.absensiSiswaEkskul && appData.absensiSiswaEkskul[key]) || 'H';
         }
 
-        function getStatusAbsenSiswa(siswaId, isoDate, isLibur, jenis = 'pramuka') {
-            if (isLibur) return 'L';
-            const map = appData.absensiSiswaEkskul || {};
-            return map[getAbsensiKey(siswaId, isoDate, jenis)] || 'H';
-        }
-
-        function toggleAbsenSiswa(siswaId, isoDate, jenis = 'pramuka') {
+        function cycleAbsensiSiswa(ekskul, siswaId, dateStr) {
             if (!appData.absensiSiswaEkskul) appData.absensiSiswaEkskul = {};
             const order = ['H', 'S', 'I', 'A'];
-            const key = getAbsensiKey(siswaId, isoDate, jenis);
+            const key = `${ekskul}_${siswaId}_${dateStr}`;
             const cur = appData.absensiSiswaEkskul[key] || 'H';
             const next = order[(order.indexOf(cur) + 1) % order.length];
-            if (next === 'H') delete appData.absensiSiswaEkskul[key];
-            else appData.absensiSiswaEkskul[key] = next;
+            appData.absensiSiswaEkskul[key] = next;
             saveData();
-            renderDaftarHadirSiswaEkskul(jenis);
+            renderDaftarHadirSiswaEkskul(ekskul);
         }
 
-        function renderDaftarHadirSiswaEkskul(jenis = 'pramuka') {
-            const isFutsal = jenis === 'futsal';
-            const wrapId = isFutsal ? 'dh-siswa-futsal-print-wrapper' : 'dh-siswa-pramuka-print-wrapper';
-            const wrap = document.getElementById(wrapId);
-            if (!wrap) return;
-            const s = appData.sekolah;
-            const pre = isFutsal ? 'dh-futsal-siswa' : 'dh-siswa';
-            const kelas = document.getElementById(`${pre}-kelas`)?.value || 'ALL';
+        function renderDaftarHadirSiswaPramuka() { renderDaftarHadirSiswaEkskul('pramuka'); }
+        function renderDaftarHadirSiswaEkskul(ekskul) {
+            const isFutsal = ekskul === 'futsal';
+            const wrapper = document.getElementById(isFutsal ? 'dh-siswa-futsal-print-wrapper' : 'dh-siswa-pramuka-print-wrapper');
+            if (!wrapper) return;
+            const kelas = document.getElementById(isFutsal ? 'dh-futsal-siswa-kelas' : 'dh-siswa-kelas')?.value || 'ALL';
             const jkFilter = isFutsal ? (document.getElementById('dh-futsal-siswa-jk')?.value || 'L') : 'ALL';
-            const tw = document.getElementById(`${pre}-tw`)?.value || 'TW1';
-            const tahun = Number(document.getElementById(`${pre}-tahun`)?.value) || Number(s.tahun || 2026);
-            const hariTarget = Number(document.getElementById(`${pre}-hari`)?.value ?? 3);
-            const pembinaId = document.getElementById(`${pre}-pembina`)?.value || '';
+            const tw = document.getElementById(isFutsal ? 'dh-futsal-siswa-tw' : 'dh-siswa-tw')?.value || 'TW1';
+            const th = Number(document.getElementById(isFutsal ? 'dh-futsal-siswa-tahun' : 'dh-siswa-tahun')?.value) || 2026;
+            const targetHari = Number(document.getElementById(isFutsal ? 'dh-futsal-siswa-hari' : 'dh-siswa-hari')?.value ?? 3);
+            const pembinaId = document.getElementById(isFutsal ? 'dh-futsal-siswa-pembina' : 'dh-siswa-pembina')?.value || '';
+            const tglTtd = document.getElementById(isFutsal ? 'dh-futsal-siswa-tanggal' : 'dh-siswa-tanggal')?.value || '';
             const pembina = (appData.pegawai || []).find(p => p.id === pembinaId);
-            const tglTtd = formatTanggalIndo(document.getElementById(`${pre}-tanggal`)?.value);
+            const s = appData.sekolah;
 
             const twMonthsMap = { TW1: [0, 1, 2], TW2: [3, 4, 5], TW3: [6, 7, 8], TW4: [9, 10, 11] };
-            const twRomanMap = { TW1: 'I', TW2: 'II', TW3: 'III', TW4: 'IV' };
             const months = twMonthsMap[tw] || [0, 1, 2];
-            const libMap = new Map([...(appData.hariLibur || []), ...(appData.hariLiburEkskul || [])].map(l => [l.tanggal, l.keterangan]));
 
             const monthGroups = months.map(m => {
-                const days = new Date(tahun, m + 1, 0).getDate();
+                const daysInMonth = new Date(th, m + 1, 0).getDate();
                 const dates = [];
-                for (let d = 1; d <= days; d++) {
-                    const dt = new Date(tahun, m, d);
-                    if (dt.getDay() === hariTarget) {
-                        const iso = `${tahun}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-                        dates.push({ iso, day: d, label: `${d} ${NAMA_BULAN_SHORT[m]}`, lib: libMap.get(iso) || '' });
-                    }
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const o = new Date(th, m, d);
+                    if (o.getDay() !== targetHari) continue;
+                    const ds = `${th}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                    const lib = (appData.hariLiburEkskul || []).find(l => l.tanggal === ds);
+                    dates.push({ dd: String(d).padStart(2, '0'), dateStr: ds, label: `${String(d).padStart(2, '0')}/${String(m + 1).padStart(2, '0')}/${th}`, libur: lib });
                 }
-                return { monthIdx: m, monthName: NAMA_BULAN[m], dates };
+                return { monthIdx: m, name: NAMA_BULAN[m], dates };
             });
             const allDates = monthGroups.flatMap(g => g.dates);
 
-            const students = (appData.siswaEkskul || [])
-                .filter(st => isFutsal ? Boolean(st.futsal) : Boolean(st.pramuka))
-                .filter(st => !isFutsal || jkFilter === 'ALL' || st.jk === jkFilter)
-                .filter(st => kelas === 'ALL' || String(st.kelas).trim() === kelas)
-                .sort((a, b) => a.kelas.localeCompare(b.kelas, 'id', { numeric: true }) || a.nama.localeCompare(b.nama, 'id'));
+            const siswaList = (appData.siswaEkskul || [])
+                .filter(item => isFutsal ? Boolean(item.futsal) : item.pramuka !== false)
+                .filter(item => jkFilter === 'ALL' || (item.jk || 'L') === jkFilter)
+                .filter(item => kelas === 'ALL' || String(item.kelas) === kelas)
+                .sort((a, b) => String(a.kelas).localeCompare(String(b.kelas), 'id', { numeric: true }) || String(a.nama).localeCompare(String(b.nama)));
 
-            const headMonthRow = monthGroups.map(g =>
-                `<th colspan="${Math.max(1, g.dates.length)}" class="border border-slate-800 px-1 py-1 text-center font-bold bg-slate-100">${escapeHtml(g.monthName)}</th>`
+            const jkLabel = isFutsal ? (jkFilter === 'P' ? 'PUTRI' : 'PUTRA') : '';
+            const kelasLabel = kelas === 'ALL' ? 'SEMUA KELAS' : `KELAS ${kelas}`;
+            const headerTitle = isFutsal
+                ? `DAFTAR HADIR SISWA EKSTRAKURIKULER FUTSAL (${jkLabel})`
+                : `DAFTAR HADIR SISWA EKSTRAKURIKULER PRAMUKA`;
+            const pembinaLabel = isFutsal ? 'Pelatih Futsal' : 'Pembina Pramuka';
+
+            const monthHeaderRow = monthGroups.map(g =>
+                g.dates.length ? `<th colspan="${g.dates.length}" class="border border-slate-900 p-1 text-center font-bold bg-slate-50">${escapeHtml(g.name)}</th>` : ''
+            ).join('');
+            const dateHeaderRow = allDates.map(td =>
+                `<th class="border border-slate-900 p-0.5 text-center align-bottom w-7 ${td.libur ? 'bg-red-100 text-red-700' : ''}" title="${td.libur ? escapeHtml(td.libur.keterangan) : escapeHtml(td.label)}"><div class="dh-vertical-date">${td.label}</div></th>`
             ).join('');
 
-            const headDateRow = allDates.map(dt =>
-                `<th class="border border-slate-800 px-0.5 py-1 text-center align-bottom w-[26px] ${dt.lib ? 'dh-libur-hatch text-red-700' : 'bg-slate-50'}" title="${escapeHtml(dt.lib || dt.iso)}"><div class="dh-vertical-date">${escapeHtml(dt.label)}</div></th>`
-            ).join('');
-
-            const bodyRows = students.length ? students.map((st, idx) => {
-                let cS = 0, cI = 0, cA = 0;
-                const cells = allDates.map(dt => {
-                    if (dt.lib) {
-                        return `<td class="border border-slate-800 w-[26px] dh-libur-hatch" title="${escapeHtml(dt.lib)}"></td>`;
+            const bodyRows = siswaList.length ? siswaList.map((sw, idx) => {
+                let cH = 0, cS = 0, cI = 0, cA = 0;
+                const cells = allDates.map(td => {
+                    if (td.libur) {
+                        return `<td class="border border-slate-900 dh-libur-hatch" title="Libur Ekskul: ${escapeHtml(td.libur.keterangan)}"></td>`;
                     }
-                    const code = getStatusAbsenSiswa(st.id, dt.iso, false, jenis);
-                    if (code === 'S') cS++;
-                    else if (code === 'I') cI++;
-                    else if (code === 'A') cA++;
-                    const disp = code === 'H' ? '•' : code;
-                    return `<td onclick="toggleAbsenSiswa('${escapeHtml(st.id)}','${dt.iso}','${jenis}')" class="border border-slate-800 px-0.5 py-0.5 dh-absen-cell dh-absen-${code}" title="Klik untuk ubah H(•) / S / I / A">${disp}</td>`;
+                    const st = getAbsensiStatus(ekskul, sw.id, td.dateStr);
+                    if (st === 'H') cH++;
+                    else if (st === 'S') cS++;
+                    else if (st === 'I') cI++;
+                    else if (st === 'A') cA++;
+                    const display = st === 'H' ? '•' : st;
+                    return `<td class="border border-slate-900 dh-absen-cell dh-absen-${st}" onclick="cycleAbsensiSiswa('${ekskul}','${escapeHtml(sw.id)}','${td.dateStr}')" title="Klik untuk ubah (H → S → I → A)">${display}</td>`;
                 }).join('');
                 return `
                     <tr>
-                        <td class="border border-slate-800 px-1.5 py-0.5 text-center">${idx + 1}</td>
-                        <td class="border border-slate-800 px-2 py-0.5 font-medium whitespace-nowrap">${escapeHtml(st.nama)}</td>
-                        <td class="border border-slate-800 px-1.5 py-0.5 text-center">${escapeHtml(st.jk)}</td>
+                        <td class="border border-slate-900 px-1 py-1 text-center">${idx + 1}</td>
+                        <td class="border border-slate-900 px-1.5 py-1 whitespace-nowrap font-medium">${escapeHtml(sw.nama)}</td>
+                        <td class="border border-slate-900 px-1 py-1 text-center whitespace-nowrap">${escapeHtml(sw.kelas)}</td>
                         ${cells}
-                        <td class="border border-slate-800 px-1 py-0.5 text-center font-semibold">${cS || ''}</td>
-                        <td class="border border-slate-800 px-1 py-0.5 text-center font-semibold">${cI || ''}</td>
-                        <td class="border border-slate-800 px-1 py-0.5 text-center font-semibold">${cA || ''}</td>
+                        <td class="border border-slate-900 px-1 py-1 text-center">${cS || ''}</td>
+                        <td class="border border-slate-900 px-1 py-1 text-center">${cI || ''}</td>
+                        <td class="border border-slate-900 px-1 py-1 text-center">${cA || ''}</td>
                     </tr>`;
-            }).join('') : `<tr><td colspan="${6 + allDates.length}" class="border border-slate-800 px-4 py-6 text-center text-slate-400">${isFutsal ? 'Belum ada siswa terpilih untuk Ekskul Futsal (klik tombol Pilih / Centang Siswa Futsal).' : 'Belum ada data siswa pada kelas ini.'}</td></tr>`;
+            }).join('') : `<tr><td colspan="${6 + allDates.length}" class="border border-slate-900 p-4 text-center italic text-slate-500">${isFutsal ? 'Belum ada siswa Futsal terpilih pada kategori ini. Klik tombol "Pilih / Centang Siswa Futsal" di atas.' : 'Belum ada data siswa pada filter ini. Tambahkan melalui tab Data Master.'}</td></tr>`;
 
-            const titleKelas = kelas === 'ALL' ? 'SEMUA KELAS' : `KELAS ${kelas.toUpperCase()}`;
-            const titleEkskul = isFutsal ? `FUTSAL ${jkFilter === 'P' ? 'PUTRI' : (jkFilter === 'L' ? 'PUTRA' : '')}` : 'PRAMUKA';
-            const signRole = isFutsal ? 'Pelatih Futsal' : 'Pembina Pramuka';
+            const lastMonth = months[2];
+            const lastDay = new Date(th, lastMonth + 1, 0).getDate();
+            const labelTtd = tglTtd ? formatTanggalIndo(tglTtd) : `${lastDay} ${NAMA_BULAN[lastMonth]} ${th}`;
 
-            wrap.innerHTML = `
-                <div class="dh-fit-f4">
-                    ${getKopHTML()}
-                    <div class="text-center mb-3">
-                        <h3 class="text-sm font-extrabold uppercase underline">DAFTAR HADIR PESERTA EKSTRAKURIKULER ${escapeHtml(titleEkskul)}</h3>
-                        <p class="text-[11px] font-semibold mt-0.5">${escapeHtml(titleKelas)} — TRIWULAN ${twRomanMap[tw] || 'I'} (${NAMA_BULAN[months[0]]} s.d. ${NAMA_BULAN[months[2]]} ${tahun})</p>
+            wrapper.innerHTML = `
+                ${getKopHTML()}
+                <div style="font-family:Arial,Helvetica,sans-serif;">
+                    <div class="text-center mb-3 leading-snug">
+                        <h3 class="text-[14px] font-bold uppercase tracking-wide">${headerTitle}</h3>
+                        <p class="text-[13px] font-bold uppercase tracking-wide">${escapeHtml(s.nama)} — ${escapeHtml(kelasLabel)}</p>
+                        <p class="text-[11px] font-semibold text-slate-700">${escapeHtml(tw.replace('TW', 'TRIWULAN '))} (${NAMA_BULAN[months[0]]}–${NAMA_BULAN[months[2]]} ${th})</p>
                     </div>
-                    <div class="text-[10px] text-slate-600 mb-2 flex flex-wrap justify-between gap-2">
-                        <span>Jadwal Latihan: <b>Setiap ${NAMA_HARI[hariTarget]}</b> | Klik sel untuk mengubah: <b>• (Hadir)</b> → <b>S</b> → <b>I</b> → <b>A</b></span>
-                        <span>Arsir Merah: <b>Hari Libur</b></span>
-                    </div>
-                    <table class="w-full text-[10px] border-collapse border border-slate-800 mb-3">
+                    <table class="w-full text-[10px] border-collapse border border-slate-900 mb-3">
                         <thead>
                             <tr>
-                                <th rowspan="2" class="border border-slate-800 px-1.5 py-1 bg-slate-100 w-7">No</th>
-                                <th rowspan="2" class="border border-slate-800 px-2 py-1 bg-slate-100 text-left min-w-[160px]">Nama Siswa</th>
-                                <th rowspan="2" class="border border-slate-800 px-1 py-1 bg-slate-100 w-8">L/P</th>
-                                ${headMonthRow}
-                                <th colspan="3" class="border border-slate-800 px-1 py-1 bg-slate-100">Jumlah</th>
+                                <th rowspan="2" class="border border-slate-900 p-1 w-7">No</th>
+                                <th rowspan="2" class="border border-slate-900 p-1 text-left min-w-[160px]">Nama Siswa</th>
+                                <th rowspan="2" class="border border-slate-900 p-1 w-12">Kelas</th>
+                                ${monthHeaderRow}
+                                <th colspan="3" class="border border-slate-900 p-1 text-center bg-slate-50">Ket.</th>
                             </tr>
                             <tr>
-                                ${headDateRow}
-                                <th class="border border-slate-800 px-1 py-1 bg-slate-50 w-6">S</th>
-                                <th class="border border-slate-800 px-1 py-1 bg-slate-50 w-6">I</th>
-                                <th class="border border-slate-800 px-1 py-1 bg-slate-50 w-6">A</th>
+                                ${dateHeaderRow}
+                                <th class="border border-slate-900 p-0.5 w-6">S</th>
+                                <th class="border border-slate-900 p-0.5 w-6">I</th>
+                                <th class="border border-slate-900 p-0.5 w-6">A</th>
                             </tr>
                         </thead>
                         <tbody>${bodyRows}</tbody>
                     </table>
-                    <div class="grid grid-cols-2 text-center text-[11px] mt-4">
+                    <p class="text-[9.5px] text-slate-600 mb-4 no-print">Keterangan: Klik kotak tanggal untuk mengubah status (<b>•</b> = Hadir, <b>S</b> = Sakit, <b>I</b> = Izin, <b>A</b> = Alfa). Kotak arsiran merah = Libur Ekskul.</p>
+                    <div class="grid grid-cols-2 gap-8 text-center text-xs mt-4">
                         <div>
-                            <p>Mengetahui,<br>Kepala ${escapeHtml(s.nama)}</p>
-                            <div class="dh-sig-space h-14"></div>
+                            <p>Mengetahui,<br>Ka. ${escapeHtml(s.nama)}</p>
+                            <div class="h-14 dh-sig-space"></div>
                             <p class="font-bold underline">${escapeHtml(s.kepsek.nama)}</p>
                             <p>NIP. ${escapeHtml(s.kepsek.nip)}</p>
                         </div>
                         <div>
-                            <p>Jakarta, ${escapeHtml(tglTtd)}<br>${escapeHtml(signRole)}</p>
-                            <div class="dh-sig-space h-14"></div>
-                            <p class="font-bold underline">${escapeHtml(pembina?.nama || '................................')}</p>
-                            <p>&nbsp;</p>
+                            <p>Jakarta, ${escapeHtml(labelTtd)}<br>${pembinaLabel}</p>
+                            <div class="h-14 dh-sig-space"></div>
+                            <p class="font-bold underline">${escapeHtml(pembina ? pembina.nama : '................................')}</p>
+                            <p>${pembina?.npwp && pembina.npwp !== '-' ? 'NPWP. ' + escapeHtml(pembina.npwp) : '&nbsp;'}</p>
                         </div>
                     </div>
                 </div>`;
         }
-        function renderDaftarHadirSiswaPramuka() { renderDaftarHadirSiswaEkskul('pramuka'); }
 
-        function getActiveDHPrintSource() {
-            if (currentDHSubTab === 'ekskul') return document.getElementById('dh-ekskul-print-wrapper');
-            if (currentDHSubTab === 'futsal') return document.getElementById('dh-futsal-print-wrapper');
-            if (currentDHSubTab === 'siswa-pramuka') return document.getElementById('dh-siswa-pramuka-print-wrapper');
-            if (currentDHSubTab === 'siswa-futsal') return document.getElementById('dh-siswa-futsal-print-wrapper');
-            return document.getElementById('dh-tendik-print-wrapper');
-        }
         function printDaftarHadir() {
+            const srcMap = {
+                tendik: 'dh-tendik-print-wrapper',
+                ekskul: 'dh-ekskul-print-wrapper',
+                futsal: 'dh-futsal-print-wrapper',
+                'siswa-pramuka': 'dh-siswa-pramuka-print-wrapper',
+                'siswa-futsal': 'dh-siswa-futsal-print-wrapper'
+            };
+            const src = document.getElementById(srcMap[currentDHSubTab]);
             const area = document.getElementById('dh-print-area');
-            area.innerHTML = getActiveDHPrintSource().innerHTML;
+            if (!src || !area) return;
+            area.innerHTML = `<div class="dh-fit-f4">${src.innerHTML}</div>`;
+            area.classList.remove('hidden');
             document.body.classList.add('printing-daftar-hadir');
-            window.addEventListener('afterprint', () => document.body.classList.remove('printing-daftar-hadir'), { once: true });
             window.print();
+            setTimeout(() => { document.body.classList.remove('printing-daftar-hadir'); area.classList.add('hidden'); }, 300);
         }
+
         function downloadDaftarHadir() {
-            const src = getActiveDHPrintSource();
-            if (typeof html2pdf !== 'undefined') html2pdf().set({ margin: [6, 8, 6, 8], filename: `Daftar_Hadir_${currentDHSubTab}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true }, jsPDF: { unit: 'mm', format: [215, 330], orientation: 'portrait' } }).from(src).save();
-            else printDaftarHadir();
+            const srcMap = {
+                tendik: 'dh-tendik-print-wrapper',
+                ekskul: 'dh-ekskul-print-wrapper',
+                futsal: 'dh-futsal-print-wrapper',
+                'siswa-pramuka': 'dh-siswa-pramuka-print-wrapper',
+                'siswa-futsal': 'dh-siswa-futsal-print-wrapper'
+            };
+            const src = document.getElementById(srcMap[currentDHSubTab]);
+            if (!src || typeof html2pdf === 'undefined') { printDaftarHadir(); return; }
+            html2pdf().set({ margin: [6, 8, 6, 8], filename: `Daftar_Hadir_${currentDHSubTab}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true, allowTaint: false }, jsPDF: { unit: 'mm', format: [215, 330], orientation: 'portrait' } }).from(src).save();
         }
+
+        function printCetakDocument() {
+            const jenis = document.getElementById('cetak-jenis').value;
+            const isKwitansi = jenis === 'kwitansi';
+            const isTT = jenis === 'tt-tendik' || jenis === 'tt-ekskul-pramuka' || jenis === 'tt-ekskul-futsal';
+            if (isKwitansi) document.body.classList.add('printing-kwitansi');
+            if (isTT) document.body.classList.add('printing-tt');
+            window.print();
+            setTimeout(() => {
+                document.body.classList.remove('printing-kwitansi');
+                document.body.classList.remove('printing-tt');
+            }, 300);
+        }
+
         function saveDocumentAsPDF() {
-            const area = document.getElementById('print-area');
+            const el = document.getElementById('print-area');
+            if (!el || typeof html2pdf === 'undefined') { printCetakDocument(); return; }
             const jenis = document.getElementById('cetak-jenis').value;
             const isLandscape = jenis === 'kwitansi' || jenis === 'tt-tendik' || jenis === 'tt-ekskul-pramuka' || jenis === 'tt-ekskul-futsal';
-            const filename = jenis === 'kwitansi' ? 'Kwitansi.pdf' : (jenis === 'tt-tendik' ? 'Tanda_Terima_Honor_Tendik.pdf' : (jenis === 'tt-ekskul-futsal' ? 'Tanda_Terima_Honor_Futsal.pdf' : 'Tanda_Terima_Honor_Pramuka.pdf'));
-            if (typeof html2pdf !== 'undefined') html2pdf().set({ margin: [8, 10, 8, 10], filename, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true }, jsPDF: { unit: 'mm', format: isLandscape ? [330, 215] : [215, 330], orientation: isLandscape ? 'landscape' : 'portrait' } }).from(area).save();
-            else window.print();
+            html2pdf().set({
+                margin: isLandscape ? [8, 8, 8, 8] : [6, 8, 6, 8],
+                filename: `${jenis}_${(document.getElementById('cetak-nomor').value || 'doc').replace(/[\/\\:*?"<>|]/g, '-')}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, allowTaint: false },
+                jsPDF: { unit: 'mm', format: [330, 215], orientation: isLandscape ? 'landscape' : 'portrait' }
+            }).from(el).save();
+        }
+
+        // === RINGKASAN BELANJA (OTOMATIS DARI SPJ) ===
+        function getRingkasanData() {
+            const tw = document.getElementById('ringkasan-tw-filter')?.value || 'TW4';
+            const twMonths = {
+                TW1: ['Januari', 'Februari', 'Maret'],
+                TW2: ['April', 'Mei', 'Juni'],
+                TW3: ['Juli', 'Agustus', 'September'],
+                TW4: ['Oktober', 'November', 'Desember']
+            };
+            const months = twMonths[tw] || twMonths.TW4;
+            const rows = (appData.transaksi || [])
+                .map((t, i) => normalizeTransaksiItem(t, i))
+                .filter(t => t.tw === tw);
+            return { tw, months, rows };
+        }
+
+        function renderRingkasanBelanja() {
+            const { tw, months, rows } = getRingkasanData();
+            const th = appData.sekolah.tahun || '2026';
+            const namaSekolah = appData.sekolah.nama || 'SD NEGERI SRENGSENG 01';
+            const twNum = tw.replace('TW', '');
+
+            const judulEl = document.getElementById('ringkasan-judul');
+            const subjudulEl = document.getElementById('ringkasan-subjudul');
+            if (judulEl) judulEl.textContent = `RINGKASAN BELANJA BOS - TRIWULAN ${twNum} (${tw})`;
+            if (subjudulEl) subjudulEl.textContent = `${namaSekolah.toUpperCase()} - TAHUN ${th}`;
+
+            const thead = document.getElementById('ringkasan-thead');
+            const tbody = document.getElementById('ringkasan-tbody');
+            if (!thead || !tbody) return;
+
+            thead.innerHTML = `
+                <tr class="bg-slate-100 text-slate-900 font-bold text-center">
+                    <th rowspan="2" class="border border-slate-800 px-2 py-2 w-10">No</th>
+                    <th rowspan="2" class="border border-slate-800 px-2 py-2 min-w-[200px]">Uraian Transaksi</th>
+                    <th rowspan="2" class="border border-slate-800 px-2 py-2 min-w-[120px]">Vendor / Penerima</th>
+                    <th rowspan="2" class="border border-slate-800 px-2 py-2 w-24">RKAS / AKB</th>
+                    <th rowspan="2" class="border border-slate-800 px-2 py-2 w-24">Qty</th>
+                    <th rowspan="2" class="border border-slate-800 px-2 py-2 w-24">Harga</th>
+                    <th rowspan="2" class="border border-slate-800 px-2 py-2 w-28">Bruto</th>
+                    <th rowspan="2" class="border border-slate-800 px-2 py-2 w-24">PPN</th>
+                    <th rowspan="2" class="border border-slate-800 px-2 py-2 w-24">PPh</th>
+                    <th rowspan="2" class="border border-slate-800 px-2 py-2 w-28">Netto</th>
+                    <th colspan="3" class="border border-slate-800 px-2 py-1.5">Realisasi Bulan (${tw})</th>
+                </tr>
+                <tr class="bg-slate-100 text-slate-900 font-bold text-center">
+                    <th class="border border-slate-800 px-2 py-1.5 w-24">${months[0]}</th>
+                    <th class="border border-slate-800 px-2 py-1.5 w-24">${months[1]}</th>
+                    <th class="border border-slate-800 px-2 py-1.5 w-24">${months[2]}</th>
+                </tr>
+            `;
+
+            if (!rows.length) {
+                tbody.innerHTML = `<tr><td colspan="13" class="border border-slate-800 px-4 py-8 text-center text-slate-500 italic">Belum ada data transaksi belanja pada ${tw}. Silakan tambahkan di menu Transaksi Belanja (SPJ).</td></tr>`;
+                return;
+            }
+
+            let sumRkas = 0, sumBruto = 0, sumPpn = 0, sumPph = 0, sumNetto = 0;
+            const sumBulan = [0, 0, 0];
+
+            const fmt = (n) => n ? Math.round(Number(n)).toLocaleString('id-ID') : '-';
+
+            const bodyHtml = rows.map((t, idx) => {
+                const rkasVal = t.rkas > 0 ? t.rkas : t.subtotal;
+                sumRkas += rkasVal;
+                sumBruto += t.subtotal;
+                sumPpn += t.ppnNom;
+                sumPph += t.pphNom;
+                sumNetto += t.totalBersih;
+
+                const blnVals = months.map((m, mi) => {
+                    const isMatch = String(t.bulan || '').trim().toLowerCase() === m.toLowerCase();
+                    const v = isMatch ? t.totalBersih : 0;
+                    sumBulan[mi] += v;
+                    return v;
+                });
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="border border-slate-800 px-2 py-1.5 text-center">${idx + 1}</td>
+                        <td class="border border-slate-800 px-2 py-1.5 font-medium">${escapeHtml(t.uraian)}</td>
+                        <td class="border border-slate-800 px-2 py-1.5">${escapeHtml(t.vendor)}</td>
+                        <td class="border border-slate-800 px-2 py-1.5 text-right tabular-nums">${fmt(rkasVal)}</td>
+                        <td class="border border-slate-800 px-2 py-1.5 text-center">${escapeHtml(t.qty)} ${escapeHtml(t.satuan)}</td>
+                        <td class="border border-slate-800 px-2 py-1.5 text-right tabular-nums">${fmt(t.harga)}</td>
+                        <td class="border border-slate-800 px-2 py-1.5 text-right tabular-nums">${fmt(t.subtotal)}</td>
+                        <td class="border border-slate-800 px-2 py-1.5 text-right tabular-nums text-amber-700">${t.ppnNom ? fmt(t.ppnNom) : '-'}</td>
+                        <td class="border border-slate-800 px-2 py-1.5 text-right tabular-nums text-red-700">${t.pphNom ? fmt(t.pphNom) : '-'}</td>
+                        <td class="border border-slate-800 px-2 py-1.5 text-right tabular-nums font-bold text-slate-900">${fmt(t.totalBersih)}</td>
+                        <td class="border border-slate-800 px-2 py-1.5 text-right tabular-nums">${blnVals[0] ? fmt(blnVals[0]) : '-'}</td>
+                        <td class="border border-slate-800 px-2 py-1.5 text-right tabular-nums">${blnVals[1] ? fmt(blnVals[1]) : '-'}</td>
+                        <td class="border border-slate-800 px-2 py-1.5 text-right tabular-nums">${blnVals[2] ? fmt(blnVals[2]) : '-'}</td>
+                    </tr>`;
+            }).join('');
+
+            const totalRow = `
+                <tr class="bg-slate-200 font-extrabold text-slate-900">
+                    <td colspan="3" class="border border-slate-800 px-2 py-2 text-center uppercase">JUMLAH TOTAL (${tw})</td>
+                    <td class="border border-slate-800 px-2 py-2 text-right tabular-nums">${fmt(sumRkas)}</td>
+                    <td colspan="2" class="border border-slate-800 px-2 py-2"></td>
+                    <td class="border border-slate-800 px-2 py-2 text-right tabular-nums">${fmt(sumBruto)}</td>
+                    <td class="border border-slate-800 px-2 py-2 text-right tabular-nums">${fmt(sumPpn)}</td>
+                    <td class="border border-slate-800 px-2 py-2 text-right tabular-nums">${fmt(sumPph)}</td>
+                    <td class="border border-slate-800 px-2 py-2 text-right tabular-nums">${fmt(sumNetto)}</td>
+                    <td class="border border-slate-800 px-2 py-2 text-right tabular-nums">${fmt(sumBulan[0])}</td>
+                    <td class="border border-slate-800 px-2 py-2 text-right tabular-nums">${fmt(sumBulan[1])}</td>
+                    <td class="border border-slate-800 px-2 py-2 text-right tabular-nums">${fmt(sumBulan[2])}</td>
+                </tr>`;
+
+            tbody.innerHTML = bodyHtml + totalRow;
+        }
+
+        function downloadRingkasanExcel() {
+            const { tw, months, rows } = getRingkasanData();
+            if (!rows.length) {
+                showToast(`Tidak ada transaksi di ${tw} untuk diexport.`, 'error');
+                return;
+            }
+            const th = appData.sekolah.tahun || '2026';
+            const exportRows = rows.map((t, i) => {
+                const rkasVal = t.rkas > 0 ? t.rkas : t.subtotal;
+                const obj = {
+                    'No': i + 1,
+                    'Uraian Transaksi': t.uraian,
+                    'Vendor / Penerima': t.vendor,
+                    'RKAS / AKB': Math.round(rkasVal),
+                    'Qty': `${t.qty} ${t.satuan}`,
+                    'Harga Satuan': Math.round(t.harga),
+                    'Bruto': Math.round(t.subtotal),
+                    'PPN': Math.round(t.ppnNom),
+                    'PPh': Math.round(t.pphNom),
+                    'Netto': Math.round(t.totalBersih)
+                };
+                months.forEach(m => {
+                    obj[m] = String(t.bulan || '').trim().toLowerCase() === m.toLowerCase() ? Math.round(t.totalBersih) : 0;
+                });
+                return obj;
+            });
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(exportRows), `Ringkasan_${tw}`);
+            XLSX.writeFile(wb, `Ringkasan_Belanja_${tw}_${th}.xlsx`);
+            showToast(`Ringkasan ${tw} berhasil diunduh ke Excel.`);
+        }
+
+        function downloadRingkasanPDF() {
+            const el = document.getElementById('ringkasan-print-area');
+            if (!el || typeof html2pdf === 'undefined') { printRingkasanBelanja(); return; }
+            const { tw } = getRingkasanData();
+            const th = appData.sekolah.tahun || '2026';
+            const prevMinW = el.style.minWidth;
+            el.style.minWidth = '1150px';
+            html2pdf().set({
+                margin: [8, 8, 8, 8],
+                filename: `Ringkasan_Belanja_${tw}_${th}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, allowTaint: false },
+                jsPDF: { unit: 'mm', format: [330, 215], orientation: 'landscape' }
+            }).from(el).save().finally(() => {
+                el.style.minWidth = prevMinW;
+            });
+        }
+
+        function printRingkasanBelanja() {
+            document.body.classList.add('printing-ringkasan');
+            window.print();
+            setTimeout(() => {
+                document.body.classList.remove('printing-ringkasan');
+            }, 300);
         }
 
         function exportToExcel() {
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.transaksi), 'Transaksi_SPJ');
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.pegawai), 'Data_Pegawai');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.pegawai), 'Pegawai');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.transaksi), 'Transaksi');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.hariLibur), 'Hari_Libur');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.hariLiburEkskul), 'Hari_Libur_Ekskul');
             XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appData.siswaEkskul || []), 'Siswa_Ekskul');
             XLSX.writeFile(wb, `Backup_SPJ_BOS_${appData.sekolah.tahun || '2026'}.xlsx`);
         }
+
         function importFromExcel(event) {
             const file = event.target.files?.[0];
             if (!file) return;
@@ -3824,245 +4185,53 @@
             reader.onload = (e) => {
                 try {
                     const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
-                    if (wb.SheetNames.includes('Transaksi_SPJ')) appData.transaksi = XLSX.utils.sheet_to_json(wb.Sheets['Transaksi_SPJ']).map(normalizeTransaksiItem);
-                    if (wb.SheetNames.includes('Data_Pegawai')) appData.pegawai = XLSX.utils.sheet_to_json(wb.Sheets['Data_Pegawai']);
-                    if (wb.SheetNames.includes('Siswa_Ekskul')) {
-                        appData.siswaEkskul = XLSX.utils.sheet_to_json(wb.Sheets['Siswa_Ekskul']).map(normalizeSiswaItem).filter(s => s.nama);
-                    }
-                    saveData(); initAllViews(false); showToast('Data Excel berhasil diimpor.');
-                } catch (err) { showToast('Gagal membaca Excel.', 'error'); }
+                    if (wb.Sheets['Pegawai']) appData.pegawai = XLSX.utils.sheet_to_json(wb.Sheets['Pegawai']);
+                    if (wb.Sheets['Transaksi']) appData.transaksi = XLSX.utils.sheet_to_json(wb.Sheets['Transaksi']).map(normalizeTransaksiItem);
+                    if (wb.Sheets['Hari_Libur']) appData.hariLibur = XLSX.utils.sheet_to_json(wb.Sheets['Hari_Libur']);
+                    if (wb.Sheets['Hari_Libur_Ekskul']) appData.hariLiburEkskul = XLSX.utils.sheet_to_json(wb.Sheets['Hari_Libur_Ekskul']);
+                    if (wb.Sheets['Siswa_Ekskul']) appData.siswaEkskul = XLSX.utils.sheet_to_json(wb.Sheets['Siswa_Ekskul']).map(normalizeSiswaItem).filter(s => s.nama);
+                    saveData(); initAllViews(false); showToast('Import Excel berhasil.');
+                } catch (err) { showToast('Gagal import Excel.', 'error'); }
                 event.target.value = '';
             };
             reader.readAsArrayBuffer(file);
         }
+
         function resetAllData() {
-            if (!confirm('Kembalikan seluruh data ke default awal?')) return;
+            if (!confirm('Reset SEMUA data ke pengaturan awal?')) return;
             appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
-            saveData(); initAllViews(false); showToast('Data direset ke awal.');
+            saveData(); initAllViews(false); showToast('Semua data direset ke awal.');
         }
 
-        function initAllViews(fetchCloud = true) {
+        function initAllViews(alsoSyncCloud = true) {
             const today = new Date().toISOString().split('T')[0];
             ['cetak-tanggal', 'dh-tendik-tanggal', 'dh-ekskul-tanggal', 'dh-futsal-tanggal', 'dh-siswa-tanggal', 'dh-futsal-siswa-tanggal'].forEach(id => {
                 const el = document.getElementById(id); if (el && !el.value) el.value = today;
             });
-            ensureArsipTahunanStructure();
-            renderMasterSekolahForm();
+            renderTahunDropdown();
             renderAnggaranSemesterForm();
-            renderDashboard();
-            populateTrxPegawaiDropdown();
-            renderTransaksiTable();
-            calculateTrxPreview();
-            populateCetakPenerimaDropdown();
-            populateCetakTransaksiDropdown(true);
-            handlePilihTransaksiCetak();
+            renderMasterSekolahForm();
             renderPegawaiTable();
             renderSiswaTable();
-            populateDHPegawaiDropdowns();
-            populateSiswaEkskulControls();
             renderLiburTable();
             renderLiburEkskulTable();
+            populateTrxPegawaiDropdown();
+            populateCetakPenerimaDropdown();
+            populateCetakTransaksiDropdown(true);
+            populateDHPegawaiDropdowns();
+            populateSiswaPramukaControls();
+            calculateTrxPreview();
+            renderTransaksiTable();
+            renderRingkasanBelanja();
+            renderDashboard();
+            handlePilihTransaksiCetak();
+            updateCetakPreview();
             renderDaftarHadirTendik();
             renderDaftarHadirEkskul('pramuka');
             renderDaftarHadirEkskul('futsal');
-            renderDaftarHadirSiswaEkskul('pramuka');
+            renderDaftarHadirSiswaPramuka();
             renderDaftarHadirSiswaEkskul('futsal');
-            if (fetchCloud) syncFromCloud(false);
-        }
-
-        function getRingkasanDataByTW(twCode) {
-            const twNorm = String(twCode || 'TW1').toUpperCase().replace(/\s+/g, '');
-            const twMonths = {
-                TW1: ['Januari', 'Februari', 'Maret'],
-                TW2: ['April', 'Mei', 'Juni'],
-                TW3: ['Juli', 'Agustus', 'September'],
-                TW4: ['Oktober', 'November', 'Desember']
-            };
-            const months = twMonths[twNorm] || twMonths.TW1;
-            const rows = (appData.transaksi || [])
-                .map((t, idx) => normalizeTransaksiItem(t, idx))
-                .filter(t => t.tw === twNorm);
-            return { twNorm, months, rows };
-        }
-
-        function fmtRingkasan(n) {
-            const v = Math.round(Number(n) || 0);
-            return v === 0 ? '' : v.toLocaleString('id-ID');
-        }
-
-        function renderRingkasanBelanja() {
-            const sel = document.getElementById('ringkasan-tw-filter');
-            const twCode = sel ? sel.value : 'TW1';
-            const { twNorm, months, rows } = getRingkasanDataByTW(twCode);
-            const tahun = appData.sekolah?.tahun || '2026';
-            const twNum = twNorm.replace('TW', '');
-
-            const judul = document.getElementById('ringkasan-judul');
-            const subjudul = document.getElementById('ringkasan-subjudul');
-            if (judul) judul.textContent = `RINGKASAN BELANJA BOS - TRIWULAN ${twNum} (${twNorm})`;
-            if (subjudul) subjudul.textContent = `${(appData.sekolah?.nama || 'SD NEGERI SRENGSENG 01').toUpperCase()} - TAHUN ${tahun}`;
-
-            const thead = document.getElementById('ringkasan-thead');
-            const tbody = document.getElementById('ringkasan-tbody');
-            if (!thead || !tbody) return;
-
-            thead.innerHTML = `
-                <tr class="bg-slate-100 text-slate-900">
-                    <th rowspan="2" class="border border-slate-800 px-2 py-2 text-center w-9">NO</th>
-                    <th rowspan="2" class="border border-slate-800 px-2 py-2 text-left min-w-[210px]">NAMA TRANSAKSI</th>
-                    <th rowspan="2" class="border border-slate-800 px-2 py-2 text-right w-28">RKAS / AKB</th>
-                    <th rowspan="2" class="border border-slate-800 px-2 py-2 text-right w-28">REALISASI<br>${twNorm}</th>
-                    <th colspan="2" class="border border-slate-800 px-2 py-1 text-center">PPN</th>
-                    <th colspan="2" class="border border-slate-800 px-2 py-1 text-center">PPH</th>
-                    <th rowspan="2" class="border border-slate-800 px-2 py-2 text-right w-28">DITERIMA</th>
-                    <th rowspan="2" class="border border-slate-800 px-2 py-2 text-left min-w-[140px]">VENDOR / PENERIMA</th>
-                    <th colspan="3" class="border border-slate-800 px-2 py-1 text-center">${twNorm}</th>
-                    <th rowspan="2" class="border border-slate-800 px-2 py-2 text-right w-28">SISA</th>
-                </tr>
-                <tr class="bg-slate-100 text-slate-900">
-                    <th class="border border-slate-800 px-1.5 py-1 text-center w-12">%</th>
-                    <th class="border border-slate-800 px-1.5 py-1 text-right w-24">Nominal</th>
-                    <th class="border border-slate-800 px-1.5 py-1 text-center w-12">%</th>
-                    <th class="border border-slate-800 px-1.5 py-1 text-right w-24">Nominal</th>
-                    <th class="border border-slate-800 px-2 py-1 text-right w-24">${months[0].toUpperCase()}</th>
-                    <th class="border border-slate-800 px-2 py-1 text-right w-24">${months[1].toUpperCase()}</th>
-                    <th class="border border-slate-800 px-2 py-1 text-right w-24">${months[2].toUpperCase()}</th>
-                </tr>`;
-
-            if (!rows.length) {
-                tbody.innerHTML = `<tr><td colspan="14" class="border border-slate-800 px-4 py-8 text-center text-slate-400">Belum ada transaksi belanja pada ${twNorm}.</td></tr>`;
-                return;
-            }
-
-            let totRkas = 0, totReal = 0, totPpn = 0, totPph = 0, totDiterima = 0;
-            let totM = [0, 0, 0];
-
-            const htmlRows = rows.map((t, i) => {
-                const rkas = t.rkas > 0 ? t.rkas : t.subtotal;
-                const real = t.subtotal;
-                const ppn = t.ppnNom;
-                const pph = t.pphNom;
-                const diterima = t.totalBersih;
-                const sisa = rkas - real;
-                const mVals = [0, 0, 0];
-                const mIdx = months.findIndex(m => m.toLowerCase() === String(t.bulan || '').trim().toLowerCase());
-                if (mIdx >= 0) mVals[mIdx] = real;
-
-                totRkas += rkas;
-                totReal += real;
-                totPpn += ppn;
-                totPph += pph;
-                totDiterima += diterima;
-                totM[0] += mVals[0];
-                totM[1] += mVals[1];
-                totM[2] += mVals[2];
-
-                return `
-                    <tr class="hover:bg-slate-50">
-                        <td class="border border-slate-800 px-2 py-1.5 text-center">${i + 1}</td>
-                        <td class="border border-slate-800 px-2 py-1.5">${escapeHtml(t.uraian)}</td>
-                        <td class="border border-slate-800 px-2 py-1.5 text-right">${fmtRingkasan(rkas)}</td>
-                        <td class="border border-slate-800 px-2 py-1.5 text-right">${fmtRingkasan(real)}</td>
-                        <td class="border border-slate-800 px-1.5 py-1.5 text-center">${t.ppnPct > 0 ? t.ppnPct + '%' : ''}</td>
-                        <td class="border border-slate-800 px-2 py-1.5 text-right">${fmtRingkasan(ppn)}</td>
-                        <td class="border border-slate-800 px-1.5 py-1.5 text-center">${t.pphPct > 0 ? t.pphPct + '%' : ''}</td>
-                        <td class="border border-slate-800 px-2 py-1.5 text-right">${fmtRingkasan(pph)}</td>
-                        <td class="border border-slate-800 px-2 py-1.5 text-right font-semibold">${fmtRingkasan(diterima)}</td>
-                        <td class="border border-slate-800 px-2 py-1.5">${escapeHtml(t.vendor)}</td>
-                        <td class="border border-slate-800 px-2 py-1.5 text-right">${fmtRingkasan(mVals[0])}</td>
-                        <td class="border border-slate-800 px-2 py-1.5 text-right">${fmtRingkasan(mVals[1])}</td>
-                        <td class="border border-slate-800 px-2 py-1.5 text-right">${fmtRingkasan(mVals[2])}</td>
-                        <td class="border border-slate-800 px-2 py-1.5 text-right ${sisa < 0 ? 'text-red-600 font-semibold' : ''}">${sisa === 0 ? '-' : Math.round(sisa).toLocaleString('id-ID')}</td>
-                    </tr>`;
-            }).join('');
-
-            const totSisa = totRkas - totReal;
-            const totalRow = `
-                <tr class="bg-slate-200 font-bold text-slate-900">
-                    <td colspan="2" class="border border-slate-800 px-2 py-2 text-center uppercase">JUMLAH ${twNorm}</td>
-                    <td class="border border-slate-800 px-2 py-2 text-right">${Math.round(totRkas).toLocaleString('id-ID')}</td>
-                    <td class="border border-slate-800 px-2 py-2 text-right">${Math.round(totReal).toLocaleString('id-ID')}</td>
-                    <td class="border border-slate-800 px-1.5 py-2 text-center"></td>
-                    <td class="border border-slate-800 px-2 py-2 text-right">${Math.round(totPpn).toLocaleString('id-ID')}</td>
-                    <td class="border border-slate-800 px-1.5 py-2 text-center"></td>
-                    <td class="border border-slate-800 px-2 py-2 text-right">${Math.round(totPph).toLocaleString('id-ID')}</td>
-                    <td class="border border-slate-800 px-2 py-2 text-right">${Math.round(totDiterima).toLocaleString('id-ID')}</td>
-                    <td class="border border-slate-800 px-2 py-2"></td>
-                    <td class="border border-slate-800 px-2 py-2 text-right">${Math.round(totM[0]).toLocaleString('id-ID')}</td>
-                    <td class="border border-slate-800 px-2 py-2 text-right">${Math.round(totM[1]).toLocaleString('id-ID')}</td>
-                    <td class="border border-slate-800 px-2 py-2 text-right">${Math.round(totM[2]).toLocaleString('id-ID')}</td>
-                    <td class="border border-slate-800 px-2 py-2 text-right">${Math.round(totSisa).toLocaleString('id-ID')}</td>
-                </tr>`;
-
-            tbody.innerHTML = htmlRows + totalRow;
-        }
-
-        function downloadRingkasanExcel() {
-            const twCode = document.getElementById('ringkasan-tw-filter')?.value || 'TW1';
-            const { twNorm, months, rows } = getRingkasanDataByTW(twCode);
-            const tahun = appData.sekolah?.tahun || '2026';
-            const data = rows.map((t, i) => {
-                const rkas = t.rkas > 0 ? t.rkas : t.subtotal;
-                const real = t.subtotal;
-                const mVals = [0, 0, 0];
-                const mIdx = months.findIndex(m => m.toLowerCase() === String(t.bulan || '').trim().toLowerCase());
-                if (mIdx >= 0) mVals[mIdx] = real;
-                return {
-                    'NO': i + 1,
-                    'NAMA TRANSAKSI': t.uraian,
-                    'RKAS / AKB': Math.round(rkas),
-                    [`REALISASI ${twNorm}`]: Math.round(real),
-                    'PPN (%)': t.ppnPct,
-                    'PPN (Rp)': Math.round(t.ppnNom),
-                    'PPH (%)': t.pphPct,
-                    'PPH (Rp)': Math.round(t.pphNom),
-                    'DITERIMA': Math.round(t.totalBersih),
-                    'VENDOR / PENERIMA': t.vendor,
-                    [months[0].toUpperCase()]: Math.round(mVals[0]),
-                    [months[1].toUpperCase()]: Math.round(mVals[1]),
-                    [months[2].toUpperCase()]: Math.round(mVals[2]),
-                    'SISA': Math.round(rkas - real)
-                };
-            });
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(data), `Ringkasan_${twNorm}`);
-            XLSX.writeFile(wb, `Ringkasan_Belanja_${twNorm}_${tahun}.xlsx`);
-        }
-
-        function downloadRingkasanPDF() {
-            const twCode = document.getElementById('ringkasan-tw-filter')?.value || 'TW1';
-            const tahun = appData.sekolah?.tahun || '2026';
-            const src = document.getElementById('ringkasan-print-area');
-            if (!src) return;
-            if (typeof html2pdf !== 'undefined') {
-                html2pdf().set({
-                    margin: [6, 6, 6, 6],
-                    filename: `Ringkasan_Belanja_${twCode}_${tahun}.pdf`,
-                    image: { type: 'jpeg', quality: 0.98 },
-                    html2canvas: { scale: 2, useCORS: true, windowWidth: 1400 },
-                    jsPDF: { unit: 'mm', format: [330, 215], orientation: 'landscape' }
-                }).from(src).save();
-            } else {
-                printRingkasanBelanja();
-            }
-        }
-
-        function printRingkasanBelanja() {
-            document.body.classList.add('printing-ringkasan');
-            window.addEventListener('afterprint', () => document.body.classList.remove('printing-ringkasan'), { once: true });
-            window.print();
-        }
-
-        function printKwitansiDocument() {
-            const jenis = document.getElementById('cetak-jenis').value;
-            const cls = jenis === 'kwitansi'
-                ? 'printing-kwitansi'
-                : ((jenis === 'tt-tendik' || jenis === 'tt-ekskul-pramuka' || jenis === 'tt-ekskul-futsal') ? 'printing-tt' : '');
-            if (cls) {
-                document.body.classList.add(cls);
-                window.addEventListener('afterprint', () => document.body.classList.remove(cls), { once: true });
-            }
-            window.print();
+            if (alsoSyncCloud) syncFromCloud(false);
         }
 
         function toggleLoginPassword() {
@@ -4074,13 +4243,14 @@
             ico.className = isHidden ? 'ph ph-eye-slash text-lg' : 'ph ph-eye text-lg';
         }
 
+        document.getElementById('btn-print-cetak')?.addEventListener('click', printCetakDocument);
         window.addEventListener('DOMContentLoaded', () => {
             if (checkLoginState()) {
                 initAllViews(true);
                 if (!isViewerRole()) loadUsersList();
             }
-            document.getElementById('btn-print-cetak')?.addEventListener('click', printKwitansiDocument);
         });
     </script>
+
 </body>
 </html>
