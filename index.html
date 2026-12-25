@@ -4240,11 +4240,11 @@
                 const hargaSatuan = Number(t.hargaSatuan || t.harga || (qty > 0 ? t.subtotal / qty : t.subtotal) || 0);
                 const totalHargaSatuan = Number(t.subtotal || (qty * hargaSatuan) || 0);
                 const ppn = Number(t.ppnNom || 0);
-                const pph = Number(t.pphNom || 0);
-                const pph05 = Number(t.pph05 || 0);
+                const pph = Number(t.pphNom || 0);                
                 const ppnSatuan = qty > 0 ? Math.round((ppn + pph) / qty) : 0;
                 const hargaSatuanPlusPpn = qty > 0 ? Math.round((totalHargaSatuan + ppn) / qty) : hargaSatuan;
-                const ppnKeseluruhan = ppn + pph + pph05;
+                const pph05 = isHonor ? (Number(t.pph05 || 0) + pph) : Number(t.pph05 || 0);
+                const ppnKeseluruhan = isHonor ? ppn : (ppn + pph + pph05);
                 const vendor = String(t.vendor || t.penerima || '').trim();
                 const textGabungan = `${t.uraian || t.transaksi || ''} ${t.kategori || ''} ${t.kelompok || ''} ${vendor}`.toLowerCase();
 
