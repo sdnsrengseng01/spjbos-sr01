@@ -191,6 +191,13 @@
         body.role-viewer #card-kelola-user {
             display: none !important;
         }
+        /* Sembunyikan menu selain Dashboard & Ringkasan saat Viewer dibatasi */
+        body.role-viewer.tabs-restricted .nav-btn[data-tab="transaksi"],
+        body.role-viewer.tabs-restricted .nav-btn[data-tab="cetak"],
+        body.role-viewer.tabs-restricted .nav-btn[data-tab="daftar-hadir"],
+        body.role-viewer.tabs-restricted .nav-btn[data-tab="master"] {
+            display: none !important;
+        }
 
         @media print {
             * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
@@ -1586,24 +1593,27 @@
         }
 
         function applyRoleUI() {
-            const isViewer = isViewerRole();
-            document.body.classList.toggle('role-viewer', isViewer);
-
-            const allowed = getAllowedTabs();
-            document.querySelectorAll('.nav-btn').forEach(btn => {
-                const tabId = btn.dataset.tab;
-                const isAllowed = allowed === 'all' || allowed.includes(tabId);
-                btn.classList.toggle('hidden', !isAllowed);
-            });
-
-            if (allowed !== 'all' && allowed.length > 0) {
-                switchTab(allowed[0]);
-            }
-
-            if (isViewer) {
-                showToast('Mode Lihat Saja: Anda tidak memiliki izin untuk mengubah data.');
-            }
+        const isViewer = isViewerRole();
+        document.body.classList.toggle('role-viewer', isViewer);
+    
+        const allowed = getAllowedTabs();
+        const isRestricted = isViewer && allowed !== 'all';
+        document.body.classList.toggle('tabs-restricted', isRestricted);
+    
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            const tabId = btn.dataset.tab;
+            const isAllowed = allowed === 'all' || allowed.includes(tabId);
+            btn.classList.toggle('hidden', !isAllowed);
+        });
+    
+        if (isRestricted && allowed.length > 0) {
+            switchTab(allowed[0]);
         }
+    
+        if (isViewer) {
+            showToast('Mode Lihat Saja: Anda tidak memiliki izin untuk mengubah data.');
+        }
+    }
 
         function toggleUserTabsOption(prefix) {
             const roleEl = document.getElementById(prefix === 'edit' ? 'edit-usr-role' : 'usr-role');
@@ -1675,6 +1685,7 @@
             sessionStorage.removeItem(LOGIN_NAME_KEY);
             sessionStorage.removeItem(LOGIN_TABS_KEY);
             document.body.classList.remove('role-viewer');
+            document.body.classList.remove('tabs-restricted');
             document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('hidden'));
             checkLoginState();
         }
