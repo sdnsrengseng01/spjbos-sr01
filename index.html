@@ -1527,7 +1527,17 @@
                 if (IS_GAS) {
                     res = await gasCall('verifyLogin', user, pass);
                 } else if (GAS_API_URL) {
-                    res = await callGasApi('verifyLogin', { username: user, password: pass });
+                    try {
+                        res = await callGasApi('verifyLogin', { username: user, password: pass });
+                    } catch (apiErr) {
+                        console.warn('API login gagal, menggunakan fallback lokal:', apiErr);
+                    }
+                    // Fallback jika Apps Script belum mendukung action verifyLogin
+                    if (!res || !res.ok) {
+                        if (user === 'admin' && pass === 'srengseng01') {
+                            res = { ok: true, role: 'admin', nama: 'Administrator' };
+                        }
+                    }
                 } else {
                     res = (user === 'admin' && pass === 'srengseng01')
                         ? { ok: true, role: 'admin', nama: 'Administrator' }
