@@ -4263,7 +4263,18 @@
                 sumRkas += rkasVal;
 
                 const vendor = String(t.vendor || t.penerima || '').trim();
-                const groupName = t.kelompok || t.kategori || (vendor ? `Belanja Vendor: ${vendor}` : 'Lainnya');
+                const textGabungan = `${t.uraian || t.transaksi || ''} ${t.kategori || ''} ${t.kelompok || ''} ${vendor}`.toLowerCase();
+
+                let groupName = '';
+                if (textGabungan.includes('tendik') || textGabungan.includes('tenaga kependidikan') || textGabungan.includes('kebersihan') || textGabungan.includes('penjaga')) {
+                    groupName = 'Honor Tenaga Kependidikan';
+                } else if (textGabungan.includes('pramuka')) {
+                    groupName = 'Instruktur Ektrakurikuler Pramuka';
+                } else if (textGabungan.includes('futsal')) {
+                    groupName = 'Instruktur Ektrakurikuler Futsal';
+                } else {
+                    groupName = vendor ? `Vendor: ${vendor}` : 'Vendor: Lainnya';
+                }
 
                 if (!groups[groupName]) groups[groupName] = [];
                 groups[groupName].push({
@@ -4283,6 +4294,13 @@
                     rkasVal
                 });
             });
+            const getGroupPriority = (name) => {
+                if (name === 'Honor Tenaga Kependidikan') return 1;
+                if (name === 'Instruktur Ektrakurikuler Pramuka') return 2;
+                if (name === 'Instruktur Ektrakurikuler Futsal') return 3;
+                return 4;
+            };
+            const sortedGroupNames = Object.keys(groups).sort((a, b) => getGroupPriority(a) - getGroupPriority(b));
 
             // Baris GRAND TOTAL di bagian paling atas (tepat di bawah header)
             let html = `
@@ -4303,7 +4321,7 @@
             `;
 
             // Render tiap kelompok & nomor urut mulai dari 1 per kelompok
-            Object.keys(groups).forEach(groupName => {
+            sortedGroupNames.forEach(groupName => {
                 html += `
                     <tr class="bg-blue-50/70 font-bold text-brand-900">
                         <td colspan="16" class="border border-slate-300 px-3 py-2">${groupName}</td>
