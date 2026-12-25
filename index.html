@@ -4291,7 +4291,8 @@
                     ppnKeseluruhan,
                     totalBersih,
                     blnVals,
-                    rkasVal
+                    rkasVal,
+                    selisihVal: rkasVal - totalBersih
                 });
             });
             const getGroupPriority = (name) => {
@@ -4317,6 +4318,7 @@
                     <td class="border border-slate-300 px-2 py-2 text-right">${fmt(sumBulan[1])}</td>
                     <td class="border border-slate-300 px-2 py-2 text-right">${fmt(sumBulan[2])}</td>
                     <td class="border border-slate-300 px-2 py-2 text-right">${fmt(sumRkas)}</td>
+                    <td class="border border-slate-300 px-2 py-2 text-right">${fmt(sumRkas - sumNetto)}</td>
                 </tr>
             `;
 
@@ -4324,7 +4326,7 @@
             sortedGroupNames.forEach(groupName => {
                 html += `
                     <tr class="bg-blue-50/70 font-bold text-brand-900">
-                        <td colspan="16" class="border border-slate-300 px-3 py-2">${groupName}</td>
+                        <td colspan="17" class="border border-slate-300 px-3 py-2">${groupName}</td>
                     </tr>
                 `;
                 groups[groupName].forEach((item, idx) => {
@@ -4350,6 +4352,7 @@
                             <td class="border border-slate-200 px-2 py-2 text-right">${fmt(item.blnVals[1])}</td>
                             <td class="border border-slate-200 px-2 py-2 text-right">${fmt(item.blnVals[2])}</td>
                             <td class="border border-slate-200 px-2 py-2 text-right">${fmt(item.rkasVal)}</td>
+                            <td class="border border-slate-200 px-2 py-2 text-right">${fmt(item.selisihVal)}</td>
                         </tr>
                     `;
                 });
