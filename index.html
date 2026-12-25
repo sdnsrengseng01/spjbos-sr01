@@ -4243,8 +4243,6 @@
                 const pph = Number(t.pphNom || 0);                
                 const ppnSatuan = qty > 0 ? Math.round((ppn + pph) / qty) : 0;
                 const hargaSatuanPlusPpn = qty > 0 ? Math.round((totalHargaSatuan + ppn) / qty) : hargaSatuan;
-                const pph05 = isHonor ? (Number(t.pph05 || 0) + pph) : Number(t.pph05 || 0);
-                const ppnKeseluruhan = isHonor ? ppn : (ppn + pph + pph05);
                 const vendor = String(t.vendor || t.penerima || '').trim();
                 const textGabungan = `${t.uraian || t.transaksi || ''} ${t.kategori || ''} ${t.kelompok || ''} ${vendor}`.toLowerCase();
 
@@ -4262,6 +4260,9 @@
                 const isHonor = groupName === 'Honor Tenaga Kependidikan'
                     || groupName === 'Instruktur Ektrakurikuler Pramuka'
                     || groupName === 'Instruktur Ektrakurikuler Futsal';
+
+                const pph05 = isHonor ? (Number(t.pph05 || 0) + pph) : Number(t.pph05 || 0);
+                const ppnKeseluruhan = isHonor ? ppn : (ppn + pph + pph05);
 
                 const totalBersih = isHonor
                     ? totalHargaSatuan
