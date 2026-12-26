@@ -358,13 +358,13 @@
   body {
     background-color: #f4f7f5 !important;
   }
-  /* 8. Tabel Ringkasan Belanja -> Header Hijau & Semua Garis Hitam */
-  table {
+  /* 8. Tabel Data (Hanya yang punya <thead>, misal Ringkasan Belanja) -> Header Hijau & Garis Hitam */
+  table:has(thead) {
     border-collapse: collapse !important;
   }
-  table th,
-  table td {
-    border: 1px solid #000000 !important; /* Semua garis sel & luar jadi hitam */
+  table:has(thead) th,
+  table:has(thead) td {
+    border: 1px solid #000000 !important;
   }
   table thead,
   table thead tr,
