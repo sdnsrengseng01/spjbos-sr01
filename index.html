@@ -358,13 +358,19 @@
   body {
     background-color: #f4f7f5 !important;
   }
-  /* 8. Header Tabel Ringkasan Belanja -> Hijau Lebih Terang & Garis Hitam */
+  /* 8. Tabel Ringkasan Belanja -> Header Hijau & Semua Garis Hitam */
+  table {
+    border-collapse: collapse !important;
+  }
+  table th,
+  table td {
+    border: 1px solid #000000 !important; /* Semua garis sel & luar jadi hitam */
+  }
   table thead,
   table thead tr,
   table thead th {
     background-color: #2f856d !important; /* Hijau sage lebih terang */
     color: #ffffff !important;            /* Teks putih tetap jelas */
-    border: 1px solid #000000 !important; /* Garis pemisah warna hitam tegas */
   }
 </style>
 </head>
