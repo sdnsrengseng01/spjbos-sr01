@@ -1899,22 +1899,22 @@
         }
 
         async function handleDeleteUser(username) {
-    if (!confirm(`Hapus user "${username}"?`)) return;
-    try {
-        const res = IS_GAS
-            ? await gasCall('deleteAppUser', username)
-            : await callGasApi('deleteAppUser', { username });
-        console.log('Respon deleteAppUser:', res);
-        if (res && res.ok) {
-            renderUsersTable(res.users || []);
-            showToast(`User "${username}" berhasil dihapus.`);
-        } else {
-            alert(res?.message || res?.error || 'Gagal menghapus user. Cek respon di Console.');
+            if (!confirm(`Hapus user "${username}"?`)) return;
+            try {
+                const res = IS_GAS
+                    ? await gasCall('deleteAppUser', username)
+                    : await callGasApi('deleteAppUser', { username });
+                console.log('Respon deleteAppUser:', res);
+                if (res && res.ok) {
+                    renderUsersTable(res.users || []);
+                    showToast(`User "${username}" berhasil dihapus.`);
+                } else {
+                    alert(res?.message || res?.error || 'Gagal menghapus user. Cek respon di Console.');
+                }
+            } catch (err) {
+                alert('Error: ' + (err.message || err));
+            }
         }
-    } catch (err) {
-        alert('Error: ' + (err.message || err));
-    }
-}
         const STORAGE_KEY = 'spj_bos_2026_srg01_v2';
         const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzGeFMxnQMpZZtSJq2XpW8-8f1qL_e6_O-Sw3dmca1r9izVpoOMb2DEnYNF_M0_m2wW/exec'; // ganti dengan URL /exec dari Apps Script
         const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
