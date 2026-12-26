@@ -3496,7 +3496,7 @@
         }
         function hapusPegawai(id) {
             if (!confirm('Hapus data pegawai ini?')) return;
-            appData.pegawai = appData.pegawai.filter(p => p.id !== id);
+            appData.pegawai = appData.pegawai.filter(p => String(p.id) !== String(id));
             saveData(); renderPegawaiTable(); populateTrxPegawaiDropdown(); populateCetakPenerimaDropdown(); populateDHPegawaiDropdowns(); populateSiswaPramukaControls();
         }
 
