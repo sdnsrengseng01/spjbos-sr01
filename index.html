@@ -389,6 +389,17 @@
     background-color: #2f856d !important; /* Hijau sage lebih terang */
     color: #ffffff !important;            /* Teks putih tetap jelas */
   }
+
+  /* 9. Header Tabel pada Tab & Cetak Daftar Hadir -> Abu-abu */
+      #tab-daftar-hadir table thead,
+      #tab-daftar-hadir table thead tr,
+      #tab-daftar-hadir table thead th,
+      #dh-print-area table thead,
+      #dh-print-area table thead tr,
+      #dh-print-area table thead th {
+        background-color: #6b7280 !important; /* Abu-abu (Gray 500) */
+        color: #ffffff !important;            /* Teks putih agar kontras */
+      }
 </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col lg:flex-row">
@@ -471,18 +482,7 @@
             </form>
         </div>
     </div>
-
-    /* 9. Header Tabel pada Tab & Cetak Daftar Hadir -> Abu-abu */
-      #tab-daftar-hadir table thead,
-      #tab-daftar-hadir table thead tr,
-      #tab-daftar-hadir table thead th,
-      #dh-print-area table thead,
-      #dh-print-area table thead tr,
-      #dh-print-area table thead th {
-        background-color: #6b7280 !important; /* Abu-abu (Gray 500) */
-        color: #ffffff !important;            /* Teks putih agar kontras */
-      }
-    
+       
     <!-- Modal Edit Transaksi -->
     <div id="modal-edit-trx" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 no-print">
         <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-2xl p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
