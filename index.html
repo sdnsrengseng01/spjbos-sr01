@@ -5065,6 +5065,7 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
             wrap.style.paddingRight = use15cm ? '1.5cm' : (use2cm ? '2cm' : '');
             const s = appData.sekolah || DEFAULT_DATA.sekolah;
             const kop = getKopHTML();
+            const namaSekolahIsi = String(s.nama || '').replace(/SD NEGERI SRENGSENG 01/gi, 'SD Negeri Srengseng 01');
 
             if (currentDokSubTab === 'pembatas') {
                 const custom = (document.getElementById('dok-pembatas-custom')?.value || '').trim();
@@ -5087,7 +5088,7 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                 const tentang = document.getElementById('dok-sk-tentang')?.value || 'PENGANGKATAN TENAGA HONORER';
                 const kota = document.getElementById('dok-sk-kota')?.value || 'Jakarta';
                 const applySkVars = (str) => String(str || '')
-                    .replace(/\{SEKOLAH\}/g, s.nama || '')
+                    .replace(/\{SEKOLAH\}/g, namaSekolahIsi || '')
                     .replace(/\{NAMA\}/g, nama || '')
                     .replace(/\{JABATAN\}/g, jabatan || '')
                     .replace(/\{TMT\}/g, tmt || '')
@@ -5158,18 +5159,18 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                             </td>
                         </tr>
                     </table>
-                    <div class="flex justify-end text-[13px] mt-10">
-                        <div style="width: 260px;">
-                            <table class="w-full mb-2">
-                                <tr><td style="width:105px;">Ditetapkan di</td><td>: ${escapeHtml(kota)}</td></tr>
-                                <tr><td>Pada tanggal</td><td>: ${escapeHtml(tgl)}</td></tr>
+                    <div class="flex justify-end text-[13px] mt-6">
+                        <div style="width: 260px; line-height: 1.25;">
+                            <table class="w-full" style="border-collapse: collapse;">
+                                <tr><td style="width:105px; padding: 0;">Ditetapkan di</td><td style="padding: 0;">: ${escapeHtml(kota)}</td></tr>
+                                <tr><td style="padding: 0;">Pada tanggal</td><td style="padding: 0;">: ${escapeHtml(tgl)}</td></tr>
                             </table>
-                            <p>Ka. ${escapeHtml(s.nama)},</p>
+                            <p style="margin-top: 2px;">Ka. ${escapeHtml(namaSekolahIsi)},</p>
                             <div class="h-16"></div>
                             <p class="font-bold underline">${escapeHtml(s.kepsek.nama)}</p>
                             <p>NIP. ${escapeHtml(s.kepsek.nip)}</p>
                         </div>
-                    </div>`;
+                    </div>
                 return;
             }
 
@@ -5395,14 +5396,14 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                                     <td class="align-top pb-1.5 text-justify">${escapeHtml(d5)}</td>
                                 </tr>
                             </table>
-                            <div class="flex justify-end text-[13px] mt-8">
-                                <div style="width: 260px;">
-                                    <table class="w-full mb-2">
-                                        <tr><td style="width:105px;">Ditetapkan di</td><td>: Jakarta</td></tr>
-                                        <tr><td>Pada tanggal</td><td>: ${escapeHtml(tglSk)}</td></tr>
+                            <div class="flex justify-end text-[13px] mt-4">
+                                <div style="width: 260px; line-height: 1.25;">
+                                    <table class="w-full" style="border-collapse: collapse;">
+                                        <tr><td style="width:105px; padding: 0;">Ditetapkan di</td><td style="padding: 0;">: Jakarta</td></tr>
+                                        <tr><td style="padding: 0;">Pada tanggal</td><td style="padding: 0;">: ${escapeHtml(tglSk)}</td></tr>
                                     </table>
-                                    <p class="mt-2">Kepala ${escapeHtml(s.nama)}</p>
-                                    <div class="h-20"></div>
+                                    <p style="margin-top: 2px;">Kepala ${escapeHtml(namaSekolahIsi)}</p>
+                                    <div class="h-16"></div>
                                     <p class="font-bold underline">${escapeHtml(s.kepsek.nama)}</p>
                                     <p>NIP. ${escapeHtml(s.kepsek.nip)}</p>
                                 </div>
