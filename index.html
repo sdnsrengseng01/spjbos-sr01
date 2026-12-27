@@ -1,3 +1,67 @@
+
+Gemini
+Percakapan baru
+Koleksi
+Gambar
+Dijadwalkan
+Pelajar
+Sesuaikan
+Notebook baru
+Arsip Dokumen SPJ
+Pembaruan Edit Dokumen
+Penambahan Tab Dokumen
+Perbaikan Kode GitHub
+Perbaikan Kode SPJ BOS
+Evaluasi Kode SPJ BOS
+Analisis Kode Proyek
+Percakapan dengan Gemini
+saya ingin membuat tab baru untuk download hasil isian dari tab "dokumen". buatkan buat saya kode lengkap dalam format kartu file
+
+File HTML lengkap Anda sudah siap dengan tab baru Arsip & Download Dokumen yang terhubung langsung dengan tab Dokumen.
+
+Ikon HTML
+aplikasi-spj-bos-lengkap
+ HTML 
+Ringkasan Fitur yang Ditambahkan
+Menu Sidebar Baru: Menambahkan tombol navigasi Arsip & Download Dokumen tepat di bawah menu Dokumen (serta ikut menyesuaikan aturan pembatasan akses role-viewer.tabs-restricted).
+
+Tombol Simpan ke Arsip (Tab Dokumen): Di header tab Dokumen, tersedia tombol Simpan ke Arsip untuk menyimpan hasil isian yang sedang tampil (Kertas Pembatas, SK Honor, Surat Pernyataan, Biodata/DRH, maupun Panitia Kegiatan) lengkap dengan pengaturan margin cetaknya.
+
+Tab Arsip & Download Dokumen (#tab-arsip-dokumen):
+
+Filter & Pencarian: Cari berdasarkan judul/nomor surat/nama dan filter berdasarkan jenis dokumen.
+
+Aksi per Dokumen: Lihat preview, download PDF (F4), download Word (.doc), Cetak (F4), dan Hapus dari arsip.
+
+Backup Arsip: Tombol Backup Arsip (.json) untuk mengunduh seluruh daftar arsip dokumen sekaligus.
+
+Sinkronisasi Otomatis: Seluruh data disimpan di appData.arsipDokumen dan otomatis ikut tersimpan melalui fungsi saveData() yang sudah ada (lokal maupun Google Sheets/GAS).   
+!DOCTYPE html.txt
+
+nama andrianysyah pada sk honor ada kesalahan. perbaiki dan jangan menjadi bold. buatkan kode lengkap dalam bentuk kartu file.
+
+Your HTML file is ready
+
+Ikon HTML
+index-v2
+ HTML 
+Masalah pada tampilan nama Andriyansyah di bagian SK Honor yang sebelumnya muncul sebagai teks mentah <b>Andriyansyah</b> sudah diperbaiki.
+
+Penyebab & Perubahan yang Dilakukan
+Menghapus tag <b>...</b> pada menetapkanLines: Sebelumnya, kode membungkus nama dengan tag <b> lalu tetap melewati fungsi escapeHtml(...) saat dirender, sehingga browser menampilkannya sebagai teks <b>Andriyansyah</b> alih-alih teks biasa.
+
+Menghindari double-escaping: Baris menetapkanLines sekarang langsung di-escapeHtml satu kali tanpa menambahkan tag <b>, sehingga nama tampil normal (tidak tebal/bold) dan tetap aman dari karakter khusus.
+
+Silakan unduh file index-v2.html di atas dan gunakan untuk menggantikan file sebelumnya.
+
+
+
+
+
+
+Percakapan Kementerian Pendidikan dan Kebudayaan Indonesia (SD) Anda tidak digunakan untuk meningkatkan kualitas model kami. Gemini adalah AI dan dapat melakukan kesalahan. Privasi Anda & GeminiTerbuka di jendela baru
+
+Menganalisis
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -5199,11 +5263,7 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                 const menimbangLines = (document.getElementById('dok-sk-menimbang')?.value || '').split('\n').map(x => x.trim()).filter(Boolean).map(l => escapeHtml(applySkVars(l)));
                 const mengingatLines = (document.getElementById('dok-sk-mengingat')?.value || '').split('\n').map(x => x.trim()).filter(Boolean).map(l => escapeHtml(applySkVars(l)));
                 const memperhatikanLines = (document.getElementById('dok-sk-memperhatikan')?.value || '').split('\n').map(x => x.trim()).filter(Boolean).map(l => escapeHtml(applySkVars(l)));
-                const menetapkanLines = (document.getElementById('dok-sk-menetapkan')?.value || '').split('\n').map(x => x.trim()).filter(Boolean).map(l => {
-                    let esc = escapeHtml(applySkVars(l));
-                    if (nama) esc = esc.replace(escapeHtml(nama), `<b>${escapeHtml(nama)}</b>`);
-                    return esc;
-                });
+                const menetapkanLines = (document.getElementById('dok-sk-menetapkan')?.value || '').split('\n').map(x => x.trim()).filter(Boolean).map(l => escapeHtml(applySkVars(l)));
                 wrap.innerHTML = `
                     ${kop}
                     <div class="text-center mb-5 leading-snug">
@@ -5255,9 +5315,9 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                                 ${menetapkanLines.map(l => {
                                     const m = l.trim().match(/^(\d+\.)\s*(.*)$/);
                                     if (m) {
-                                        return `<div style="display:flex; align-items:flex-start; margin-bottom:2px;"><span style="width:20px; flex-shrink:0;">${m[1]}</span><span style="flex:1; text-align:justify;">${escapeHtml(m[2])}</span></div>`;
+                                        return `<div style="display:flex; align-items:flex-start; margin-bottom:2px;"><span style="width:20px; flex-shrink:0;">${m[1]}</span><span style="flex:1; text-align:justify;">${m[2]}</span></div>`;
                                     }
-                                    return `<div style="margin-bottom:2px;">${escapeHtml(l.trim())}</div>`;
+                                    return `<div style="margin-bottom:2px;">${l.trim()}</div>`;
                                 }).join('')}
                             </td>
                         </tr>
@@ -5959,3 +6019,5 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
 
 </body>
 </html>
+index-v2.html
+Menampilkan index-v2.html.
