@@ -5107,7 +5107,10 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                 const menimbangLines = (document.getElementById('dok-sk-menimbang')?.value || '').split('\n').map(x => x.trim()).filter(Boolean).map(l => escapeHtml(applySkVars(l)));
                 const mengingatLines = (document.getElementById('dok-sk-mengingat')?.value || '').split('\n').map(x => x.trim()).filter(Boolean).map(l => escapeHtml(applySkVars(l)));
                 const memperhatikanLines = (document.getElementById('dok-sk-memperhatikan')?.value || '').split('\n').map(x => x.trim()).filter(Boolean).map(l => escapeHtml(applySkVars(l)));
-                const menetapkanLines = (document.getElementById('dok-sk-menetapkan')?.value || '').split('\n').map(l => escapeHtml(applySkVars(l)));                    
+                const menetapkanLines = (document.getElementById('dok-sk-menetapkan')?.value || '').split('\n').map(x => x.trim()).filter(Boolean).map(l => {
+                    let esc = escapeHtml(applySkVars(l));
+                    if (nama) esc = esc.replace(escapeHtml(nama), `<b>${escapeHtml(nama)}</b>`);
+                    return esc;
                 });
                 wrap.innerHTML = `
                     ${kop}
@@ -5160,9 +5163,9 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                                 ${menetapkanLines.map(l => {
                                     const m = l.trim().match(/^(\d+\.)\s*(.*)$/);
                                     if (m) {
-                                        return `<div style="display:flex; align-items:flex-start; margin-bottom:2px;"><span style="width:20px; flex-shrink:0;">${m[1]}</span><span style="flex:1; text-align:justify;">${(m[2])}</span></div>`;
+                                        return `<div style="display:flex; align-items:flex-start; margin-bottom:2px;"><span style="width:20px; flex-shrink:0;">${m[1]}</span><span style="flex:1; text-align:justify;">${escapeHtml(m[2])}</span></div>`;
                                     }
-                                    return `<div style="margin-bottom:2px;">${(l.trim())}</div>`;
+                                    return `<div style="margin-bottom:2px;">${escapeHtml(l.trim())}</div>`;
                                 }).join('')}
                             </td>
                         </tr>
