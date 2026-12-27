@@ -5227,37 +5227,39 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                 const kota = document.getElementById('dok-bio-kota')?.value || 'Jakarta';
                 const salam = document.getElementById('dok-bio-salam')?.value || 'Hormat Saya';
                 wrap.innerHTML = `
-                    <div class="text-center mb-6">
-                        <h3 class="text-lg font-bold uppercase underline tracking-wide">${escapeHtml(judul)}</h3>
-                    </div>
-                    <div class="text-[13.5px] space-y-4 leading-relaxed">
-                        <div>
-                            <p class="font-bold mb-1">${escapeHtml(secA)}</p>
-                            <table class="ml-4 w-full">
-                                <tr><td class="w-48 py-0.5">Nama</td><td>: ${escapeHtml(nama)}</td></tr>
-                                <tr><td class="py-0.5">Tempat, tanggal lahir</td><td>: ${escapeHtml(ttl)}</td></tr>
-                                <tr><td class="py-0.5">Jenis kelamin</td><td>: ${escapeHtml(jk)}</td></tr>
-                                <tr><td class="py-0.5">Agama</td><td>: ${escapeHtml(agama)}</td></tr>
-                                <tr><td class="py-0.5 align-top">Alamat</td><td class="align-top">: ${escapeHtml(alamat)}</td></tr>
-                                <tr><td class="py-0.5">Handphone</td><td>: ${escapeHtml(hp)}</td></tr>
-                                <tr><td class="py-0.5">E-mail</td><td>: ${escapeHtml(email)}</td></tr>
-                            </table>
+                    <div style="padding-top: 1cm;">
+                        <div class="text-center mb-6">
+                            <h3 class="text-lg font-bold uppercase underline tracking-wide">${escapeHtml(judul)}</h3>
                         </div>
-                        <div>
-                            <p class="font-bold mb-1">${escapeHtml(secB)}</p>
-                            <div class="ml-4 space-y-0.5">${pendLines.map(l => `<p>${escapeHtml(l)}</p>`).join('')}</div>
+                        <div class="text-[13.5px] space-y-4 leading-relaxed">
+                            <div>
+                                <p class="font-bold mb-1">${escapeHtml(secA)}</p>
+                                <table class="ml-4 w-full">
+                                    <tr><td class="w-48 py-0.5">Nama</td><td>: ${escapeHtml(nama)}</td></tr>
+                                    <tr><td class="py-0.5">Tempat, tanggal lahir</td><td>: ${escapeHtml(ttl)}</td></tr>
+                                    <tr><td class="py-0.5">Jenis kelamin</td><td>: ${escapeHtml(jk)}</td></tr>
+                                    <tr><td class="py-0.5">Agama</td><td>: ${escapeHtml(agama)}</td></tr>
+                                    <tr><td class="py-0.5 align-top">Alamat</td><td class="align-top">: ${escapeHtml(alamat)}</td></tr>
+                                    <tr><td class="py-0.5">Handphone</td><td>: ${escapeHtml(hp)}</td></tr>
+                                    <tr><td class="py-0.5">E-mail</td><td>: ${escapeHtml(email)}</td></tr>
+                                </table>
+                            </div>
+                            <div>
+                                <p class="font-bold mb-1">${escapeHtml(secB)}</p>
+                                <div class="ml-4 space-y-0.5">${pendLines.map(l => `<p>${escapeHtml(l)}</p>`).join('')}</div>
+                            </div>
+                            <div>
+                                <p class="font-bold mb-1">${escapeHtml(secC)}</p>
+                                <div class="ml-4 space-y-0.5">${pengLines.map(l => `<p>${escapeHtml(l)}</p>`).join('')}</div>
+                            </div>
                         </div>
-                        <div>
-                            <p class="font-bold mb-1">${escapeHtml(secC)}</p>
-                            <div class="ml-4 space-y-0.5">${pengLines.map(l => `<p>${escapeHtml(l)}</p>`).join('')}</div>
-                        </div>
-                    </div>
-                    <div class="flex justify-end mt-12 text-[13.5px]">
-                        <div class="text-center w-56">
-                            <p>${escapeHtml(kota)}, ${escapeHtml(tgl)}</p>
-                            <p>${escapeHtml(salam)}</p>
-                            <div class="h-16"></div>
-                            <p class="font-bold underline">${escapeHtml(nama)}</p>
+                        <div class="flex justify-end mt-12 text-[13.5px]">
+                            <div class="text-center w-56">
+                                <p>${escapeHtml(kota)}, ${escapeHtml(tgl)}</p>
+                                <p>${escapeHtml(salam)}</p>
+                                <div class="h-16"></div>
+                                <p class="font-bold underline">${escapeHtml(nama)}</p>
+                            </div>
                         </div>
                     </div>`;
                 return;
