@@ -5250,9 +5250,9 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                                 <thead>
                                     <tr>
                                         <th class="border border-black p-2 w-10 text-center">No</th>
-                                        <th class="border border-black p-2 text-center">Nama</th>
-                                        <th class="border border-black p-2 text-center">Jabatan Dinas</th>
-                                        <th class="border border-black p-2 text-center">Tugas Dalam Panitia</th>
+                                        <th class="border border-black p-2 text-left">Nama</th>
+                                        <th class="border border-black p-2 text-left">Jabatan Dinas</th>
+                                        <th class="border border-black p-2 text-left">Tugas Dalam Panitia</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -5297,10 +5297,10 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                         <table class="w-full text-[13px] border-collapse border border-black mb-8">
                             <thead>
                                 <tr>
-                                    <th class="border border-black p-2 w-10 text-center">No</th>
-                                    <th class="border border-black p-2 text-center">Nama</th>
-                                    <th class="border border-black p-2 text-center">Jabatan Dinas</th>
-                                    <th class="border border-black p-2 text-center">Tugas Dalam Panitia</th>
+                                    <th class="border border-black p-2 w-10">No</th>
+                                    <th class="border border-black p-2 text-left">Nama</th>
+                                    <th class="border border-black p-2 text-left">Jabatan Dinas</th>
+                                    <th class="border border-black p-2 text-left">Tugas Dalam Panitia</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -5335,9 +5335,9 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                     <table class="w-full text-[12px] border-collapse border border-black mb-8">
                         <thead>
                             <tr>
-                                <th rowspan="2" class="border border-black p-1.5 w-10 text-center">No.</th>
-                                <th rowspan="2" class="border border-black p-1.5 text-center">Nama Panitia</th>
-                                <th rowspan="2" class="border border-black p-1.5 text-center">Jabatan</th>
+                                <th rowspan="2" class="border border-black p-1.5 w-10">No.</th>
+                                <th rowspan="2" class="border border-black p-1.5 text-left">Nama Panitia</th>
+                                <th rowspan="2" class="border border-black p-1.5 text-left">Jabatan</th>
                                 <th colspan="${dates.length}" class="border border-black p-1.5 text-center">Tanda Tangan</th>
                             </tr>
                             <tr>${dates.map(d => `<th class="border border-black p-1 text-center w-20">${escapeHtml(d)}</th>`).join('')}</tr>
@@ -5362,6 +5362,7 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                         </div>
                     </div>`;
             }
+        }
 
         function togglePanitiaSKFields() {
             const jenis = document.getElementById('dok-pan-jenis')?.value;
