@@ -1539,8 +1539,13 @@
                         <p class="text-xs text-slate-500 mt-0.5">Menampilkan jumlah siswa Laki-laki (L), Perempuan (P), Total, serta peserta Pramuka &amp; Futsal tiap kelas.</p>
                     </div>
                     <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-                        <input type="text" id="siswa-nama-search" oninput="renderPencarianSiswaEkskul()" placeholder="Cari nama siswa (atur ekskul)..." class="px-3 py-2 text-sm border border-brand-600/40 bg-blue-50/40 rounded-xl outline-none focus:ring-2 focus:ring-brand-600 w-full sm:w-64">
-                        <input type="text" id="siswa-search" oninput="renderSiswaTable()" placeholder="Cari kelas..." class="px-3 py-2 text-sm border border-slate-200 rounded-xl outline-none w-full sm:w-44">
+                        <select id="siswa-semester-filter" onchange="renderSiswaTable(); if (typeof renderPencarianSiswaEkskul === 'function') renderPencarianSiswaEkskul();" class="px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white outline-none">
+                            <option value="">Semua Semester</option>
+                            <option value="2026/2027-Ganjil" selected>2026/2027 - Ganjil (Jul-Des)</option>
+                            <option value="2026/2027-Genap">2026/2027 - Genap (Jan-Jun)</option>
+                        </select>
+                        <input type="text" id="siswa-nama-search" oninput="renderPencarianSiswaEkskul()" placeholder="Cari nama siswa (atur ekskul)..." class="px-3 py-2 text-sm border border-slate-300 rounded-xl outline-none">
+                        <input type="text" id="siswa-search" oninput="renderSiswaTable()" placeholder="Cari kelas..." class="px-3 py-2 text-sm border border-slate-300 rounded-xl outline-none">
                     </div>
                 </div>
 
@@ -3748,10 +3753,18 @@
             const tbody = document.getElementById('siswa-table-body');
             if (!tbody) return;
             const q = (document.getElementById('siswa-search')?.value || '').trim().toLowerCase();
-
+            const semFilter = (document.getElementById('siswa-semester-filter')?.value || '').trim();
+        
+            // Saring siswa berdasarkan semester yang dipilih
+            const listSiswa = (appData.siswaEkskul || []).filter(s => {
+                if (!semFilter) return true;
+                const sem = String(s.semester || s.Semester || '').trim();
+                return sem === semFilter;
+            });
+        
             // Kelompokkan data siswa berdasarkan kelas
             const mapKelas = new Map();
-            (appData.siswaEkskul || []).forEach(s => {
+            listSiswa.forEach(s => {
                 const kelas = String(s.kelas || '-').trim();
                 if (!mapKelas.has(kelas)) {
                     mapKelas.set(kelas, { kelas, L: 0, P: 0, total: 0, pramuka: 0, futsal: 0 });
