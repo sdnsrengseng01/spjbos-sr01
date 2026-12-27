@@ -1967,7 +1967,6 @@
                     if (lowerMap[lk] !== undefined && lowerMap[lk] !== null && String(lowerMap[lk]).trim() !== '') return lowerMap[lk];
                 }
                 return undefined;
-             };
             };
             const toBool = (v, defVal) => {
                 if (v === undefined || v === null || String(v).trim() === '') return defVal;
@@ -1983,16 +1982,16 @@
             const pramukaRaw = getVal(s, ['pramuka', 'Pramuka']);
             const futsalRaw = getVal(s, ['futsal', 'Futsal']);
             const semesterRaw = getVal(s, ['semester', 'Semester', 'periode', 'Periode']) || '';
-             return {
-                 id: String(getVal(s, ['id', 'ID', 'no', 'No']) || `sis-${Date.now()}-${idx}`),
-                 nama: String(namaRaw).trim().toUpperCase(),
-                 kelas: String(kelasRaw).trim(),
-                 jk: jkRaw.startsWith('P') ? 'P' : 'L',
-                 pramuka: toBool(pramukaRaw, true),
-                 futsal: toBool(futsalRaw, false),
-                 semester: String(semesterRaw).trim()
-             };
-         }
+            return {
+                id: String(getVal(s, ['id', 'ID', 'no', 'No']) || `sis-${Date.now()}-${idx}`),
+                nama: String(namaRaw).trim().toUpperCase(),
+                kelas: String(kelasRaw).trim(),
+                jk: jkRaw.startsWith('P') ? 'P' : 'L',
+                pramuka: toBool(pramukaRaw, true),
+                futsal: toBool(futsalRaw, false),
+                semester: String(semesterRaw).trim()
+            };
+        }
             
         function normalizeTransaksiItem(t, idx = 0) {
             const qty = Number(t?.qty) || 1;
