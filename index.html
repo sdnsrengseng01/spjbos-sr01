@@ -1754,6 +1754,46 @@
                             <input type="text" id="dok-sk-dana" value="APBS bersumber dari APBN dan APBD" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none">
                         </div>
                     </div>
+                    <div class="space-y-3 bg-blue-50/40 border border-blue-200 rounded-xl p-4">
+                        <p class="text-xs font-bold uppercase tracking-wider text-brand-800">Isi Surat Keputusan (Dapat Diedit Menyesuaikan Format Baru)</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Judul SK</label>
+                                <input type="text" id="dok-sk-judul" value="SURAT KEPUTUSAN" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Tentang (baris baru dengan Enter)</label>
+                                <textarea id="dok-sk-tentang" rows="2" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white outline-none">PENGANGKATAN TENAGA HONORER</textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Kota Penetapan</label>
+                                <input type="text" id="dok-sk-kota" value="Jakarta" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white outline-none">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Menimbang (1 baris per poin)</label>
+                                <textarea id="dok-sk-menimbang" rows="4" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white outline-none">a. Bahwa agar kegiatan belajar mengajar di {SEKOLAH} berjalan lancar, tertib dan berhasil mencapai tujuan pendidikan nasional, maka perlu diangkat tenaga honorer.
+b. Bahwa calon tenaga honorer yang namanya tercantum dalam lembaran ini dipandang cakap, sehat jasmani dan rohani untuk diangkat menjadi tenaga honorer di {SEKOLAH}.</textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Mengingat (1 baris per poin)</label>
+                                <textarea id="dok-sk-mengingat" rows="4" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white outline-none">1. Undang-undang Nomor 2 Tahun 1989;
+2. Peraturan Pemerintah Nomor 28 Tahun 1990;
+3. Keputusan Menteri Negara Pendayagunaan Aparatur Sipil Negara dan Kepala Badan Administrasi Kepegawaian Negara Nomor 0433/P/1993.</textarea>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Memperhatikan (1 baris per poin)</label>
+                            <textarea id="dok-sk-memperhatikan" rows="2" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white outline-none">Formasi yang dibutuhkan sekolah sesuai dengan jenis dan jenjang pendidikan serta keahlian.</textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Menetapkan / Isi Keputusan (Gunakan {NAMA}, {JABATAN}, {SEKOLAH}, {TMT}, {DANA})</label>
+                            <textarea id="dok-sk-menetapkan" rows="4" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white outline-none">1. Mengangkat saudara {NAMA} sebagai {JABATAN} di {SEKOLAH}, terhitung mulai tanggal {TMT}.
+2. Segala biaya yang timbul akibat penetapan ini dibebankan pada {DANA}.
+3. Apabila terdapat kekeliruan dalam keputusan ini, akan diperbaiki sebagaimana mestinya.</textarea>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Form 3: Surat Pernyataan -->
@@ -1796,6 +1836,36 @@
                             <input type="text" id="dok-sp-an" value="Heny Rustiani" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none">
                         </div>
                     </div>
+                    <div class="space-y-3 bg-blue-50/40 border border-blue-200 rounded-xl p-4">
+                        <p class="text-xs font-bold uppercase tracking-wider text-brand-800">Isi Surat Pernyataan (Dapat Diedit Menyesuaikan Format Baru)</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Judul Surat</label>
+                                <input type="text" id="dok-sp-judul" value="SURAT PERNYATAAN" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Kota Tanda Tangan</label>
+                                <input type="text" id="dok-sp-kota" value="Jakarta" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Label TTD Kanan</label>
+                                <input type="text" id="dok-sp-label-ttd" value="Yang menalangi" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Paragraf Pembuka (sebelum tabel; gunakan {TAHUN}, {TW})</label>
+                            <textarea id="dok-sp-pembuka" rows="2" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white outline-none">Sehubungan dengan adanya Anggaran yang telah dianggarkan dalam RKAS pada BOS Reguler Tahun {TAHUN} yang akan disalurkan oleh Sudin Pendidikan Wilayah II Kota Administrasi Jakarta Barat pada {TW}, adapun jumlah anggarannya sebagai berikut :</textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Paragraf Pengantar Penyalang (sesudah tabel)</label>
+                            <input type="text" id="dok-sp-tengah" value="karena kondisi tersebut diatas maka biaya tagihan atas kegiatan tersebut telah ditalangi oleh :" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Paragraf Penutup (1 baris per paragraf; gunakan {TAHUN}, {TW})</label>
+                            <textarea id="dok-sp-penutup" rows="3" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white outline-none">Apabila dana BOSP Tahun {TAHUN} {TW} telah disalurkan oleh Sudin Pendidikan Wilayah II Kota Administrasi Jakarta Barat, maka kami akan transfer ke Nama yang telah menalangi biaya kegiatan tersebut.
+Demikian surat pernyataan ini kami buat agar dapat digunakan sebagai kelengkapan administrasi dan dapat digunakan sebagaimana mestinya.</textarea>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Form 4: Biodata / DRH -->
@@ -1830,6 +1900,37 @@
 1995-1998 : SMP Citra Pusaka Jakarta Selatan</textarea></div>
                         <div><label class="block text-xs font-semibold text-slate-600 mb-1">Pengalaman &amp; Keahlian</label><textarea id="dok-bio-pengalaman" rows="3" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none">Tenaga Kependidikan di SD Negeri Srengseng 01 Jakarta Barat 2019 s/d Sekarang
 Keahlian: Microsoft Office, Photoshop, Bahasa Indonesia (Aktif)</textarea></div>
+                    </div>
+                    <div class="space-y-3 bg-blue-50/40 border border-blue-200 rounded-xl p-4">
+                        <p class="text-xs font-bold uppercase tracking-wider text-brand-800">Judul &amp; Bagian Biodata (Dapat Diedit Menyesuaikan Format Baru)</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Judul Dokumen</label>
+                                <input type="text" id="dok-bio-judul" value="DAFTAR RIWAYAT HIDUP" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Judul Bagian A</label>
+                                <input type="text" id="dok-bio-sec-a" value="A. Identitas Diri" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Judul Bagian B</label>
+                                <input type="text" id="dok-bio-sec-b" value="B. Pendidikan Formal" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Judul Bagian C</label>
+                                <input type="text" id="dok-bio-sec-c" value="C. Pengalaman &amp; Keahlian" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white outline-none">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Kota Tanda Tangan</label>
+                                <input type="text" id="dok-bio-kota" value="Jakarta" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Salam Penutup TTD</label>
+                                <input type="text" id="dok-bio-salam" value="Hormat Saya" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white outline-none">
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -4965,13 +5066,30 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                 const jabatan = document.getElementById('dok-sk-jabatan').value;
                 const tmt = document.getElementById('dok-sk-tmt').value;
                 const dana = document.getElementById('dok-sk-dana').value;
+                const judul = document.getElementById('dok-sk-judul')?.value || 'SURAT KEPUTUSAN';
+                const tentang = document.getElementById('dok-sk-tentang')?.value || 'PENGANGKATAN TENAGA HONORER';
+                const kota = document.getElementById('dok-sk-kota')?.value || 'Jakarta';
+                const applySkVars = (str) => String(str || '')
+                    .replace(/\{SEKOLAH\}/g, s.nama || '')
+                    .replace(/\{NAMA\}/g, nama || '')
+                    .replace(/\{JABATAN\}/g, jabatan || '')
+                    .replace(/\{TMT\}/g, tmt || '')
+                    .replace(/\{DANA\}/g, dana || '');
+                const menimbangLines = (document.getElementById('dok-sk-menimbang')?.value || '').split('\n').map(x => x.trim()).filter(Boolean).map(l => escapeHtml(applySkVars(l)));
+                const mengingatLines = (document.getElementById('dok-sk-mengingat')?.value || '').split('\n').map(x => x.trim()).filter(Boolean).map(l => escapeHtml(applySkVars(l)));
+                const memperhatikanLines = (document.getElementById('dok-sk-memperhatikan')?.value || '').split('\n').map(x => x.trim()).filter(Boolean).map(l => escapeHtml(applySkVars(l)));
+                const menetapkanLines = (document.getElementById('dok-sk-menetapkan')?.value || '').split('\n').map(x => x.trim()).filter(Boolean).map(l => {
+                    let esc = escapeHtml(applySkVars(l));
+                    if (nama) esc = esc.replace(escapeHtml(nama), `<b>${escapeHtml(nama)}</b>`);
+                    return esc;
+                });
                 wrap.innerHTML = `
                     ${kop}
                     <div class="text-center mb-5 leading-snug">
-                        <h3 class="font-bold text-base uppercase underline">SURAT KEPUTUSAN</h3>
+                        <h3 class="font-bold text-base uppercase underline">${escapeHtml(judul)}</h3>
                         <p class="font-bold uppercase text-sm">KEPALA ${escapeHtml(s.nama)}</p>
                         <p class="text-sm font-semibold">NOMOR: ${escapeHtml(nomor)}</p>
-                        <p class="font-bold uppercase text-sm mt-2">TENTANG<br>PENGANGKATAN TENAGA HONORER</p>
+                        <p class="font-bold uppercase text-sm mt-2">TENTANG<br><span class="whitespace-pre-line">${escapeHtml(tentang)}</span></p>
                         <p class="font-bold uppercase text-sm mt-1">KEPALA ${escapeHtml(s.nama)}</p>
                     </div>
                     <table class="w-full text-[13px] leading-relaxed mb-4" style="border-collapse: collapse;">
@@ -4979,23 +5097,20 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                             <td class="align-top pr-2 font-semibold" style="width:120px;">Menimbang</td>
                             <td class="align-top pr-2">:</td>
                             <td class="align-top pb-2">
-                                a. Bahwa agar kegiatan belajar mengajar di ${escapeHtml(s.nama)} berjalan lancar, tertib dan berhasil mencapai tujuan pendidikan nasional, maka perlu diangkat tenaga honorer.<br>
-                                b. Bahwa calon tenaga honorer yang namanya tercantum dalam lembaran ini dipandang cakap, sehat jasmani dan rohani untuk diangkat menjadi tenaga honorer di ${escapeHtml(s.nama)}.
+                                ${menimbangLines.join('<br>')}
                             </td>
                         </tr>
                         <tr>
                             <td class="align-top pr-2 font-semibold">Mengingat</td>
                             <td class="align-top pr-2">:</td>
                             <td class="align-top pb-2">
-                                1. Undang-undang Nomor 2 Tahun 1989;<br>
-                                2. Peraturan Pemerintah Nomor 28 Tahun 1990;<br>
-                                3. Keputusan Menteri Negara Pendayagunaan Aparatur Sipil Negara dan Kepala Badan Administrasi Kepegawaian Negara Nomor 0433/P/1993.
+                                ${mengingatLines.join('<br>')}
                             </td>
                         </tr>
                         <tr>
                             <td class="align-top pr-2 font-semibold">Memperhatikan</td>
                             <td class="align-top pr-2">:</td>
-                            <td class="align-top pb-3">Formasi yang dibutuhkan sekolah sesuai dengan jenis dan jenjang pendidikan serta keahlian.</td>
+                            <td class="align-top pb-3">${memperhatikanLines.join('<br>')}</td>
                         </tr>
                     </table>
                     <p class="text-center font-bold tracking-widest mb-3 text-sm">MEMUTUSKAN</p>
@@ -5004,16 +5119,14 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                             <td class="align-top pr-2 font-semibold" style="width:120px;">Menetapkan</td>
                             <td class="align-top pr-2">:</td>
                             <td class="align-top">
-                                1. Mengangkat saudara <b>${escapeHtml(nama)}</b> sebagai ${escapeHtml(jabatan)} di ${escapeHtml(s.nama)}, terhitung mulai tanggal ${escapeHtml(tmt)}.<br>
-                                2. Segala biaya yang timbul akibat penetapan ini dibebankan pada ${escapeHtml(dana)}.<br>
-                                3. Apabila terdapat kekeliruan dalam keputusan ini, akan diperbaiki sebagaimana mestinya.
+                                ${menetapkanLines.join('<br>')}
                             </td>
                         </tr>
                     </table>
                     <div class="flex justify-end text-[13px] mt-10">
                         <div style="width: 260px;">
                             <table class="w-full mb-2">
-                                <tr><td style="width:105px;">Ditetapkan di</td><td>: Jakarta</td></tr>
+                                <tr><td style="width:105px;">Ditetapkan di</td><td>: ${escapeHtml(kota)}</td></tr>
                                 <tr><td>Pada tanggal</td><td>: ${escapeHtml(tgl)}</td></tr>
                             </table>
                             <p>Ka. ${escapeHtml(s.nama)},</p>
@@ -5034,10 +5147,18 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                 const tagihan = Number(document.getElementById('dok-sp-tagihan').value) || 0;
                 const norek = document.getElementById('dok-sp-norek').value;
                 const an = document.getElementById('dok-sp-an').value;
+                const judul = document.getElementById('dok-sp-judul')?.value || 'SURAT PERNYATAAN';
+                const kota = document.getElementById('dok-sp-kota')?.value || 'Jakarta';
+                const labelTtd = document.getElementById('dok-sp-label-ttd')?.value || 'Yang menalangi';
+                const tahun = s.tahun || '2026';
+                const applySpVars = (str) => String(str || '').replace(/\{TAHUN\}/g, tahun).replace(/\{TW\}/g, tw || '');
+                const pembuka = applySpVars(document.getElementById('dok-sp-pembuka')?.value || '');
+                const tengah = applySpVars(document.getElementById('dok-sp-tengah')?.value || '');
+                const penutupLines = (document.getElementById('dok-sp-penutup')?.value || '').split('\n').map(x => x.trim()).filter(Boolean).map(l => escapeHtml(applySpVars(l)));
                 wrap.innerHTML = `
                     ${kop}
                     <div class="text-center mb-5 leading-snug">
-                        <h3 class="font-bold text-base uppercase underline">SURAT PERNYATAAN</h3>
+                        <h3 class="font-bold text-base uppercase underline">${escapeHtml(judul)}</h3>
                         <p class="text-sm">No. ${escapeHtml(nomor)}</p>
                     </div>
                     <div class="text-[13.5px] leading-relaxed space-y-3">
@@ -5047,7 +5168,7 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                             <tr><td class="py-0.5">NIP</td><td>: ${escapeHtml(s.kepsek.nip)}</td></tr>
                             <tr><td class="py-0.5">Jabatan</td><td>: Kepala ${escapeHtml(s.nama)}</td></tr>
                         </table>
-                        <p class="text-justify">Sehubungan dengan adanya Anggaran yang telah dianggarkan dalam RKAS pada BOS Reguler Tahun ${escapeHtml(s.tahun || '2026')} yang akan disalurkan oleh Sudin Pendidikan Wilayah II Kota Administrasi Jakarta Barat pada ${escapeHtml(tw)}, adapun jumlah anggarannya sebagai berikut :</p>
+                        <p class="text-justify">${escapeHtml(pembuka)}</p>
                         <table class="w-full text-[13px] border-collapse border border-black my-3">
                             <thead>
                                 <tr>
@@ -5071,7 +5192,7 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                                 </tr>
                             </tbody>
                         </table>
-                        <p>karena kondisi tersebut diatas maka biaya tagihan atas kegiatan tersebut telah ditalangi oleh :</p>
+                        <p>${escapeHtml(tengah)}</p>
                         <table class="ml-6 mb-2">
                             <tr><td class="w-36 py-0.5">Nama</td><td>: <b>${escapeHtml(s.bendahara.nama)}</b></td></tr>
                             <tr><td class="py-0.5">NIP</td><td>: ${escapeHtml(s.bendahara.nip)}</td></tr>
@@ -5079,12 +5200,11 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                             <tr><td class="py-0.5">No. Rekening</td><td>: ${escapeHtml(norek)}</td></tr>
                             <tr><td class="py-0.5">Atas nama</td><td>: ${escapeHtml(an)}</td></tr>
                         </table>
-                        <p class="text-justify">Apabila dana BOSP Tahun ${escapeHtml(s.tahun || '2026')} ${escapeHtml(tw)} telah disalurkan oleh Sudin Pendidikan Wilayah II Kota Administrasi Jakarta Barat, maka kami akan transfer ke Nama yang telah menalangi biaya kegiatan tersebut.</p>
-                        <p class="text-justify">Demikian surat pernyataan ini kami buat agar dapat digunakan sebagai kelengkapan administrasi dan dapat digunakan sebagaimana mestinya.</p>
+                        ${penutupLines.map(l => `<p class="text-justify">${l}</p>`).join('')}
                     </div>
                     <div class="grid grid-cols-2 gap-8 text-center text-[13.5px] mt-12">
                         <div><p>Ka. ${escapeHtml(s.nama)}</p><div class="h-20"></div><p class="font-bold underline">${escapeHtml(s.kepsek.nama)}</p><p>NIP. ${escapeHtml(s.kepsek.nip)}</p></div>
-                        <div><p>Jakarta, ${escapeHtml(tgl)}<br>Yang menalangi</p><div class="h-20"></div><p class="font-bold underline">${escapeHtml(s.bendahara.nama)}</p><p>NIP. ${escapeHtml(s.bendahara.nip)}</p></div>
+                        <div><p>${escapeHtml(kota)}, ${escapeHtml(tgl)}<br>${escapeHtml(labelTtd)}</p><div class="h-20"></div><p class="font-bold underline">${escapeHtml(s.bendahara.nama)}</p><p>NIP. ${escapeHtml(s.bendahara.nip)}</p></div>
                     </div>`;
                 return;
             }
@@ -5100,13 +5220,19 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                 const tgl = formatTanggalIndo(document.getElementById('dok-bio-tanggal').value);
                 const pendLines = document.getElementById('dok-bio-pendidikan').value.split('\n').filter(Boolean);
                 const pengLines = document.getElementById('dok-bio-pengalaman').value.split('\n').filter(Boolean);
+                const judul = document.getElementById('dok-bio-judul')?.value || 'DAFTAR RIWAYAT HIDUP';
+                const secA = document.getElementById('dok-bio-sec-a')?.value || 'A. Identitas Diri';
+                const secB = document.getElementById('dok-bio-sec-b')?.value || 'B. Pendidikan Formal';
+                const secC = document.getElementById('dok-bio-sec-c')?.value || 'C. Pengalaman & Keahlian';
+                const kota = document.getElementById('dok-bio-kota')?.value || 'Jakarta';
+                const salam = document.getElementById('dok-bio-salam')?.value || 'Hormat Saya';
                 wrap.innerHTML = `
                     <div class="text-center mb-6">
-                        <h3 class="text-lg font-bold uppercase underline tracking-wide">DAFTAR RIWAYAT HIDUP</h3>
+                        <h3 class="text-lg font-bold uppercase underline tracking-wide">${escapeHtml(judul)}</h3>
                     </div>
                     <div class="text-[13.5px] space-y-4 leading-relaxed">
                         <div>
-                            <p class="font-bold mb-1">A. Identitas Diri</p>
+                            <p class="font-bold mb-1">${escapeHtml(secA)}</p>
                             <table class="ml-4 w-full">
                                 <tr><td class="w-48 py-0.5">Nama</td><td>: ${escapeHtml(nama)}</td></tr>
                                 <tr><td class="py-0.5">Tempat, tanggal lahir</td><td>: ${escapeHtml(ttl)}</td></tr>
@@ -5118,18 +5244,18 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                             </table>
                         </div>
                         <div>
-                            <p class="font-bold mb-1">B. Pendidikan Formal</p>
+                            <p class="font-bold mb-1">${escapeHtml(secB)}</p>
                             <div class="ml-4 space-y-0.5">${pendLines.map(l => `<p>${escapeHtml(l)}</p>`).join('')}</div>
                         </div>
                         <div>
-                            <p class="font-bold mb-1">C. Pengalaman &amp; Keahlian</p>
+                            <p class="font-bold mb-1">${escapeHtml(secC)}</p>
                             <div class="ml-4 space-y-0.5">${pengLines.map(l => `<p>${escapeHtml(l)}</p>`).join('')}</div>
                         </div>
                     </div>
                     <div class="flex justify-end mt-12 text-[13.5px]">
                         <div class="text-center w-56">
-                            <p>Jakarta, ${escapeHtml(tgl)}</p>
-                            <p>Hormat Saya</p>
+                            <p>${escapeHtml(kota)}, ${escapeHtml(tgl)}</p>
+                            <p>${escapeHtml(salam)}</p>
                             <div class="h-16"></div>
                             <p class="font-bold underline">${escapeHtml(nama)}</p>
                         </div>
