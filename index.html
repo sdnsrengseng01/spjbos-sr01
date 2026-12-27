@@ -1838,10 +1838,11 @@ Keahlian: Microsoft Office, Photoshop, Bahasa Indonesia (Aktif)</textarea></div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Format</label>
-                            <select id="dok-pan-jenis" onchange="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none bg-white">
+                            <select id="dok-pan-jenis" onchange="togglePanitiaSKFields(); renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none bg-white">
+                                <option value="sk">SK Panitia Lengkap (SK + Lampiran)</option>
                                 <option value="dh">Daftar Hadir Panitia</option>
                                 <option value="snack">Tanda Terima Snack Panitia</option>
-                                <option value="sk">SK Susunan Panitia</option>
+                                <option value="lampiran-sk">Lampiran Susunan Panitia Saja</option>
                             </select>
                         </div>
                         <div>
@@ -1857,6 +1858,68 @@ Keahlian: Microsoft Office, Photoshop, Bahasa Indonesia (Aktif)</textarea></div>
                             <input type="text" id="dok-pan-dates" value="15/06/26, 17/06/26, 18/06/26, 19/06/26, 20/06/26" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none">
                         </div>
                     </div>
+
+                    <!-- Field Tambahan Khusus SK Panitia Lengkap -->
+                    <div id="dok-pan-sk-fields" class="space-y-3 bg-blue-50/40 border border-blue-200 rounded-xl p-4">
+                        <p class="text-xs font-bold uppercase tracking-wider text-brand-800">Pengaturan Surat Keputusan (SK) Panitia</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor SK</label>
+                                <input type="text" id="dok-pan-sk-nomor" value="063/PK 01.01" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Ditetapkan</label>
+                                <input type="date" id="dok-pan-sk-tanggal" value="2026-05-25" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white outline-none">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Tentang (Judul SK)</label>
+                                <input type="text" id="dok-pan-sk-tentang" value="PANITIA SISTEM PENERIMAAN MURID BARU&#10;TAHUN PELAJARAN 2026/2027" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white outline-none">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Menimbang (1 baris per poin)</label>
+                                <textarea id="dok-pan-sk-menimbang" rows="3" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white outline-none">a. Bahwa kegiatan Penerimaan Murid Baru merupakan proses awal dari seluruh rangkaian kegiatan belajar mengajar dalam satu tahun pelajaran.
+b. Bahwa untuk menjamin kelancaran pelaksanaan Penerimaan Murid Baru Tahun Pelajaran 2026/2027 perlu ditetapkan panitia penyelenggara melalui surat keputusan.</textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Mengingat (1 baris per poin)</label>
+                                <textarea id="dok-pan-sk-mengingat" rows="3" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white outline-none">1. Undang-undang Republik Indonesia Nomor 20 Tahun 2003 tentang Sistem Pendidikan Nasional;
+2. Peraturan Pemerintah Republik Indonesia Nomor 4 Tahun 2022 tentang Perubahan atas Peraturan Pemerintah Nomor 57 Tahun 2021 Tentang Standar Nasional Pendidikan;
+3. Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 1 Tahun 2026 tentang Standar Proses pada Pendidikan Anak Usia Dini, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah;
+4. Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 3 Tahun 2025 tentang Sistem Penerimaan Murid Baru;
+5. Surat Edaran Direktur Jenderal Pendidikan Anak Usia Dini, Pendidikan Dasar, dan Pendidikan Menengah Nomor 0301/C/HK.04.01/2026 Tentang Sistem Penerimaan Murid Baru Tahun Ajaran 2026/2027;
+6. Keputusan Gubernur Nomor 238 Tahun 2026 tentang Petunjuk Teknis Penerimaan Murid Baru.</textarea>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Memperhatikan</label>
+                            <input type="text" id="dok-pan-sk-memperhatikan" value="Hasil Rapat Dewan Guru SD Negeri Srengseng 01 tanggal 25 Mei 2026 tentang Panitia Penerimaan Murid Baru Tahun Pelajaran 2026/2027." oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white outline-none">
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">PERTAMA</label>
+                                <input type="text" id="dok-pan-sk-1" value="Susunan Panitia Penerimaan Murid Baru Tahun Pelajaran 2026/2027 sebagaimana terlampir dalam lampiran surat keputusan ini." oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">KEDUA</label>
+                                <input type="text" id="dok-pan-sk-2" value="Panitia bertanggung jawab menyusun program kerja dan jadwal pelaksanaan kegiatan Penerimaan Murid Baru dan melaporkan secara tertulis kepada kepala sekolah." oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">KETIGA</label>
+                                <input type="text" id="dok-pan-sk-3" value="Segala biaya yang timbul akibat pelaksanaan keputusan ini akan dibebankan kepada Anggaran Pendapatan dan Belanja yang sesuai." oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">KEEMPAT</label>
+                                <input type="text" id="dok-pan-sk-4" value="Surat Keputusan ini berlaku sejak tanggal ditetapkan dan berakhir setelah selesainya kegiatan Penerimaan Murid Baru Tahun Pelajaran 2026/2027." oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white outline-none">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">KELIMA</label>
+                                <input type="text" id="dok-pan-sk-5" value="Apabila di kemudian hari terdapat kekeliruan dalam Keputusan ini akan diadakan perbaikan sebagaimana mestinya." oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white outline-none">
+                            </div>
+                        </div>
+                    </div>
+
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Daftar Panitia (Format: Nama | Jabatan Dinas | Tugas Panitia)</label>
                         <textarea id="dok-pan-list" rows="4" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono outline-none">Asih Meiyanti, M.Pd | Kepala Sekolah | Penanggung Jawab
@@ -5075,6 +5138,7 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
             }
 
             if (currentDokSubTab === 'panitia') {
+                if (typeof togglePanitiaSKFields === 'function') togglePanitiaSKFields();
                 const jenis = document.getElementById('dok-pan-jenis').value;
                 const kegiatan = document.getElementById('dok-pan-kegiatan').value;
                 const tahap = document.getElementById('dok-pan-tahap').value;
@@ -5082,9 +5146,151 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                 const members = document.getElementById('dok-pan-list').value.split('\n').map(line => line.split('|').map(x => x.trim())).filter(p => p[0]);
 
                 if (jenis === 'sk') {
+                    const nomorSk = document.getElementById('dok-pan-sk-nomor')?.value || '063/PK 01.01';
+                    const tglSkRaw = document.getElementById('dok-pan-sk-tanggal')?.value || '2026-05-25';
+                    const tglSk = formatTanggalIndo(tglSkRaw);
+                    const tentangSk = document.getElementById('dok-pan-sk-tentang')?.value || kegiatan;
+                    const menimbangLines = (document.getElementById('dok-pan-sk-menimbang')?.value || '').split('\n').map(x => x.trim()).filter(Boolean);
+                    const mengingatLines = (document.getElementById('dok-pan-sk-mengingat')?.value || '').split('\n').map(x => x.trim()).filter(Boolean);
+                    const memperhatikan = document.getElementById('dok-pan-sk-memperhatikan')?.value || '';
+                    const d1 = document.getElementById('dok-pan-sk-1')?.value || '';
+                    const d2 = document.getElementById('dok-pan-sk-2')?.value || '';
+                    const d3 = document.getElementById('dok-pan-sk-3')?.value || '';
+                    const d4 = document.getElementById('dok-pan-sk-4')?.value || '';
+                    const d5 = document.getElementById('dok-pan-sk-5')?.value || '';
+
+                    wrap.innerHTML = `
+                        <div class="sk-page-1">
+                            ${kop}
+                            <div class="text-center mb-4 leading-snug">
+                                <h3 class="font-bold text-[15px] uppercase tracking-wide">KEPUTUSAN</h3>
+                                <p class="font-bold text-[14px] uppercase">KEPALA ${escapeHtml(s.nama)} KECAMATAN KEMBANGAN</p>
+                                <p class="text-[13px] font-semibold mt-0.5">Nomor: ${escapeHtml(nomorSk)}</p>
+                                <p class="font-bold text-[14px] uppercase mt-3">TENTANG</p>
+                                <p class="font-bold text-[14px] uppercase whitespace-pre-line">${escapeHtml(tentangSk)}</p>
+                            </div>
+                            <p class="text-[13px] font-semibold mb-2">Kepala ${escapeHtml(s.nama)} Kecamatan Kembangan,</p>
+                            <table class="w-full text-[12.5px] leading-relaxed mb-3" style="border-collapse: collapse;">
+                                <tr>
+                                    <td class="align-top pr-2 font-semibold" style="width:118px;">Menimbang</td>
+                                    <td class="align-top pr-2" style="width:12px;">:</td>
+                                    <td class="align-top pb-2 text-justify">
+                                        ${menimbangLines.map(l => `<div class="mb-1">${escapeHtml(l)}</div>`).join('')}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="align-top pr-2 font-semibold">Mengingat</td>
+                                    <td class="align-top pr-2">:</td>
+                                    <td class="align-top pb-2 text-justify">
+                                        ${mengingatLines.map(l => `<div class="mb-0.5">${escapeHtml(l)}</div>`).join('')}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="align-top pr-2 font-semibold">Memperhatikan</td>
+                                    <td class="align-top pr-2">:</td>
+                                    <td class="align-top pb-2 text-justify">${escapeHtml(memperhatikan)}</td>
+                                </tr>
+                            </table>
+                            <p class="text-center font-bold tracking-widest mb-2 text-[14px]">MEMUTUSKAN</p>
+                            <p class="text-[13px] font-semibold mb-1.5">Menetapkan :</p>
+                            <table class="w-full text-[12.5px] leading-relaxed mb-6" style="border-collapse: collapse;">
+                                <tr>
+                                    <td class="align-top pr-2 font-semibold" style="width:118px;">PERTAMA</td>
+                                    <td class="align-top pr-2" style="width:12px;">:</td>
+                                    <td class="align-top pb-1.5 text-justify">${escapeHtml(d1)}</td>
+                                </tr>
+                                <tr>
+                                    <td class="align-top pr-2 font-semibold">KEDUA</td>
+                                    <td class="align-top pr-2">:</td>
+                                    <td class="align-top pb-1.5 text-justify">${escapeHtml(d2)}</td>
+                                </tr>
+                                <tr>
+                                    <td class="align-top pr-2 font-semibold">KETIGA</td>
+                                    <td class="align-top pr-2">:</td>
+                                    <td class="align-top pb-1.5 text-justify">${escapeHtml(d3)}</td>
+                                </tr>
+                                <tr>
+                                    <td class="align-top pr-2 font-semibold">KEEMPAT</td>
+                                    <td class="align-top pr-2">:</td>
+                                    <td class="align-top pb-1.5 text-justify">${escapeHtml(d4)}</td>
+                                </tr>
+                                <tr>
+                                    <td class="align-top pr-2 font-semibold">KELIMA</td>
+                                    <td class="align-top pr-2">:</td>
+                                    <td class="align-top pb-1.5 text-justify">${escapeHtml(d5)}</td>
+                                </tr>
+                            </table>
+                            <div class="flex justify-end text-[13px] mt-8">
+                                <div style="width: 260px;">
+                                    <table class="w-full mb-2">
+                                        <tr><td style="width:105px;">Ditetapkan di</td><td>: Jakarta</td></tr>
+                                        <tr><td>Pada tanggal</td><td>: ${escapeHtml(tglSk)}</td></tr>
+                                    </table>
+                                    <p class="mt-2">Kepala ${escapeHtml(s.nama)}</p>
+                                    <div class="h-20"></div>
+                                    <p class="font-bold underline">${escapeHtml(s.kepsek.nama)}</p>
+                                    <p>NIP. ${escapeHtml(s.kepsek.nip)}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="page-break-before: always; break-before: page; margin-top: 32px; padding-top: 24px; border-top: 2px dashed #cbd5e1;" class="sk-page-2">
+                            ${kop}
+                            <div class="text-[12.5px] leading-snug mb-5" style="margin-left: 48%;">
+                                <table class="w-full">
+                                    <tr><td style="width:72px;">Lampiran</td><td>: Keputusan Kepala ${escapeHtml(s.nama)}</td></tr>
+                                    <tr><td>Nomor</td><td>: ${escapeHtml(nomorSk)}</td></tr>
+                                    <tr><td>Tanggal</td><td>: ${escapeHtml(tglSk)}</td></tr>
+                                </table>
+                            </div>
+                            <div class="text-center mb-4 leading-snug">
+                                <h3 class="font-bold text-[14px] uppercase">SUSUNAN ${escapeHtml(kegiatan)}</h3>
+                                <p class="font-bold text-[14px] uppercase">${escapeHtml(s.nama)}</p>
+                            </div>
+                            <table class="w-full text-[13px] border-collapse border border-black mb-8">
+                                <thead>
+                                    <tr>
+                                        <th class="border border-black p-2 w-10 text-center">No</th>
+                                        <th class="border border-black p-2 text-left">Nama</th>
+                                        <th class="border border-black p-2 text-left">Jabatan Dinas</th>
+                                        <th class="border border-black p-2 text-left">Tugas Dalam Panitia</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${members.map((m, i) => `
+                                        <tr>
+                                            <td class="border border-black p-2 text-center">${i + 1}</td>
+                                            <td class="border border-black p-2">${escapeHtml(m[0] || '')}</td>
+                                            <td class="border border-black p-2">${escapeHtml(m[1] || '')}</td>
+                                            <td class="border border-black p-2">${escapeHtml(m[2] || '')}</td>
+                                        </tr>`).join('')}
+                                </tbody>
+                            </table>
+                            <div class="flex justify-end text-[13px] text-center mt-10">
+                                <div class="w-64">
+                                    <p>Kepala ${escapeHtml(s.nama)}</p>
+                                    <div class="h-20"></div>
+                                    <p class="font-bold underline">${escapeHtml(s.kepsek.nama)}</p>
+                                    <p>NIP. ${escapeHtml(s.kepsek.nip)}</p>
+                                </div>
+                            </div>
+                        </div>`;
+                    return;
+                }
+
+                if (jenis === 'lampiran-sk') {
+                    const nomorSk = document.getElementById('dok-pan-sk-nomor')?.value || '063/PK 01.01';
+                    const tglSkRaw = document.getElementById('dok-pan-sk-tanggal')?.value || '2026-05-25';
+                    const tglSk = formatTanggalIndo(tglSkRaw);
                     wrap.innerHTML = `
                         ${kop}
-                        <div class="text-center mb-4">
+                        <div class="text-[12.5px] leading-snug mb-5" style="margin-left: 48%;">
+                            <table class="w-full">
+                                <tr><td style="width:72px;">Lampiran</td><td>: Keputusan Kepala ${escapeHtml(s.nama)}</td></tr>
+                                <tr><td>Nomor</td><td>: ${escapeHtml(nomorSk)}</td></tr>
+                                <tr><td>Tanggal</td><td>: ${escapeHtml(tglSk)}</td></tr>
+                            </table>
+                        </div>
+                        <div class="text-center mb-4 leading-snug">
                             <h3 class="font-bold text-sm uppercase">SUSUNAN ${escapeHtml(kegiatan)}</h3>
                             <p class="font-bold text-sm uppercase">${escapeHtml(s.nama)}</p>
                         </div>
@@ -5155,6 +5361,14 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                             <p>NIP. ${escapeHtml(s.kepsek.nip)}</p>
                         </div>
                     </div>`;
+            }
+        }
+
+        function togglePanitiaSKFields() {
+            const jenis = document.getElementById('dok-pan-jenis')?.value;
+            const skFields = document.getElementById('dok-pan-sk-fields');
+            if (skFields) {
+                skFields.classList.toggle('hidden', jenis !== 'sk' && jenis !== 'lampiran-sk');
             }
         }
 
