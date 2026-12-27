@@ -211,6 +211,7 @@
             body.printing-dokumen main, body.printing-dokumen aside,
             body.printing-dokumen header, body.printing-dokumen #sidebar-backdrop { display: none !important; }
             body.printing-dokumen #dok-print-area { display: block !important; position: static !important; width: 100% !important; margin: 0 auto !important; padding: 4mm 8mm !important; background: #fff !important; font-family: Arial, Helvetica, sans-serif !important; color: #000 !important; }
+            body.printing-dokumen #dok-print-area.dok-margin-2cm { padding: 4mm 20mm !important; }
             body.printing-daftar-hadir #dh-print-area { display: block !important; position: static !important; width: 100% !important; margin: 0 auto !important; padding: 0 2mm !important; background: #fff !important; font-family: Arial, Helvetica, sans-serif !important; }
             .dh-fit-f4 { page-break-inside: avoid !important; break-inside: avoid !important; }
             .dh-fit-f4 .kop-border, .dh-fit-f4 .kop-wrapper { margin-bottom: 18px !important; padding-bottom: 4px !important; }
@@ -5046,6 +5047,9 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
         function renderDokumenPreview() {
             const wrap = document.getElementById('dokumen-preview-wrapper');
             if (!wrap) return;
+            const use2cm = ['sk-honor', 'pernyataan', 'biodata', 'panitia'].includes(currentDokSubTab);
+            wrap.style.paddingLeft = use2cm ? '2cm' : '';
+            wrap.style.paddingRight = use2cm ? '2cm' : '';
             const s = appData.sekolah || DEFAULT_DATA.sekolah;
             const kop = getKopHTML();
 
@@ -5504,12 +5508,15 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
             const src = document.getElementById('dokumen-preview-wrapper');
             const area = document.getElementById('dok-print-area');
             if (!src || !area) return;
+            const use2cm = ['sk-honor', 'pernyataan', 'biodata', 'panitia'].includes(currentDokSubTab);
+            area.classList.toggle('dok-margin-2cm', use2cm);
             area.innerHTML = src.innerHTML;
             area.classList.remove('hidden');
             document.body.classList.add('printing-dokumen');
             window.print();
             setTimeout(() => {
                 document.body.classList.remove('printing-dokumen');
+                area.classList.remove('dok-margin-2cm');
                 area.classList.add('hidden');
             }, 300);
         }
@@ -5517,13 +5524,25 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
         function downloadDokumenPDF() {
             const src = document.getElementById('dokumen-preview-wrapper');
             if (!src || typeof html2pdf === 'undefined') { printDokumen(); return; }
+            const use2cm = ['sk-honor', 'pernyataan', 'biodata', 'panitia'].includes(currentDokSubTab);
+            const prevPL = src.style.paddingLeft;
+            const prevPR = src.style.paddingRight;
+            if (use2cm) {
+                src.style.paddingLeft = '0';
+                src.style.paddingRight = '0';
+            }
             html2pdf().set({
-                margin: [8, 10, 8, 10],
+                margin: use2cm ? [8, 20, 8, 20] : [8, 10, 8, 10],
                 filename: `Dokumen_${currentDokSubTab}.pdf`,
                 image: { type: 'jpeg', quality: 0.98 },
                 html2canvas: { scale: 2, useCORS: true, allowTaint: false },
                 jsPDF: { unit: 'mm', format: [215, 330], orientation: 'portrait' }
-            }).from(src).save();
+            }).from(src).save().finally(() => {
+                if (use2cm) {
+                    src.style.paddingLeft = prevPL;
+                    src.style.paddingRight = prevPR;
+                }
+            });
         }
 
     </script>
