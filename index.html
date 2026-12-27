@@ -5107,11 +5107,7 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                 const menimbangLines = (document.getElementById('dok-sk-menimbang')?.value || '').split('\n').map(x => x.trim()).filter(Boolean).map(l => escapeHtml(applySkVars(l)));
                 const mengingatLines = (document.getElementById('dok-sk-mengingat')?.value || '').split('\n').map(x => x.trim()).filter(Boolean).map(l => escapeHtml(applySkVars(l)));
                 const memperhatikanLines = (document.getElementById('dok-sk-memperhatikan')?.value || '').split('\n').map(x => x.trim()).filter(Boolean).map(l => escapeHtml(applySkVars(l)));
-                const menetapkanLines = (document.getElementById('dok-sk-menetapkan')?.value || '').split('\n').map(x => x.trim()).filter(Boolean).map(l => {
-                    let esc = escapeHtml(applySkVars(l));
-                    if (nama) esc = esc.replace(escapeHtml(nama), `<b>${escapeHtml(nama)}</b>`);
-                    return esc;
-                });
+                const menetapkanLines = (document.getElementById('dok-sk-menetapkan')?.value || '').split('\n').map(x => x.trim()).filter(Boolean).map(l => escapeHtml(applySkVars(l)));
                 wrap.innerHTML = `
                     ${kop}
                     <div class="text-center mb-5 leading-snug">
