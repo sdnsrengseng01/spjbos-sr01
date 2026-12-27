@@ -5239,7 +5239,7 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                         ${penutupLines.map(l => `<p class="text-justify">${l}</p>`).join('')}
                     </div>
                     <div class="grid grid-cols-2 gap-8 text-center text-[13.5px] mt-12">
-                        <div><p>Ka. ${escapeHtml(s.nama)}</p><div class="h-20"></div><p class="font-bold underline">${escapeHtml(s.kepsek.nama)}</p><p>NIP. ${escapeHtml(s.kepsek.nip)}</p></div>
+                        <div><p>&nbsp;<br>Ka. ${escapeHtml(namaSekolahIsi)}</p><div class="h-20"></div><p class="font-bold underline">${escapeHtml(s.kepsek.nama)}</p><p>NIP. ${escapeHtml(s.kepsek.nip)}</p></div>
                         <div><p>${escapeHtml(kota)}, ${escapeHtml(tgl)}<br>${escapeHtml(labelTtd)}</p><div class="h-20"></div><p class="font-bold underline">${escapeHtml(s.bendahara.nama)}</p><p>NIP. ${escapeHtml(s.bendahara.nip)}</p></div>
                     </div>`;
                 return;
@@ -5443,7 +5443,7 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                             </table>
                             <div class="flex justify-end text-[13px] text-center mt-10">
                                 <div class="w-64">
-                                    <p>Kepala ${escapeHtml(s.nama)}</p>
+                                    <p>Kepala ${escapeHtml(namaSekolahIsi)}</p>
                                     <div class="h-20"></div>
                                     <p class="font-bold underline">${escapeHtml(s.kepsek.nama)}</p>
                                     <p>NIP. ${escapeHtml(s.kepsek.nip)}</p>
@@ -5491,7 +5491,7 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                         </table>
                         <div class="flex justify-end text-[13px] text-center">
                             <div class="w-60">
-                                <p>Kepala ${escapeHtml(s.nama)}</p>
+                                <p>Kepala ${escapeHtml(namaSekolahIsi)}</p>
                                 <div class="h-16"></div>
                                 <p class="font-bold underline">${escapeHtml(s.kepsek.nama)}</p>
                                 <p>NIP. ${escapeHtml(s.kepsek.nip)}</p>
@@ -5531,7 +5531,7 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                     <div class="flex justify-end text-[13px] text-center">
                         <div class="w-60">
                             <p>Jakarta, ......................</p>
-                            <p>Ka. ${escapeHtml(s.nama)}</p>
+                            <p>Ka. ${escapeHtml(namaSekolahIsi)}</p>
                             <div class="h-16"></div>
                             <p class="font-bold underline">${escapeHtml(s.kepsek.nama)}</p>
                             <p>NIP. ${escapeHtml(s.kepsek.nip)}</p>
