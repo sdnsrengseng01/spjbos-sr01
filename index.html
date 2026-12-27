@@ -3749,10 +3749,12 @@
                 return;
             }
 
+            const semFilter = (document.getElementById('siswa-semester-filter')?.value || '').trim();
             const matches = (appData.siswaEkskul || [])
+                .filter(s => !semFilter || String(s.semester || s.Semester || '').trim() === semFilter)
                 .filter(s => `${s.nama || ''} ${s.kelas || ''}`.toLowerCase().includes(q))
                 .sort((a, b) => String(a.kelas).localeCompare(String(b.kelas), 'id', { numeric: true }) || String(a.nama).localeCompare(String(b.nama)));
-
+            
             box.classList.remove('hidden');
             if (!matches.length) {
                 tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-4 text-center text-slate-400 italic">Nama siswa "${escapeHtml(input.value.trim())}" tidak ditemukan.</td></tr>`;
