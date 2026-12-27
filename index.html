@@ -5146,7 +5146,13 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                             <td class="align-top pr-2 font-semibold" style="width:120px;">Menetapkan</td>
                             <td class="align-top pr-2">:</td>
                             <td class="align-top">
-                                ${menetapkanLines.map(l => `<div style="padding-left:18px; text-indent:-18px; text-align:justify; margin-bottom:2px;">${l}</div>`).join('')}
+                                ${menetapkanLines.map(l => {
+                                    const m = l.trim().match(/^(\d+\.)\s*(.*)$/);
+                                    if (m) {
+                                        return `<div style="display:flex; align-items:flex-start; margin-bottom:2px;"><span style="width:20px; flex-shrink:0;">${m[1]}</span><span style="flex:1; text-align:justify;">${escapeHtml(m[2])}</span></div>`;
+                                    }
+                                    return `<div style="margin-bottom:2px;">${escapeHtml(l.trim())}</div>`;
+                                }).join('')}
                             </td>
                         </tr>
                     </table>
@@ -5355,7 +5361,7 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                                 <tr>
                                     <td class="align-top pr-2 font-semibold">Memperhatikan</td>
                                     <td class="align-top pr-2">:</td>
-                                    <td class="align-top pb-2 text-justify">${escapeHtml(memperhatikan)}</td>
+                                    <td class="align-top pb-2" style="text-align:justify;">${escapeHtml(memperhatikan)}</td>
                                 </tr>
                             </table>
                             <p class="text-center font-bold tracking-widest mb-2 text-[14px]">MEMUTUSKAN</p>
