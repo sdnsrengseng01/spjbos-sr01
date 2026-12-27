@@ -5163,9 +5163,9 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                                 ${menetapkanLines.map(l => {
                                     const m = l.trim().match(/^(\d+\.)\s*(.*)$/);
                                     if (m) {
-                                        return `<div style="display:flex; align-items:flex-start; margin-bottom:2px;"><span style="width:20px; flex-shrink:0;">${m[1]}</span><span style="flex:1; text-align:justify;">${escapeHtml(m[2])}</span></div>`;
+                                        return `<div style="display:flex; align-items:flex-start; margin-bottom:2px;"><span style="width:20px; flex-shrink:0;">${m[1]}</span><span style="flex:1; text-align:justify;">${(m[2])}</span></div>`;
                                     }
-                                    return `<div style="margin-bottom:2px;">${escapeHtml(l.trim())}</div>`;
+                                    return `<div style="margin-bottom:2px;">${(l.trim())}</div>`;
                                 }).join('')}
                             </td>
                         </tr>
