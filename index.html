@@ -212,6 +212,7 @@
             body.printing-dokumen header, body.printing-dokumen #sidebar-backdrop { display: none !important; }
             body.printing-dokumen #dok-print-area { display: block !important; position: static !important; width: 100% !important; margin: 0 auto !important; padding: 4mm 8mm !important; background: #fff !important; font-family: Arial, Helvetica, sans-serif !important; color: #000 !important; }
             body.printing-dokumen #dok-print-area.dok-margin-2cm { padding: 4mm 20mm !important; }
+            body.printing-dokumen #dok-print-area.dok-margin-15mm { padding: 4mm 15mm !important; }
             body.printing-daftar-hadir #dh-print-area { display: block !important; position: static !important; width: 100% !important; margin: 0 auto !important; padding: 0 2mm !important; background: #fff !important; font-family: Arial, Helvetica, sans-serif !important; }
             .dh-fit-f4 { page-break-inside: avoid !important; break-inside: avoid !important; }
             .dh-fit-f4 .kop-border, .dh-fit-f4 .kop-wrapper { margin-bottom: 18px !important; padding-bottom: 4px !important; }
@@ -5058,9 +5059,10 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
         function renderDokumenPreview() {
             const wrap = document.getElementById('dokumen-preview-wrapper');
             if (!wrap) return;
-            const use2cm = ['sk-honor', 'pernyataan', 'biodata', 'panitia'].includes(currentDokSubTab);
-            wrap.style.paddingLeft = use2cm ? '2cm' : '';
-            wrap.style.paddingRight = use2cm ? '2cm' : '';
+            const use15cm = ['sk-honor', 'pernyataan', 'panitia'].includes(currentDokSubTab);
+            const use2cm = currentDokSubTab === 'biodata';
+            wrap.style.paddingLeft = use15cm ? '1.5cm' : (use2cm ? '2cm' : '');
+            wrap.style.paddingRight = use15cm ? '1.5cm' : (use2cm ? '2cm' : '');
             const s = appData.sekolah || DEFAULT_DATA.sekolah;
             const kop = getKopHTML();
 
@@ -5549,7 +5551,9 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
             const src = document.getElementById('dokumen-preview-wrapper');
             const area = document.getElementById('dok-print-area');
             if (!src || !area) return;
-            const use2cm = ['sk-honor', 'pernyataan', 'biodata', 'panitia'].includes(currentDokSubTab);
+            const use15cm = ['sk-honor', 'pernyataan', 'panitia'].includes(currentDokSubTab);
+            const use2cm = currentDokSubTab === 'biodata';
+            area.classList.toggle('dok-margin-15mm', use15cm);
             area.classList.toggle('dok-margin-2cm', use2cm);
             area.innerHTML = src.innerHTML;
             area.classList.remove('hidden');
