@@ -196,6 +196,7 @@
         body.role-viewer.tabs-restricted .nav-btn[data-tab="cetak"],
         body.role-viewer.tabs-restricted .nav-btn[data-tab="daftar-hadir"],
         body.role-viewer.tabs-restricted .nav-btn[data-tab="dokumen"],
+        body.role-viewer.tabs-restricted .nav-btn[data-tab="arsip-dokumen"],
         body.role-viewer.tabs-restricted .nav-btn[data-tab="master"] {
             display: none !important;
         }
@@ -732,6 +733,9 @@
                 </button>
                                 <button type="button" onclick="switchTab('dokumen')" data-tab="dokumen" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-blue-100 hover:bg-white/10 hover:text-white">
                     <i class="ph ph-files text-xl"></i><span>Dokumen</span>
+                </button>
+                <button type="button" onclick="switchTab('arsip-dokumen')" data-tab="arsip-dokumen" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-blue-100 hover:bg-white/10 hover:text-white">
+                    <i class="ph ph-download-simple text-xl"></i><span>Arsip &amp; Download Dokumen</span>
                 </button>
                 <button type="button" onclick="switchTab('daftar-hadir')" data-tab="daftar-hadir" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-blue-100 hover:bg-white/10 hover:text-white">
                     <i class="ph ph-calendar-check text-xl"></i><span>Daftar Hadir</span>
@@ -1705,6 +1709,9 @@
                     <button type="button" onclick="printDokumen()" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm">
                         <i class="ph ph-printer text-lg"></i> Cetak (F4)
                     </button>
+                    <button type="button" onclick="simpanDokumenKeArsip()" class="inline-flex items-center gap-2 bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm">
+                        <i class="ph ph-floppy-disk text-lg"></i> Simpan ke Arsip
+                    </button>
                     <button type="button" onclick="downloadDokumenPDF()" class="inline-flex items-center gap-2 bg-brand-800 hover:bg-brand-900 text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm">
                         <i class="ph ph-file-pdf text-lg"></i> Simpan PDF
                     </button>
@@ -2059,6 +2066,88 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
             <!-- PREVIEW DOKUMEN -->
             <div class="overflow-x-auto">
                 <div id="dokumen-preview-wrapper" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 sm:p-10 text-slate-900 min-w-[700px] max-w-[850px] mx-auto" style="font-family: Arial, Helvetica, sans-serif;"></div>
+            </div>
+        </section>
+
+        <!-- TAB BARU: ARSIP & DOWNLOAD DOKUMEN -->
+        <section id="tab-arsip-dokumen" class="tab-content hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 no-print">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Arsip &amp; Download Hasil Isian Dokumen</h2>
+                    <p class="text-sm text-slate-500 mt-0.5">Lihat, buka kembali, cetak, atau unduh seluruh hasil isian dokumen dari tab <b>Dokumen</b> dalam format PDF atau Word (.doc).</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="switchTab('dokumen')" class="inline-flex items-center gap-2 bg-white hover:bg-slate-50 text-brand-800 border border-slate-300 font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm">
+                        <i class="ph ph-plus-circle text-lg"></i> Buat Dokumen Baru
+                    </button>
+                    <button type="button" onclick="exportArsipDokumenJSON()" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm">
+                        <i class="ph ph-file-arrow-down text-lg"></i> Backup Arsip (.json)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter & Pencarian -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+                <div class="flex flex-wrap items-center gap-2 flex-1">
+                    <div class="relative flex-1 min-w-[200px] max-w-sm">
+                        <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" id="arsip-dok-search" oninput="renderArsipDokumenTable()" placeholder="Cari judul, nomor surat, atau nama..." class="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-brand-600">
+                    </div>
+                    <select id="arsip-dok-filter-jenis" onchange="renderArsipDokumenTable()" class="px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white outline-none">
+                        <option value="ALL">Semua Jenis Dokumen</option>
+                        <option value="pembatas">Kertas Pembatas</option>
+                        <option value="sk-honor">SK Honor</option>
+                        <option value="pernyataan">Surat Pernyataan</option>
+                        <option value="biodata">Biodata (DRH)</option>
+                        <option value="panitia">Panitia Kegiatan</option>
+                    </select>
+                </div>
+                <span id="arsip-dok-count" class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-full whitespace-nowrap">0 dokumen tersimpan</span>
+            </div>
+
+            <!-- Tabel Daftar Arsip Dokumen -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden no-print">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-50 text-slate-600 text-xs uppercase font-semibold border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-3.5 w-12 text-center">No</th>
+                                <th class="px-4 py-3.5 w-40">Jenis Dokumen</th>
+                                <th class="px-4 py-3.5">Judul / Keterangan Isian</th>
+                                <th class="px-4 py-3.5 w-44">Tanggal Simpan</th>
+                                <th class="px-4 py-3.5 text-center w-64">Aksi &amp; Download</th>
+                            </tr>
+                        </thead>
+                        <tbody id="arsip-dok-table-body" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Area Preview Dokumen Arsip -->
+            <div id="arsip-dok-preview-card" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3 no-print">
+                    <div>
+                        <h3 id="arsip-dok-preview-title" class="font-bold text-slate-800 text-base">Preview Dokumen</h3>
+                        <p id="arsip-dok-preview-meta" class="text-xs text-slate-500 mt-0.5">-</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="downloadActiveArsipPDF()" class="inline-flex items-center gap-1.5 bg-brand-800 hover:bg-brand-900 text-white font-semibold text-xs px-3.5 py-2 rounded-xl shadow-sm">
+                            <i class="ph ph-file-pdf text-base"></i> Download PDF
+                        </button>
+                        <button type="button" onclick="downloadActiveArsipDOC()" class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs px-3.5 py-2 rounded-xl shadow-sm">
+                            <i class="ph ph-file-doc text-base"></i> Download Word (.doc)
+                        </button>
+                        <button type="button" onclick="printActiveArsip()" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs px-3.5 py-2 rounded-xl shadow-sm">
+                            <i class="ph ph-printer text-base"></i> Cetak (F4)
+                        </button>
+                        <button type="button" onclick="tutupPreviewArsip()" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs px-3.5 py-2 rounded-xl">
+                            <i class="ph ph-x text-base"></i> Tutup
+                        </button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <div id="arsip-dok-preview-wrapper" class="bg-white rounded-xl border border-slate-200 p-8 sm:p-10 text-slate-900 min-w-[700px] max-w-[850px] mx-auto" style="font-family: Arial, Helvetica, sans-serif;"></div>
+                </div>
             </div>
         </section>
     </main>
@@ -2808,6 +2897,9 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
             if (tabId === 'dokumen') {
                 populateDokMasterDropdowns();
                 renderDokumenPreview();
+            }
+            if (tabId === 'arsip-dokumen') {
+                renderArsipDokumenTable();
             }
             if (tabId === 'daftar-hadir') {
                 populateDHPegawaiDropdowns();
@@ -5600,6 +5692,267 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                     src.style.paddingRight = prevPR;
                 }
             });
+        }
+
+
+        // === TAB ARSIP & DOWNLOAD HASIL ISIAN DOKUMEN ===
+        let activeArsipDokId = null;
+
+        const DOK_JENIS_LABELS = {
+            'pembatas': 'Kertas Pembatas',
+            'sk-honor': 'SK Honor',
+            'pernyataan': 'Surat Pernyataan',
+            'biodata': 'Biodata (DRH)',
+            'panitia': 'Panitia Kegiatan'
+        };
+
+        function ensureArsipDokumenArray() {
+            if (!Array.isArray(appData.arsipDokumen)) {
+                appData.arsipDokumen = [];
+            }
+            return appData.arsipDokumen;
+        }
+
+        function getDokumenTitleSummary(jenis) {
+            if (jenis === 'pembatas') {
+                const custom = (document.getElementById('dok-pembatas-custom')?.value || '').trim();
+                const sel = document.getElementById('dok-pembatas-select')?.value || 'Kertas Pembatas';
+                return `Pembatas: ${custom || sel}`;
+            }
+            if (jenis === 'sk-honor') {
+                const nama = document.getElementById('dok-sk-nama')?.value || '-';
+                const nomor = document.getElementById('dok-sk-nomor')?.value || '-';
+                return `SK Honor - ${nama} (${nomor})`;
+            }
+            if (jenis === 'pernyataan') {
+                const nomor = document.getElementById('dok-sp-nomor')?.value || '-';
+                const tw = document.getElementById('dok-sp-tw')?.value || '';
+                return `Surat Pernyataan - ${nomor}${tw ? ' • ' + tw : ''}`;
+            }
+            if (jenis === 'biodata') {
+                const nama = document.getElementById('dok-bio-nama')?.value || '-';
+                return `Biodata (DRH) - ${nama}`;
+            }
+            if (jenis === 'panitia') {
+                const keg = document.getElementById('dok-pan-kegiatan')?.value || 'Panitia Kegiatan';
+                const sub = document.getElementById('dok-pan-jenis')?.value || 'sk';
+                const subLabel = sub === 'sk' ? 'SK Lengkap' : (sub === 'dh' ? 'Daftar Hadir' : (sub === 'snack' ? 'Tanda Terima Snack' : 'Lampiran SK'));
+                return `${subLabel} - ${keg}`;
+            }
+            return 'Dokumen Administrasi';
+        }
+
+        function simpanDokumenKeArsip() {
+            renderDokumenPreview();
+            const wrap = document.getElementById('dokumen-preview-wrapper');
+            if (!wrap) return;
+            const list = ensureArsipDokumenArray();
+            const jenis = currentDokSubTab || 'pembatas';
+            const judul = getDokumenTitleSummary(jenis);
+            const use15cm = ['sk-honor', 'pernyataan', 'panitia'].includes(jenis);
+            const use2cm = jenis === 'biodata';
+
+            const entry = {
+                id: 'dok-' + Date.now(),
+                jenis,
+                jenisLabel: DOK_JENIS_LABELS[jenis] || jenis,
+                judul,
+                html: wrap.innerHTML,
+                marginMode: use2cm ? '2cm' : (use15cm ? '15mm' : '10mm'),
+                createdAt: new Date().toISOString()
+            };
+
+            list.unshift(entry);
+            saveData();
+            showToast(`"${judul}" berhasil disimpan ke tab Arsip & Download Dokumen.`);
+        }
+
+        function formatWaktuSingkat(iso) {
+            if (!iso) return '-';
+            const d = new Date(iso);
+            if (isNaN(d)) return iso;
+            return `${String(d.getDate()).padStart(2, '0')} ${NAMA_BULAN_SHORT[d.getMonth()]} ${d.getFullYear()}, ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        }
+
+        function renderArsipDokumenTable() {
+            const list = ensureArsipDokumenArray();
+            const q = (document.getElementById('arsip-dok-search')?.value || '').trim().toLowerCase();
+            const f = document.getElementById('arsip-dok-filter-jenis')?.value || 'ALL';
+            const tbody = document.getElementById('arsip-dok-table-body');
+            const countEl = document.getElementById('arsip-dok-count');
+            if (!tbody) return;
+
+            const filtered = list.filter(item =>
+                (f === 'ALL' || item.jenis === f) &&
+                (`${item.judul} ${item.jenisLabel || ''}`.toLowerCase().includes(q))
+            );
+
+            if (countEl) {
+                countEl.textContent = `${filtered.length} dari ${list.length} dokumen`;
+            }
+
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-10 text-center text-slate-400">Belum ada hasil isian dokumen yang disimpan. Buka tab <b>Dokumen</b> lalu klik tombol <b>Simpan ke Arsip</b>.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((item, idx) => `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3 text-center">${idx + 1}</td>
+                    <td class="px-4 py-3">
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-brand-800">${escapeHtml(item.jenisLabel || DOK_JENIS_LABELS[item.jenis] || item.jenis)}</span>
+                    </td>
+                    <td class="px-4 py-3 font-medium text-slate-800">${escapeHtml(item.judul)}</td>
+                    <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">${escapeHtml(formatWaktuSingkat(item.createdAt))}</td>
+                    <td class="px-4 py-3 text-center whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1">
+                            <button type="button" onclick="lihatArsipDokumen('${escapeHtml(item.id)}')" class="p-1.5 text-slate-700 hover:bg-slate-100 rounded-lg" title="Lihat Preview">
+                                <i class="ph ph-eye text-lg"></i>
+                            </button>
+                            <button type="button" onclick="downloadArsipPDFById('${escapeHtml(item.id)}')" class="p-1.5 text-brand-800 hover:bg-blue-50 rounded-lg" title="Download PDF">
+                                <i class="ph ph-file-pdf text-lg"></i>
+                            </button>
+                            <button type="button" onclick="downloadArsipDOCById('${escapeHtml(item.id)}')" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg" title="Download Word (.doc)">
+                                <i class="ph ph-file-doc text-lg"></i>
+                            </button>
+                            <button type="button" onclick="printArsipById('${escapeHtml(item.id)}')" class="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded-lg" title="Cetak">
+                                <i class="ph ph-printer text-lg"></i>
+                            </button>
+                            <button type="button" onclick="hapusArsipDokumen('${escapeHtml(item.id)}')" class="p-1.5 text-red-500 hover:bg-red-50 rounded-lg" title="Hapus">
+                                <i class="ph ph-trash text-lg"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>`).join('');
+        }
+
+        function lihatArsipDokumen(id) {
+            const item = ensureArsipDokumenArray().find(x => x.id === id);
+            if (!item) return;
+            activeArsipDokId = id;
+            const card = document.getElementById('arsip-dok-preview-card');
+            const title = document.getElementById('arsip-dok-preview-title');
+            const meta = document.getElementById('arsip-dok-preview-meta');
+            const wrap = document.getElementById('arsip-dok-preview-wrapper');
+            if (!card || !wrap) return;
+
+            title.textContent = item.judul;
+            meta.textContent = `${item.jenisLabel || item.jenis} • Disimpan ${formatWaktuSingkat(item.createdAt)}`;
+            wrap.style.paddingLeft = item.marginMode === '2cm' ? '2cm' : (item.marginMode === '15mm' ? '1.5cm' : '');
+            wrap.style.paddingRight = item.marginMode === '2cm' ? '2cm' : (item.marginMode === '15mm' ? '1.5cm' : '');
+            wrap.innerHTML = item.html;
+            card.classList.remove('hidden');
+            card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function tutupPreviewArsip() {
+            const card = document.getElementById('arsip-dok-preview-card');
+            if (card) card.classList.add('hidden');
+            activeArsipDokId = null;
+        }
+
+        function hapusArsipDokumen(id) {
+            if (!confirm('Hapus dokumen ini dari arsip?')) return;
+            appData.arsipDokumen = ensureArsipDokumenArray().filter(x => x.id !== id);
+            if (activeArsipDokId === id) tutupPreviewArsip();
+            saveData();
+            renderArsipDokumenTable();
+            showToast('Dokumen berhasil dihapus dari arsip.');
+        }
+
+        function sanitizeFileName(name) {
+            return String(name || 'Dokumen').replace(/[\/\:*?"<>|]/g, '-').replace(/\s+/g, '_').slice(0, 80);
+        }
+
+        function downloadArsipPDFById(id) {
+            const item = ensureArsipDokumenArray().find(x => x.id === id);
+            if (!item) return;
+            if (typeof html2pdf === 'undefined') {
+                printArsipById(id);
+                return;
+            }
+            const temp = document.createElement('div');
+            temp.style.width = '780px';
+            temp.style.background = '#ffffff';
+            temp.style.color = '#000000';
+            temp.style.fontFamily = 'Arial, Helvetica, sans-serif';
+            temp.innerHTML = item.html;
+            const use2cm = item.marginMode === '2cm';
+            const use15mm = item.marginMode === '15mm';
+            html2pdf().set({
+                margin: use2cm ? [8, 20, 8, 20] : (use15mm ? [8, 15, 8, 15] : [8, 10, 8, 10]),
+                filename: `${sanitizeFileName(item.judul)}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, allowTaint: false },
+                jsPDF: { unit: 'mm', format: [215, 330], orientation: 'portrait' }
+            }).from(temp).save();
+        }
+
+        function downloadActiveArsipPDF() {
+            if (activeArsipDokId) downloadArsipPDFById(activeArsipDokId);
+        }
+
+        function downloadArsipDOCById(id) {
+            const item = ensureArsipDokumenArray().find(x => x.id === id);
+            if (!item) return;
+            const docHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="utf-8"><title>${escapeHtml(item.judul)}</title>
+<style>body{font-family:Arial,Helvetica,sans-serif;font-size:11pt;color:#000;}table{border-collapse:collapse;}</style></head>
+<body>${item.html}</body></html>`;
+            const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${sanitizeFileName(item.judul)}.doc`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast(`File Word "${item.judul}.doc" berhasil diunduh.`);
+        }
+
+        function downloadActiveArsipDOC() {
+            if (activeArsipDokId) downloadArsipDOCById(activeArsipDokId);
+        }
+
+        function printArsipById(id) {
+            const item = ensureArsipDokumenArray().find(x => x.id === id);
+            const area = document.getElementById('dok-print-area');
+            if (!item || !area) return;
+            area.innerHTML = item.html;
+            area.classList.remove('dok-margin-2cm', 'dok-margin-15mm');
+            if (item.marginMode === '2cm') area.classList.add('dok-margin-2cm');
+            if (item.marginMode === '15mm') area.classList.add('dok-margin-15mm');
+            area.classList.remove('hidden');
+            document.body.classList.add('printing-dokumen');
+            window.print();
+            setTimeout(() => {
+                document.body.classList.remove('printing-dokumen');
+                area.classList.remove('dok-margin-2cm', 'dok-margin-15mm');
+                area.classList.add('hidden');
+            }, 300);
+        }
+
+        function printActiveArsip() {
+            if (activeArsipDokId) printArsipById(activeArsipDokId);
+        }
+
+        function exportArsipDokumenJSON() {
+            const list = ensureArsipDokumenArray();
+            if (!list.length) {
+                showToast('Belum ada arsip dokumen untuk dibackup.', 'error');
+                return;
+            }
+            const blob = new Blob([JSON.stringify(list, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Arsip_Dokumen_BOS_${appData.sekolah?.tahun || '2026'}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast('Backup arsip dokumen (.json) berhasil diunduh.');
         }
 
     </script>
