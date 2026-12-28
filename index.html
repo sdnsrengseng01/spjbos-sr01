@@ -3061,7 +3061,7 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                 const trxSubtotal = list.reduce((s, t) => s + Number(t.subtotal || 0), 0);
                 const trxPpn = list.reduce((s, t) => s + Number(t.ppnNom || 0), 0);
                 const trxPph = list.reduce((s, t) => s + Number(t.pphNom || 0), 0);
-                const trxBaru = list.reduce((s, t) => s + Number(t.totalBersih || 0), 0);
+                const trxBaru = trxSubtotal + trxPpn;
                 const totalBelanja = Number(tw.belanjaAwal || 0) + trxBaru;
                 const baseSaldo = idx === 0 ? paguSem1 : (idx === 2 ? paguSem2 : 0);
                 const sisaSebelumnya = idx === 0 ? 0 : (idx === 2 && !gabung ? 0 : carry);
