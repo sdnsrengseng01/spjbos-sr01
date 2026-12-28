@@ -402,7 +402,14 @@
         color: #0f172a !important;            /* Teks hitam */
       }
 </style>
-</head>
+<style>
+        .dok-subtab-btn { min-height: 48px; }
+        @media print {
+            .snack-sheet-page { page-break-after: always !important; break-after: page !important; }
+            .snack-sheet-page:last-child { page-break-after: auto !important; break-after: auto !important; }
+        }
+    </style>
+    </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col lg:flex-row">
     <!-- Kartu Login Overlay -->
     <div id="login-overlay" class="fixed inset-0 z-[100] bg-gradient-to-br from-brand-900 via-brand-800 to-slate-900 flex items-center justify-center p-4 no-print">
@@ -1719,13 +1726,20 @@
             </div>
 
             <!-- Pilih Jenis Dokumen -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 no-print">
-                <div class="flex flex-wrap gap-2">
-                    <button type="button" onclick="switchDokSubTab('pembatas')" id="dok-subbtn-pembatas" class="px-4 py-2 rounded-xl text-sm font-semibold bg-brand-800 text-white shadow-sm">Kertas Pembatas</button>
-                    <button type="button" onclick="switchDokSubTab('sk-honor')" id="dok-subbtn-sk-honor" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">SK Honor</button>
-                    <button type="button" onclick="switchDokSubTab('pernyataan')" id="dok-subbtn-pernyataan" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Surat Pernyataan</button>
-                    <button type="button" onclick="switchDokSubTab('biodata')" id="dok-subbtn-biodata" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Biodata (DRH)</button>
-                    <button type="button" onclick="switchDokSubTab('panitia')" id="dok-subbtn-panitia" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Panitia Kegiatan</button>
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 no-print">
+                <div class="flex items-center justify-between gap-3 mb-3">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-800">Pilih Submenu Dokumen</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Pilih jenis dokumen yang akan dibuat atau dicetak.</p>
+                    </div>
+                    <span class="hidden sm:inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-500">5 jenis dokumen</span>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-2">
+                    <button type="button" onclick="switchDokSubTab('pembatas')" id="dok-subbtn-pembatas" class="dok-subtab-btn is-active flex items-center gap-2 justify-center px-3 py-3 rounded-xl text-sm font-semibold border border-brand-800 bg-brand-800 text-white shadow-sm"><i class="ph ph-file-text text-lg"></i><span>Kertas Pembatas</span></button>
+                    <button type="button" onclick="switchDokSubTab('sk-honor')" id="dok-subbtn-sk-honor" class="dok-subtab-btn flex items-center gap-2 justify-center px-3 py-3 rounded-xl text-sm font-semibold border border-slate-200 text-slate-600 hover:bg-slate-50"><i class="ph ph-file-doc text-lg"></i><span>SK Honor</span></button>
+                    <button type="button" onclick="switchDokSubTab('pernyataan')" id="dok-subbtn-pernyataan" class="dok-subtab-btn flex items-center gap-2 justify-center px-3 py-3 rounded-xl text-sm font-semibold border border-slate-200 text-slate-600 hover:bg-slate-50"><i class="ph ph-envelope-simple text-lg"></i><span>Surat Pernyataan</span></button>
+                    <button type="button" onclick="switchDokSubTab('biodata')" id="dok-subbtn-biodata" class="dok-subtab-btn flex items-center gap-2 justify-center px-3 py-3 rounded-xl text-sm font-semibold border border-slate-200 text-slate-600 hover:bg-slate-50"><i class="ph ph-identification-card text-lg"></i><span>Biodata (DRH)</span></button>
+                    <button type="button" onclick="switchDokSubTab('panitia')" id="dok-subbtn-panitia" class="dok-subtab-btn flex items-center gap-2 justify-center px-3 py-3 rounded-xl text-sm font-semibold border border-slate-200 text-slate-600 hover:bg-slate-50 col-span-2 md:col-span-1"><i class="ph ph-users-three text-lg"></i><span>Panitia Kegiatan</span></button>
                 </div>
             </div>
 
@@ -1982,11 +1996,11 @@ Keahlian: Microsoft Office, Photoshop, Bahasa Indonesia (Aktif)</textarea></div>
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1">Tahap / Subjudul</label>
-                            <input type="text" id="dok-pan-tahap" value="Tahap Domisili" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none">
+                            <input type="text" id="dok-pan-tahap" value="Tahap Ketiga" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal (pisahkan koma)</label>
-                            <input type="text" id="dok-pan-dates" value="15/06/26, 17/06/26, 18/06/26, 19/06/26, 20/06/26" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none">
+                            <input type="text" id="dok-pan-dates" value="29/06/26, 30/06/26, 01/07/26, 02/07/26, 03/07/26" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none">
                         </div>
                     </div>
 
@@ -2056,7 +2070,7 @@ b. Bahwa untuk menjamin kelancaran pelaksanaan Penerimaan Murid Baru Tahun Pelaj
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Daftar Panitia (Format: Nama | Jabatan Dinas | Tugas Panitia)</label>
                         <textarea id="dok-pan-list" rows="4" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono outline-none">Asih Meiyanti, M.Pd | Kepala Sekolah | Penanggung Jawab
 Pramudita Katarin, S.Pd | Guru Kelas | Ketua Panitia
-Heny Rustiani, S.Pd | Guru Kelas | Bendahara
+Heny Rustiany, S.Pd | Guru Kelas | Bendahara
 Nurhasan, S.E | Operator | Operator SPMB
 Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                     </div>
@@ -5121,9 +5135,9 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                 const form = document.getElementById(`dok-form-${k}`);
                 const btn = document.getElementById(`dok-subbtn-${k}`);
                 if (form) form.classList.toggle('hidden', k !== sub);
-                if (btn) btn.className = k === sub
-                    ? 'px-4 py-2 rounded-xl text-sm font-semibold bg-brand-800 text-white shadow-sm'
-                    : 'px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100';
+                if (btn) btn.className = `dok-subtab-btn flex items-center gap-2 justify-center px-3 py-3 rounded-xl text-sm font-semibold border transition ${k === sub
+                    ? 'is-active border-brand-800 bg-brand-800 text-white shadow-sm'
+                    : 'border-slate-200 text-slate-600 hover:bg-slate-50'}${k === 'panitia' ? ' col-span-2 md:col-span-1' : ''}`;
             });
             populateDokMasterDropdowns();
             renderDokumenPreview();
@@ -5548,48 +5562,7 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                                     <p>NIP. ${escapeHtml(s.kepsek.nip)}</p>
                                 </div>
                             </div>
-                        </div>
-                        ${['Tahap Pertama', 'Tahap Kedua', 'Tahap Ketiga'].map((tahapLabel, tIdx) => {
-                            const ttDates = dates.length ? dates : ['', '', '', '', ''];
-                            return `
-                        <div style="page-break-before: always; break-before: page; margin-top: 32px; padding-top: 24px; border-top: 2px dashed #cbd5e1;" class="sk-page-tt sk-page-break">
-                            ${kop}
-                            <div class="text-center mb-4 leading-snug">
-                                <h3 class="font-bold text-[14px] uppercase">TANDA TERIMA SNACK ${escapeHtml(kegiatan)}</h3>
-                                <p class="font-bold text-[14px] uppercase">${escapeHtml(s.nama)}</p>
-                            </div>
-                            <p class="text-[12.5px] font-semibold mb-2">${escapeHtml(tahapLabel)}</p>
-                            <table class="w-full text-[12px] border-collapse border border-black mb-8">
-                                <thead>
-                                    <tr>
-                                        <th rowspan="2" class="border border-black p-1.5 w-10 text-center">No.</th>
-                                        <th rowspan="2" class="border border-black p-1.5 text-left">Nama Panitia</th>
-                                        <th rowspan="2" class="border border-black p-1.5 text-left">Jabatan</th>
-                                        <th colspan="${ttDates.length}" class="border border-black p-1.5 text-center">Tanda Tangan</th>
-                                    </tr>
-                                    <tr>${ttDates.map(d => `<th class="border border-black p-1 text-center w-20">${escapeHtml(d)}</th>`).join('')}</tr>
-                                </thead>
-                                <tbody>
-                                    ${members.map((m, i) => `
-                                        <tr>
-                                            <td class="border border-black p-2 text-center">${i + 1}</td>
-                                            <td class="border border-black p-2">${escapeHtml(m[0] || '')}</td>
-                                            <td class="border border-black p-2">${escapeHtml(m[2] || m[1] || '')}</td>
-                                            ${ttDates.map(() => `<td class="border border-black h-10"></td>`).join('')}
-                                        </tr>`).join('')}
-                                </tbody>
-                            </table>
-                            <div class="flex justify-end text-[13px] text-center mt-8">
-                                <div class="w-60">
-                                    <p>Jakarta, ......................</p>
-                                    <p>Ka. ${escapeHtml(namaSekolahIsi)}</p>
-                                    <div class="h-16"></div>
-                                    <p class="font-bold underline">${escapeHtml(s.kepsek.nama)}</p>
-                                    <p>NIP. ${escapeHtml(s.kepsek.nip)}</p>
-                                </div>
-                            </div>
                         </div>`;
-                        }).join('')}`;
                     return;
                 }
 
@@ -5640,7 +5613,54 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                     return;
                 }
 
-                const title = jenis === 'snack' ? `TANDA TERIMA SNACK ${kegiatan}` : `DAFTAR HADIR ${kegiatan}`;
+                if (jenis === 'snack') {
+                    const kegiatanParts = kegiatan.toUpperCase().split(' TAHUN PELAJARAN ');
+                    const judulSnack = 'TANDA TERIMA SNACK ' + (kegiatanParts[0] || 'PANITIA SPMB');
+                    const tahunAjaran = kegiatanParts[1] ? `TAHUN PELAJARAN ${kegiatanParts.slice(1).join(' TAHUN PELAJARAN ')}` : '';
+                    const satuLembar = (lembar) => `
+                        <section class="snack-sheet-page" style="box-sizing:border-box; min-height:760px; padding:0 2px 22px; page-break-after:${lembar < 3 ? 'always' : 'auto'}; break-after:${lembar < 3 ? 'page' : 'auto'};">
+                            ${kop}
+                            <div style="text-align:center; margin:30px 0 8px; line-height:1.45;">
+                                <h3 style="font-size:16px; font-weight:700; margin:0; text-transform:uppercase;">${escapeHtml(judulSnack)}</h3>
+                                ${tahunAjaran ? `<p style="font-size:16px; font-weight:700; margin:0;">${escapeHtml(tahunAjaran)}</p>` : ''}
+                                <p style="font-size:16px; font-weight:700; margin:0; text-transform:uppercase;">${escapeHtml(namaSekolahIsi)}</p>
+                            </div>
+                            <p style="font-size:14px; margin:0 0 2px;">${escapeHtml(tahap)}</p>
+                            <table style="width:100%; border-collapse:collapse; table-layout:fixed; font-size:14px; margin-bottom:22px;">
+                                <thead>
+                                    <tr>
+                                        <th rowspan="2" style="border:1px solid #000; padding:7px 4px; width:34px;">No.</th>
+                                        <th rowspan="2" style="border:1px solid #000; padding:7px 4px; width:23%; text-align:center;">Nama Panitia</th>
+                                        <th rowspan="2" style="border:1px solid #000; padding:7px 4px; width:18%; text-align:center;">Jabatan</th>
+                                        <th colspan="${dates.length}" style="border:1px solid #000; padding:7px 4px; text-align:center;">Tanda Tangan</th>
+                                    </tr>
+                                    <tr>${dates.map(d => `<th style="border:1px solid #000; padding:6px 2px; text-align:center;">${escapeHtml(d)}</th>`).join('')}</tr>
+                                </thead>
+                                <tbody>
+                                    ${members.map((m, i) => `
+                                        <tr>
+                                            <td style="border:1px solid #000; padding:7px 4px; text-align:center;">${i + 1}</td>
+                                            <td style="border:1px solid #000; padding:7px 5px;">${escapeHtml(m[0] || '')}</td>
+                                            <td style="border:1px solid #000; padding:7px 5px;">${escapeHtml(m[2] || m[1] || '')}</td>
+                                            ${dates.map(() => `<td style="border:1px solid #000; height:48px;"></td>`).join('')}
+                                        </tr>`).join('')}
+                                </tbody>
+                            </table>
+                            <div style="display:flex; justify-content:flex-end; font-size:14px; line-height:1.4;">
+                                <div style="width:250px; text-align:left;">
+                                    <p style="margin:0;">Jakarta, ......................</p>
+                                    <p style="margin:0;">Ka. ${escapeHtml(namaSekolahIsi)}</p>
+                                    <div style="height:65px;"></div>
+                                    <p style="font-weight:700; text-decoration:underline; margin:0;">${escapeHtml(s.kepsek.nama)}</p>
+                                    <p style="margin:0;">NIP. ${escapeHtml(s.kepsek.nip)}</p>
+                                </div>
+                            </div>
+                        </section>`;
+                    wrap.innerHTML = [1, 2, 3].map(satuLembar).join('');
+                    return;
+                }
+
+                const title = `DAFTAR HADIR ${kegiatan}`;
                 wrap.innerHTML = `
                     ${kop}
                     <div class="text-center mb-4 leading-snug">
@@ -5710,34 +5730,25 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
         function downloadDokumenPDF() {
             const src = document.getElementById('dokumen-preview-wrapper');
             if (!src || typeof html2pdf === 'undefined') { printDokumen(); return; }
-            const use15mm = ['sk-honor', 'pernyataan', 'panitia'].includes(currentDokSubTab);
-            const use2cm = currentDokSubTab === 'biodata';
-            const marginLR = use2cm ? 20 : (use15mm ? 15 : 10);
-
-            const clone = src.cloneNode(true);
-            clone.style.width = '100%';
-            clone.style.minWidth = '0';
-            clone.style.maxWidth = 'none';
-            clone.style.margin = '0';
-            clone.style.padding = '0';
-            clone.style.border = 'none';
-            clone.style.borderRadius = '0';
-            clone.style.boxShadow = 'none';
-            clone.style.background = '#ffffff';
-            clone.querySelectorAll('.sk-page-2, .sk-page-tt, .sk-page-break').forEach(el => {
-                el.style.borderTop = 'none';
-                el.style.marginTop = '0';
-                el.style.paddingTop = '0';
-            });
-
+            const use2cm = ['sk-honor', 'pernyataan', 'biodata', 'panitia'].includes(currentDokSubTab);
+            const prevPL = src.style.paddingLeft;
+            const prevPR = src.style.paddingRight;
+            if (use2cm) {
+                src.style.paddingLeft = '0';
+                src.style.paddingRight = '0';
+            }
             html2pdf().set({
-                margin: [8, marginLR, 8, marginLR],
+                margin: use2cm ? [8, 20, 8, 20] : [8, 10, 8, 10],
                 filename: `Dokumen_${currentDokSubTab}.pdf`,
                 image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2, useCORS: true, allowTaint: false, scrollX: 0, scrollY: 0 },
-                jsPDF: { unit: 'mm', format: [215, 330], orientation: 'portrait' },
-                pagebreak: { mode: ['css', 'legacy'] }
-            }).from(clone).save();
+                html2canvas: { scale: 2, useCORS: true, allowTaint: false },
+                jsPDF: { unit: 'mm', format: [215, 330], orientation: 'portrait' }
+            }).from(src).save().finally(() => {
+                if (use2cm) {
+                    src.style.paddingLeft = prevPL;
+                    src.style.paddingRight = prevPR;
+                }
+            });
         }
 
 
