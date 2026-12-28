@@ -253,6 +253,36 @@
             }
             @page { size: 215mm 330mm portrait; margin: 6mm 10mm; }
             @page kwitansi_f4_landscape { size: 330mm 215mm landscape; margin: 8mm 10mm; }
+            @page pembatas_f4_landscape { size: 330mm 215mm landscape; margin: 8mm 10mm; }
+            body.printing-dokumen.printing-dok-landscape { page: pembatas_f4_landscape; }
+            body.printing-dokumen.printing-dok-landscape #dok-print-area {
+                width: 100% !important;
+                height: 194mm !important;
+                max-height: 194mm !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: hidden !important;
+                box-sizing: border-box !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+            body.printing-dokumen.printing-dok-landscape #dok-print-area > div,
+            body.printing-dokumen.printing-dok-landscape #dok-print-area .pembatas-frame {
+                width: 100% !important;
+                height: 194mm !important;
+                min-height: 0 !important;
+                max-height: 194mm !important;
+                margin: 0 !important;
+                padding: 16mm !important;
+                box-sizing: border-box !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: center !important;
+                align-items: center !important;
+                text-align: center !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
             body.printing-kwitansi { page: kwitansi_f4_landscape; }
             body.printing-tt #print-area {
                 width: 100% !important;
@@ -5214,6 +5244,7 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
             const use2cm = currentDokSubTab === 'biodata';
             wrap.style.paddingLeft = use15cm ? '1.5cm' : (use2cm ? '2cm' : '');
             wrap.style.paddingRight = use15cm ? '1.5cm' : (use2cm ? '2cm' : '');
+            wrap.style.maxWidth = '';
             const s = appData.sekolah || DEFAULT_DATA.sekolah;
             const kop = getKopHTML();
             const namaSekolahIsi = String(s.nama || '').replace(/SD NEGERI SRENGSENG 01/gi, 'SD Negeri Srengseng 01');
@@ -5221,9 +5252,10 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
             if (currentDokSubTab === 'pembatas') {
                 const custom = (document.getElementById('dok-pembatas-custom')?.value || '').trim();
                 const title = custom || document.getElementById('dok-pembatas-select')?.value || 'HONOR MURNI';
+                wrap.style.maxWidth = '1050px';
                 wrap.innerHTML = `
-                    <div style="min-height: 780px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; border: 6px double #0f172a; padding: 40px;">
-                        <h1 style="font-size: 46px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; line-height: 1.3; font-family: Arial, Helvetica, sans-serif;">${escapeHtml(title)}</h1>
+                    <div class="pembatas-frame" style="width: 100%; min-height: 520px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; border: 6px double #0f172a; padding: 40px; box-sizing: border-box;">
+                        <h1 style="font-size: 48px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; line-height: 1.3; font-family: Arial, Helvetica, sans-serif; margin: 0;">${escapeHtml(title)}</h1>
                     </div>`;
                 return;
             }
@@ -5746,17 +5778,22 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
             const src = document.getElementById('dokumen-preview-wrapper');
             const area = document.getElementById('dok-print-area');
             if (!src || !area) return;
+            const isLandscape = currentDokSubTab === 'pembatas';
             const use15cm = ['sk-honor', 'pernyataan', 'panitia'].includes(currentDokSubTab);
             const use2cm = currentDokSubTab === 'biodata';
-            area.classList.toggle('dok-margin-15mm', use15cm);
-            area.classList.toggle('dok-margin-2cm', use2cm);
+            area.classList.remove('dok-margin-15mm', 'dok-margin-2cm');
+            if (!isLandscape) {
+                area.classList.toggle('dok-margin-15mm', use15cm);
+                area.classList.toggle('dok-margin-2cm', use2cm);
+            }
             area.innerHTML = src.innerHTML;
             area.classList.remove('hidden');
             document.body.classList.add('printing-dokumen');
+            document.body.classList.toggle('printing-dok-landscape', isLandscape);
             window.print();
             setTimeout(() => {
-                document.body.classList.remove('printing-dokumen');
-                area.classList.remove('dok-margin-2cm');
+                document.body.classList.remove('printing-dokumen', 'printing-dok-landscape');
+                area.classList.remove('dok-margin-2cm', 'dok-margin-15mm');
                 area.classList.add('hidden');
             }, 300);
         }
@@ -5764,7 +5801,34 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
         function downloadDokumenPDF() {
             const src = document.getElementById('dokumen-preview-wrapper');
             if (!src || typeof html2pdf === 'undefined') { printDokumen(); return; }
+            const isLandscape = currentDokSubTab === 'pembatas';
             const use2cm = ['sk-honor', 'pernyataan', 'biodata', 'panitia'].includes(currentDokSubTab);
+
+            if (isLandscape) {
+                const temp = document.createElement('div');
+                temp.style.width = '1000px';
+                temp.style.height = '620px';
+                temp.style.background = '#ffffff';
+                temp.style.color = '#000000';
+                temp.style.boxSizing = 'border-box';
+                temp.innerHTML = src.innerHTML;
+                const box = temp.firstElementChild;
+                if (box) {
+                    box.style.width = '100%';
+                    box.style.height = '100%';
+                    box.style.minHeight = '0';
+                    box.style.boxSizing = 'border-box';
+                }
+                html2pdf().set({
+                    margin: [8, 10, 8, 10],
+                    filename: `Dokumen_${currentDokSubTab}.pdf`,
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2, useCORS: true, allowTaint: false },
+                    jsPDF: { unit: 'mm', format: [330, 215], orientation: 'landscape' }
+                }).from(temp).save();
+                return;
+            }
+
             const prevPL = src.style.paddingLeft;
             const prevPR = src.style.paddingRight;
             if (use2cm) {
@@ -5850,6 +5914,7 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                 judul,
                 html: wrap.innerHTML,
                 marginMode: use2cm ? '2cm' : (use15cm ? '15mm' : '10mm'),
+                orientation: jenis === 'pembatas' ? 'landscape' : 'portrait',
                 createdAt: new Date().toISOString()
             };
 
@@ -5959,12 +6024,35 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                 printArsipById(id);
                 return;
             }
+            const isLandscape = item.orientation === 'landscape' || item.jenis === 'pembatas';
             const temp = document.createElement('div');
-            temp.style.width = '780px';
             temp.style.background = '#ffffff';
             temp.style.color = '#000000';
             temp.style.fontFamily = 'Arial, Helvetica, sans-serif';
+            temp.style.boxSizing = 'border-box';
             temp.innerHTML = item.html;
+
+            if (isLandscape) {
+                temp.style.width = '1000px';
+                temp.style.height = '620px';
+                const box = temp.firstElementChild;
+                if (box) {
+                    box.style.width = '100%';
+                    box.style.height = '100%';
+                    box.style.minHeight = '0';
+                    box.style.boxSizing = 'border-box';
+                }
+                html2pdf().set({
+                    margin: [8, 10, 8, 10],
+                    filename: `${sanitizeFileName(item.judul)}.pdf`,
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2, useCORS: true, allowTaint: false },
+                    jsPDF: { unit: 'mm', format: [330, 215], orientation: 'landscape' }
+                }).from(temp).save();
+                return;
+            }
+
+            temp.style.width = '780px';
             const use2cm = item.marginMode === '2cm';
             const use15mm = item.marginMode === '15mm';
             html2pdf().set({
@@ -5983,10 +6071,15 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
         function downloadArsipDOCById(id) {
             const item = ensureArsipDokumenArray().find(x => x.id === id);
             if (!item) return;
+            const isLandscape = item.orientation === 'landscape' || item.jenis === 'pembatas';
+            const pageCss = isLandscape
+                ? `@page Section1 { size: 33cm 21.5cm; mso-page-orientation: landscape; margin: 10mm; } div.Section1 { page: Section1; }`
+                : `@page Section1 { size: 21.5cm 33cm; mso-page-orientation: portrait; margin: 10mm; } div.Section1 { page: Section1; }`;
+            const bodyHtml = isLandscape ? `<div class="Section1">${item.html}</div>` : `<div class="Section1">${item.html}</div>`;
             const docHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
-<head><meta charset="utf-8"><title>${escapeHtml(item.judul)}</title>
-<style>body{font-family:Arial,Helvetica,sans-serif;font-size:11pt;color:#000;}table{border-collapse:collapse;}</style></head>
-<body>${item.html}</body></html>`;
+            <head><meta charset="utf-8"><title>${escapeHtml(item.judul)}</title>
+            <style>${pageCss}body{font-family:Arial,Helvetica,sans-serif;font-size:11pt;color:#000;}table{border-collapse:collapse;}</style></head>
+            <body>${bodyHtml}</body></html>`;
             const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -6007,15 +6100,19 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
             const item = ensureArsipDokumenArray().find(x => x.id === id);
             const area = document.getElementById('dok-print-area');
             if (!item || !area) return;
+            const isLandscape = item.orientation === 'landscape' || item.jenis === 'pembatas';
             area.innerHTML = item.html;
             area.classList.remove('dok-margin-2cm', 'dok-margin-15mm');
-            if (item.marginMode === '2cm') area.classList.add('dok-margin-2cm');
-            if (item.marginMode === '15mm') area.classList.add('dok-margin-15mm');
+            if (!isLandscape) {
+                if (item.marginMode === '2cm') area.classList.add('dok-margin-2cm');
+                if (item.marginMode === '15mm') area.classList.add('dok-margin-15mm');
+            }
             area.classList.remove('hidden');
             document.body.classList.add('printing-dokumen');
+            document.body.classList.toggle('printing-dok-landscape', isLandscape);
             window.print();
             setTimeout(() => {
-                document.body.classList.remove('printing-dokumen');
+                document.body.classList.remove('printing-dokumen', 'printing-dok-landscape');
                 area.classList.remove('dok-margin-2cm', 'dok-margin-15mm');
                 area.classList.add('hidden');
             }, 300);
