@@ -5548,7 +5548,48 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                                     <p>NIP. ${escapeHtml(s.kepsek.nip)}</p>
                                 </div>
                             </div>
+                        </div>
+                        ${['Tahap Pertama', 'Tahap Kedua', 'Tahap Ketiga'].map((tahapLabel, tIdx) => {
+                            const ttDates = dates.length ? dates : ['', '', '', '', ''];
+                            return `
+                        <div style="page-break-before: always; break-before: page; margin-top: 32px; padding-top: 24px; border-top: 2px dashed #cbd5e1;" class="sk-page-tt sk-page-break">
+                            ${kop}
+                            <div class="text-center mb-4 leading-snug">
+                                <h3 class="font-bold text-[14px] uppercase">TANDA TERIMA SNACK ${escapeHtml(kegiatan)}</h3>
+                                <p class="font-bold text-[14px] uppercase">${escapeHtml(s.nama)}</p>
+                            </div>
+                            <p class="text-[12.5px] font-semibold mb-2">${escapeHtml(tahapLabel)}</p>
+                            <table class="w-full text-[12px] border-collapse border border-black mb-8">
+                                <thead>
+                                    <tr>
+                                        <th rowspan="2" class="border border-black p-1.5 w-10 text-center">No.</th>
+                                        <th rowspan="2" class="border border-black p-1.5 text-left">Nama Panitia</th>
+                                        <th rowspan="2" class="border border-black p-1.5 text-left">Jabatan</th>
+                                        <th colspan="${ttDates.length}" class="border border-black p-1.5 text-center">Tanda Tangan</th>
+                                    </tr>
+                                    <tr>${ttDates.map(d => `<th class="border border-black p-1 text-center w-20">${escapeHtml(d)}</th>`).join('')}</tr>
+                                </thead>
+                                <tbody>
+                                    ${members.map((m, i) => `
+                                        <tr>
+                                            <td class="border border-black p-2 text-center">${i + 1}</td>
+                                            <td class="border border-black p-2">${escapeHtml(m[0] || '')}</td>
+                                            <td class="border border-black p-2">${escapeHtml(m[2] || m[1] || '')}</td>
+                                            ${ttDates.map(() => `<td class="border border-black h-10"></td>`).join('')}
+                                        </tr>`).join('')}
+                                </tbody>
+                            </table>
+                            <div class="flex justify-end text-[13px] text-center mt-8">
+                                <div class="w-60">
+                                    <p>Jakarta, ......................</p>
+                                    <p>Ka. ${escapeHtml(namaSekolahIsi)}</p>
+                                    <div class="h-16"></div>
+                                    <p class="font-bold underline">${escapeHtml(s.kepsek.nama)}</p>
+                                    <p>NIP. ${escapeHtml(s.kepsek.nip)}</p>
+                                </div>
+                            </div>
                         </div>`;
+                        }).join('')}`;
                     return;
                 }
 
@@ -5669,25 +5710,34 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
         function downloadDokumenPDF() {
             const src = document.getElementById('dokumen-preview-wrapper');
             if (!src || typeof html2pdf === 'undefined') { printDokumen(); return; }
-            const use2cm = ['sk-honor', 'pernyataan', 'biodata', 'panitia'].includes(currentDokSubTab);
-            const prevPL = src.style.paddingLeft;
-            const prevPR = src.style.paddingRight;
-            if (use2cm) {
-                src.style.paddingLeft = '0';
-                src.style.paddingRight = '0';
-            }
+            const use15mm = ['sk-honor', 'pernyataan', 'panitia'].includes(currentDokSubTab);
+            const use2cm = currentDokSubTab === 'biodata';
+            const marginLR = use2cm ? 20 : (use15mm ? 15 : 10);
+
+            const clone = src.cloneNode(true);
+            clone.style.width = '100%';
+            clone.style.minWidth = '0';
+            clone.style.maxWidth = 'none';
+            clone.style.margin = '0';
+            clone.style.padding = '0';
+            clone.style.border = 'none';
+            clone.style.borderRadius = '0';
+            clone.style.boxShadow = 'none';
+            clone.style.background = '#ffffff';
+            clone.querySelectorAll('.sk-page-2, .sk-page-tt, .sk-page-break').forEach(el => {
+                el.style.borderTop = 'none';
+                el.style.marginTop = '0';
+                el.style.paddingTop = '0';
+            });
+
             html2pdf().set({
-                margin: use2cm ? [8, 20, 8, 20] : [8, 10, 8, 10],
+                margin: [8, marginLR, 8, marginLR],
                 filename: `Dokumen_${currentDokSubTab}.pdf`,
                 image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2, useCORS: true, allowTaint: false },
-                jsPDF: { unit: 'mm', format: [215, 330], orientation: 'portrait' }
-            }).from(src).save().finally(() => {
-                if (use2cm) {
-                    src.style.paddingLeft = prevPL;
-                    src.style.paddingRight = prevPR;
-                }
-            });
+                html2canvas: { scale: 2, useCORS: true, allowTaint: false, scrollX: 0, scrollY: 0 },
+                jsPDF: { unit: 'mm', format: [215, 330], orientation: 'portrait' },
+                pagebreak: { mode: ['css', 'legacy'] }
+            }).from(clone).save();
         }
 
 
