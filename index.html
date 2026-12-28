@@ -452,6 +452,21 @@
         background-color: #ffffff !important; /* Background putih (tanpa hijau) */
         color: #000000 !important;            /* Teks hitam */
       }
+ /* 12. Hilangkan Bingkai Hijau Muda (#f4f7f5) saat Cetak Kwitansi & TT */
+  @media print {
+    body.printing-tt,
+    body.printing-kwitansi {
+      background-color: #ffffff !important;
+    }
+    body.printing-tt main,
+    body.printing-kwitansi main,
+    body.printing-tt #tab-cetak,
+    body.printing-kwitansi #tab-cetak,
+    body.printing-tt #print-area,
+    body.printing-kwitansi #print-area {
+      background-color: #ffffff !important;
+    }
+  }
 </style>
 <style>
         .dok-subtab-btn { min-height: 48px; }
