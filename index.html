@@ -3407,7 +3407,7 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                         return;
                     }
 
-                    appData.transaksi = [...added.reverse(), ...(appData.transaksi || [])];
+                    appData.transaksi = [...(appData.transaksi || []), ...added];
                     saveData();
                     renderTransaksiTable();
                     populateCetakTransaksiDropdown(true);
