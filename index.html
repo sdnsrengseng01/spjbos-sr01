@@ -6360,6 +6360,288 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
   window.refreshSemesterDropdowns = refreshSemesterDropdowns;
 })();
 </script>
+<!-- === SIMPAN TAB AKTIF AGAR TIDAK KEMBALI KE DASHBOARD SAAT REFRESH === -->
+<script>
+(function () {
+  const TAB_KEY = 'spj_active_tab_srg01';
+  const SUB_KEY = 'spj_active_dh_sub_srg01';
+  const TAB_FN_NAMES = [
+    'switchTab', 'openTab', 'showTab', 'changeTab', 'goToTab',
+    'setTab', 'selectTab', 'activateTab', 'setActiveTab',
+    'pindahTab', 'bukaTab', 'showPage', 'switchPage', 'openPage'
+  ];
+  const SKIP_TAB_ID_RE = /^(?:btn|nav|bar|menu|header|container|wrapper|content|list|group)(?:-|$)/i;
+  const RESPONSIVE_SHOW_RE = /(?:sm|md|lg|xl|2xl):(?:flex|inline-flex|block|inline-block|inline|grid)/;
+
+  let isRestoring = false;
+  let userPickedTab = false;
+  let restoreTimer = null;
+
+  function safeGet(key) {
+    try { return sessionStorage.getItem(key) || ''; } catch (e) { return ''; }
+  }
+  function safeSet(key, val) {
+    try {
+      if (val) sessionStorage.setItem(key, String(val));
+      else sessionStorage.removeItem(key);
+    } catch (e) {}
+  }
+
+  function isElVisible(el) {
+    if (!el) return false;
+    let cur = el;
+    while (cur && cur.nodeType === 1) {
+      const cs = window.getComputedStyle(cur);
+      if (cur.classList && cur.classList.contains('hidden')) {
+        if (cs.display === 'none') return false;
+      } else if (cs.display === 'none' || cs.visibility === 'hidden') {
+        return false;
+      }
+      cur = cur.parentElement;
+    }
+    return true;
+  }
+
+  function getActiveMainTabId() {
+    const els = document.querySelectorAll('[id^="tab-"]');
+    for (let i = 0; i < els.length; i++) {
+      const el = els[i];
+      if (!/^(SECTION|DIV|MAIN|ARTICLE)$/.test(el.tagName)) continue;
+      const shortId = el.id.replace(/^tab-/, '');
+      if (!shortId || SKIP_TAB_ID_RE.test(shortId)) continue;
+      // Lewati pembungkus luar jika di dalamnya masih ada elemen tab-* lain
+      if (el.querySelector('[id^="tab-"]:not([id^="tab-btn-"]):not([id^="tab-nav-"])')) continue;
+      if (isElVisible(el)) return shortId;
+    }
+    return '';
+  }
+
+  function getActiveDhSubId() {
+    const panels = document.querySelectorAll('[id^="dh-panel-"]');
+    for (let i = 0; i < panels.length; i++) {
+      if (isElVisible(panels[i])) return panels[i].id.replace(/^dh-panel-/, '');
+    }
+    return '';
+  }
+
+  function escapeRegex(s) {
+    return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function isHiddenByRole(el) {
+    if (!el || el.disabled) return true;
+    if (el.style && el.style.display === 'none') return true;
+    if (el.classList && el.classList.contains('hidden') && !RESPONSIVE_SHOW_RE.test(el.className || '')) {
+      return true;
+    }
+    return false;
+  }
+
+  function findTabButton(tabId, isSub) {
+    if (!tabId) return { el: null, hiddenMatch: false };
+    const esc = escapeRegex(tabId);
+    const fnPattern = isSub
+      ? new RegExp('(?:^|;)\\s*(?:switch|show|open|set|select|goTo|change|activate|buka|pindah)[A-Za-z]*(?:Sub|Dh|Tab|Panel|View)\\s*\\(\\s*[\'"]' + esc + '[\'"]', 'i')
+      : new RegExp('(?:^|;)\\s*(?:switch|show|open|set|select|goTo|change|activate|buka|pindah)[A-Za-z]*(?:Tab|Page|Menu|View|Section)\\s*\\(\\s*[\'"]' + esc + '[\'"]', 'i');
+
+    const matches = [];
+    const attrSelectors = isSub
+      ? ['[data-subtab="' + tabId + '"]', '[data-dh-tab="' + tabId + '"]', '[data-panel="' + tabId + '"]']
+      : ['[data-tab="' + tabId + '"]', '[data-page="' + tabId + '"]', '#nav-' + tabId, '#tab-btn-' + tabId, '#btn-tab-' + tabId];
+
+    for (let i = 0; i < attrSelectors.length; i++) {
+      try {
+        const list = document.querySelectorAll(attrSelectors[i]);
+        for (let j = 0; j < list.length; j++) matches.push(list[j]);
+      } catch (e) {}
+    }
+
+    const candidates = document.querySelectorAll('button[onclick], a[onclick]');
+    for (let i = 0; i < candidates.length; i++) {
+      const oc = candidates[i].getAttribute('onclick') || '';
+      if (fnPattern.test(oc)) matches.push(candidates[i]);
+    }
+
+    if (matches.length === 0) return { el: null, hiddenMatch: false };
+    for (let i = 0; i < matches.length; i++) {
+      if (!isHiddenByRole(matches[i]) && isElVisible(matches[i])) {
+        return { el: matches[i], hiddenMatch: false };
+      }
+    }
+    for (let i = 0; i < matches.length; i++) {
+      if (!isHiddenByRole(matches[i])) {
+        return { el: matches[i], hiddenMatch: false };
+      }
+    }
+    return { el: null, hiddenMatch: true };
+  }
+
+  function saveCurrentState() {
+    if (isRestoring) return;
+    const activeTab = getActiveMainTabId();
+    if (activeTab) {
+      safeSet(TAB_KEY, activeTab);
+      if (activeTab === 'daftar-hadir') {
+        const subId = getActiveDhSubId();
+        if (subId) safeSet(SUB_KEY, subId);
+      }
+    }
+  }
+
+  function wrapTabFunctions() {
+    TAB_FN_NAMES.forEach(function (fnName) {
+      const orig = window[fnName];
+      if (typeof orig !== 'function' || orig._keepTabWrapped) return;
+      const wrapped = function (targetTab) {
+        if (typeof targetTab === 'string' && targetTab.trim()) {
+          const clean = targetTab.trim().replace(/^tab-/, '');
+          if (!isRestoring && (userPickedTab || clean !== 'dashboard')) {
+            safeSet(TAB_KEY, clean);
+          }
+        }
+        const res = orig.apply(this, arguments);
+        if (!isRestoring) {
+          setTimeout(saveCurrentState, 0);
+        }
+        return res;
+      };
+      wrapped._keepTabWrapped = true;
+      window[fnName] = wrapped;
+    });
+  }
+
+  function tryActivateMainTab(tabId) {
+    if (!tabId) return false;
+    if (getActiveMainTabId() === tabId) return true;
+
+    const found = findTabButton(tabId, false);
+    if (found.el) {
+      found.el.click();
+      return getActiveMainTabId() === tabId;
+    }
+    // Jika tombolnya disembunyikan (mis. akun viewer tidak punya akses), jangan paksa buka
+    if (found.hiddenMatch) {
+      safeSet(TAB_KEY, '');
+      safeSet(SUB_KEY, '');
+      userPickedTab = true;
+      return false;
+    }
+
+    for (let i = 0; i < TAB_FN_NAMES.length; i++) {
+      const fn = window[TAB_FN_NAMES[i]];
+      if (typeof fn === 'function') {
+        try {
+          fn(tabId);
+          if (getActiveMainTabId() === tabId) return true;
+        } catch (e) {}
+      }
+    }
+    return false;
+  }
+
+  function tryActivateDhSub(subId) {
+    if (!subId) return false;
+    if (getActiveDhSubId() === subId) return true;
+    const found = findTabButton(subId, true);
+    if (found.el) {
+      found.el.click();
+      return getActiveDhSubId() === subId;
+    }
+    return false;
+  }
+
+  function restoreLastTab() {
+    const savedTab = safeGet(TAB_KEY);
+    const savedSub = safeGet(SUB_KEY);
+    if (!savedTab || userPickedTab) return;
+
+    // Tunggu sampai halaman utama aplikasi tampil (bukan layar login)
+    if (!getActiveMainTabId()) return;
+
+    isRestoring = true;
+    try {
+      const ok = tryActivateMainTab(savedTab);
+      if (ok && savedTab === 'daftar-hadir' && savedSub) {
+        tryActivateDhSub(savedSub);
+      }
+    } finally {
+      isRestoring = false;
+    }
+  }
+
+  function bindUserTracking() {
+    const clickNavRe = /(?:^|;)\s*(?:switch|show|open|set|select|goTo|change|activate|buka|pindah)[A-Za-z]*(?:Tab|Panel|Page|Menu|View|Section)\s*\(/i;
+    const logoutRe = /(?:^|;)\s*(?:do)?(?:logout|keluar|signOut)\s*\(/i;
+
+    document.addEventListener('click', function (e) {
+      const target = e.target && e.target.closest ? e.target.closest('button, a, [data-tab], [data-subtab], [data-dh-tab]') : null;
+      if (!target) return;
+      const oc = target.getAttribute('onclick') || '';
+
+      if (logoutRe.test(oc)) {
+        safeSet(TAB_KEY, '');
+        safeSet(SUB_KEY, '');
+        return;
+      }
+
+      const isTabSwitch =
+        target.hasAttribute('data-tab') ||
+        target.hasAttribute('data-page') ||
+        target.hasAttribute('data-subtab') ||
+        target.hasAttribute('data-dh-tab') ||
+        clickNavRe.test(oc);
+
+      if (isTabSwitch && !isRestoring) {
+        userPickedTab = true;
+        if (restoreTimer) {
+          clearInterval(restoreTimer);
+          restoreTimer = null;
+        }
+        setTimeout(saveCurrentState, 0);
+      }
+    }, true);
+
+    window.addEventListener('beforeunload', saveCurrentState);
+  }
+
+  function initKeepTab() {
+    wrapTabFunctions();
+    bindUserTracking();
+
+    const savedTab = safeGet(TAB_KEY);
+    const savedSub = safeGet(SUB_KEY);
+    if (!savedTab) {
+      saveCurrentState();
+      return;
+    }
+
+    restoreLastTab();
+    let attempts = 0;
+    restoreTimer = setInterval(function () {
+      attempts++;
+      if (userPickedTab || attempts >= 20) {
+        clearInterval(restoreTimer);
+        restoreTimer = null;
+        if (!userPickedTab) saveCurrentState();
+        return;
+      }
+      const curTab = getActiveMainTabId();
+      const curSub = savedTab === 'daftar-hadir' ? getActiveDhSubId() : '';
+      const needMain = curTab !== savedTab;
+      const needSub = savedTab === 'daftar-hadir' && savedSub && curSub !== savedSub;
+      if (needMain || needSub) {
+        restoreLastTab();
+      }
+    }, 250);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initKeepTab);
+  } else {
+    initKeepTab();
+  }
+})();
+</script>
     
 </body>
 </html>
