@@ -2273,10 +2273,19 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
             }
             const res = await fetch(GAS_API_URL, {
                 method: 'POST',
+                redirect: 'follow',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify({ action, ...payload })
             });
-            return await res.json();
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status} saat menghubungi Google Apps Script.`);
+            }
+            const text = await res.text();
+            try {
+                return JSON.parse(text);
+            } catch (e) {
+                throw new Error('Respon GAS bukan JSON valid. Cek izin deploy Web App (Execute as: Me, Who has access: Anyone).');
+            }
         }
 
         async function loadUsersList() {
@@ -2741,10 +2750,17 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
             showToast(`Tahun anggaran ${newYear} berhasil dibuat. Data tahun sebelumnya tersimpan aman di arsip.`);
         }
 
+        let isCloudReady = false;
+
         function saveData(skipCloud = false) {
             snapshotCurrentYearToArchive();
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
             if (skipCloud) return;
+
+            // Jangan kirim ke Sheet jika data awal dari cloud belum selesai dimuat
+            if (!isCloudReady && (IS_GAS || (GAS_API_URL && !GAS_API_URL.includes('TEMPEL_URL')))) {
+                return;
+            }
 
             clearTimeout(syncTimer);
             setSyncStatus('Menyimpan...', 'Sinkronisasi ke Google Sheets', true);
@@ -2757,6 +2773,7 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                     } else if (GAS_API_URL && !GAS_API_URL.includes('TEMPEL_URL')) {
                         const res = await fetch(GAS_API_URL, {
                             method: 'POST',
+                            redirect: 'follow',
                             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                             body: JSON.stringify({
                                 action: 'save',
@@ -2764,17 +2781,26 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                                 data: appData
                             })
                         });
-                        const json = await res.json();
+                        if (!res.ok) {
+                            throw new Error(`HTTP ${res.status} saat menyimpan ke Google Sheets.`);
+                        }
+                        const text = await res.text();
+                        let json;
+                        try {
+                            json = JSON.parse(text);
+                        } catch (e) {
+                            throw new Error('Respon simpan GAS bukan JSON valid.');
+                        }
                         if (json && json.ok) {
                             setSyncStatus('Tersinkron (GitHub)', 'Tersimpan di Google Sheets', true);
                         } else {
-                            throw new Error(json?.error || 'Respon gagal');
+                            throw new Error(json?.error || json?.message || 'Respon gagal');
                         }
                     } else {
-                setSyncStatus('Mode Lokal', 'Tersimpan di localStorage browser.', true);
+                        setSyncStatus('Mode Lokal', 'Tersimpan di localStorage browser.', true);
                     }
                 } catch (err) {
-                    console.error(err);
+                    console.error('Error saveData:', err);
                     setSyncStatus('Gagal Sinkron', 'Tersimpan lokal di browser', false);
                 }
             }, 600);
@@ -2788,21 +2814,26 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                 if (IS_GAS) {
                     cloud = await gasCall('getAppData');
                 } else if (GAS_API_URL && !GAS_API_URL.includes('TEMPEL_URL')) {
-                    const res = await fetch(`${GAS_API_URL}?action=load`);
-                    const json = await res.json();
+                    const res = await fetch(`${GAS_API_URL}?action=load&t=${Date.now()}`, {
+                        method: 'GET',
+                        redirect: 'follow',
+                        cache: 'no-store'
+                    });
+                    if (!res.ok) {
+                        throw new Error(`HTTP ${res.status} saat memuat data dari Google Sheets.`);
+                    }
+                    const text = await res.text();
+                    let json;
+                    try {
+                        json = JSON.parse(text);
+                    } catch (e) {
+                        throw new Error('Respon muat GAS bukan JSON valid. Cek izin deploy Web App (Anyone).');
+                    }
                     if (json && json.ok && json.data && json.data[STORAGE_KEY]) {
                         cloud = json.data[STORAGE_KEY];
-                    } else {
-                        // Jika di Sheet masih kosong, langsung upload data awal dari browser
-                        await fetch(GAS_API_URL, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                            body: JSON.stringify({ action: 'save', key: STORAGE_KEY, data: appData })
-                        });
-                        setSyncStatus('Tersinkron (GitHub)', 'Data awal dikirim ke Google Sheets', true);
-                        return;
                     }
                 } else {
+                    isCloudReady = true;
                     setSyncStatus('Mode Lokal', 'Data tersimpan di localStorage browser.', true);
                     return;
                 }
@@ -2810,27 +2841,45 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                 if (cloud && (cloud.hasData || cloud.sekolah || Array.isArray(cloud.transaksi) || Array.isArray(cloud.siswaEkskul))) {
                     if (cloud.sekolah) appData.sekolah = normalizeKopLogo({ ...DEFAULT_DATA.sekolah, ...cloud.sekolah });
                     if (cloud.anggaranSemester) appData.anggaranSemester = cloud.anggaranSemester;
-                    if (cloud.triwulan && cloud.triwulan.length) appData.triwulan = cloud.triwulan;
-                    if (cloud.pegawai) appData.pegawai = cloud.pegawai;
-                    if (cloud.hariLibur) appData.hariLibur = cloud.hariLibur;
-                    if (cloud.hariLiburEkskul) appData.hariLiburEkskul = cloud.hariLiburEkskul;
-                    const rawSiswa = Array.isArray(cloud.siswaEkskul) ? cloud.siswaEkskul : (Array.isArray(cloud.Siswa_Ekskul) ? cloud.Siswa_Ekskul : null);
+                    if (Array.isArray(cloud.triwulan) && cloud.triwulan.length) appData.triwulan = cloud.triwulan;
+                    if (Array.isArray(cloud.pegawai)) appData.pegawai = cloud.pegawai;
+                    if (Array.isArray(cloud.hariLibur)) appData.hariLibur = cloud.hariLibur;
+                    if (Array.isArray(cloud.hariLiburEkskul)) appData.hariLiburEkskul = cloud.hariLiburEkskul;
+
+                    const rawSiswa = Array.isArray(cloud.siswaEkskul)
+                        ? cloud.siswaEkskul
+                        : (Array.isArray(cloud.Siswa_Ekskul) ? cloud.Siswa_Ekskul : null);
                     if (rawSiswa) {
                         appData.siswaEkskul = rawSiswa.map(normalizeSiswaItem).filter(s => s.nama);
                     }
-                    if (cloud.absensiSiswaEkskul && typeof cloud.absensiSiswaEkskul === 'object') appData.absensiSiswaEkskul = cloud.absensiSiswaEkskul;
-                    if (Array.isArray(cloud.transaksi)) appData.transaksi = cloud.transaksi.map(normalizeTransaksiItem);
-                    if (cloud.arsipTahunan && typeof cloud.arsipTahunan === 'object') appData.arsipTahunan = cloud.arsipTahunan;
+
+                    if (cloud.absensiSiswaEkskul && typeof cloud.absensiSiswaEkskul === 'object') {
+                        appData.absensiSiswaEkskul = cloud.absensiSiswaEkskul;
+                    }
+                    if (Array.isArray(cloud.transaksi)) {
+                        appData.transaksi = cloud.transaksi.map(normalizeTransaksiItem);
+                    }
+                    if (Array.isArray(cloud.arsipDokumen)) {
+                        appData.arsipDokumen = cloud.arsipDokumen;
+                    }
+                    if (cloud.arsipTahunan && typeof cloud.arsipTahunan === 'object') {
+                        appData.arsipTahunan = cloud.arsipTahunan;
+                    }
+
                     ensureArsipTahunanStructure();
                     saveData(true);
                     initAllViews(false);
                     if (showNotif) showToast('Data berhasil dimuat dari Google Sheets.');
+                } else if (showNotif) {
+                    showToast('Google Sheets masih kosong (belum ada data tersimpan).', 'error');
                 }
 
+                isCloudReady = true;
                 setSyncStatus(IS_GAS ? 'Tersinkron (GAS)' : 'Tersinkron (GitHub)', 'Terhubung ke Google Sheets', true);
             } catch (err) {
-                console.error(err);
+                console.error('Error syncFromCloud:', err);
                 setSyncStatus('Mode Lokal', 'Gagal konek ke Sheet: ' + (err.message || err), false);
+                if (showNotif) showToast('Gagal mengambil data dari Google Sheets.', 'error');
             }
         }       
 
