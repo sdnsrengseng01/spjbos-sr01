@@ -3274,17 +3274,63 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                 try {
                     const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
                     const sheetName = wb.SheetNames.includes('Transaksi_SPJ') ? 'Transaksi_SPJ' : wb.SheetNames[0];
-                    const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: '' });
+                    const ws = wb.Sheets[sheetName];
+                    if (!ws) {
+                        showToast('Sheet spreadsheet tidak ditemukan.', 'error');
+                        event.target.value = '';
+                        return;
+                    }
+
+                    // Hitung batas area sel asli agar semua baris terisi ikut terbaca
+                    let minR = Infinity, maxR = -1, minC = Infinity, maxC = -1;
+                    Object.keys(ws).forEach(addr => {
+                        if (addr[0] === '!') return;
+                        const cell = XLSX.utils.decode_cell(addr);
+                        if (cell.r < minR) minR = cell.r;
+                        if (cell.r > maxR) maxR = cell.r;
+                        if (cell.c < minC) minC = cell.c;
+                        if (cell.c > maxC) maxC = cell.c;
+                    });
+
+                    // Salin nilai sel merge vertikal (di bawah header) agar baris bawah tidak terbaca kosong
+                    if (minR !== Infinity && Array.isArray(ws['!merges'])) {
+                        ws['!merges'].forEach(m => {
+                            if (m.s.c === m.e.c && m.e.r > m.s.r && m.s.r > minR) {
+                                const srcAddr = XLSX.utils.encode_cell({ r: m.s.r, c: m.s.c });
+                                const srcCell = ws[srcAddr];
+                                if (!srcCell) return;
+                                for (let r = m.s.r + 1; r <= m.e.r; r++) {
+                                    const dstAddr = XLSX.utils.encode_cell({ r, c: m.s.c });
+                                    const dst = ws[dstAddr];
+                                    if (!dst || dst.t === 'z' || dst.v === undefined || String(dst.v).trim() === '') {
+                                        ws[dstAddr] = { ...srcCell };
+                                    }
+                                }
+                                if (m.e.r > maxR) maxR = m.e.r;
+                            }
+                        });
+                    }
+
+                    if (minR !== Infinity) {
+                        ws['!ref'] = XLSX.utils.encode_range({
+                            s: { r: minR, c: minC },
+                            e: { r: maxR, c: maxC }
+                        });
+                    }
+
+                    const rows = XLSX.utils.sheet_to_json(ws, { defval: '', blankrows: false });
                     if (!rows.length) {
                         showToast('File spreadsheet kosong.', 'error');
                         event.target.value = '';
                         return;
                     }
+
+                    const normKey = (s) => String(s ?? '').replace(/[\u00a0\r\n]+/g, ' ').replace(/\s+/g, ' ').toLowerCase().trim();
                     const getVal = (obj, keys) => {
                         const lowerMap = {};
-                        Object.keys(obj).forEach(k => { lowerMap[k.toLowerCase().trim()] = obj[k]; });
+                        Object.keys(obj).forEach(k => { lowerMap[normKey(k)] = obj[k]; });
                         for (const k of keys) {
-                            const v = lowerMap[k.toLowerCase().trim()];
+                            const v = lowerMap[normKey(k)];
                             if (v !== undefined && v !== null && String(v).trim() !== '') return v;
                         }
                         return '';
@@ -3295,12 +3341,33 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                         const n = Number(cleaned);
                         return isNaN(n) ? defVal : n;
                     };
+
                     const added = [];
+                    const skippedRows = [];
                     rows.forEach((r, idx) => {
-                        const uraian = String(getVal(r, ['uraian', 'nama transaksi', 'nama transaksi / uraian', 'keterangan', 'uraian transaksi'])).trim();
-                        if (!uraian) return;
-                        const twRaw = String(getVal(r, ['triwulan', 'tw']) || document.getElementById('trx-tw').value || 'TW4').toUpperCase().replace(/\s+/g, '');
+                        const excelRow = typeof r.__rowNum__ === 'number' ? r.__rowNum__ + 1 : idx + 2;
+                        const uraian = String(getVal(r, [
+                            'uraian',
+                            'nama transaksi',
+                            'nama transaksi / uraian',
+                            'keterangan',
+                            'uraian transaksi',
+                            'transaksi',
+                            'uraian belanja',
+                            'nama barang',
+                            'nama item'
+                        ])).trim();
+                        if (!uraian) {
+                            const hasAnyData = Object.values(r).some(v => String(v ?? '').trim() !== '');
+                            if (hasAnyData) skippedRows.push(excelRow);
+                            return;
+                        }
+
+                        let twRaw = String(getVal(r, ['triwulan', 'tw']) || document.getElementById('trx-tw').value || 'TW4').toUpperCase().replace(/\s+/g, '');
+                        if (/^[1-4]$/.test(twRaw)) twRaw = 'TW' + twRaw;
+                        else if (/^TRIWULAN[1-4]$/.test(twRaw)) twRaw = 'TW' + twRaw.slice(-1);
                         const tw = ['TW1', 'TW2', 'TW3', 'TW4'].includes(twRaw) ? twRaw : 'TW4';
+
                         const bulan = String(getVal(r, ['bulan']) || document.getElementById('trx-bulan').value || 'Desember').trim();
                         const vendor = String(getVal(r, ['vendor', 'rekanan', 'rekanan / vendor', 'rekanan / vendor (opsional)', 'toko']) || '-').trim();
                         const qty = toNum(getVal(r, ['qty', 'jumlah', 'volume']), 1) || 1;
@@ -3312,7 +3379,10 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                         const pegRef = String(getVal(r, ['penerima honor', 'link penerima honor', 'pegawaiid', 'nama pegawai']) || '').trim().toLowerCase();
                         let pegawaiId = '';
                         if (pegRef) {
-                            const peg = (appData.pegawai || []).find(p => p.id.toLowerCase() === pegRef || p.nama.toLowerCase() === pegRef);
+                            const peg = (appData.pegawai || []).find(p =>
+                                String(p.id || '').toLowerCase() === pegRef ||
+                                String(p.nama || '').toLowerCase() === pegRef
+                            );
                             if (peg) pegawaiId = peg.id;
                         }
                         added.push(normalizeTransaksiItem({
@@ -3330,18 +3400,27 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                             rkas
                         }, idx));
                     });
+
                     if (!added.length) {
-                        showToast('Tidak ada baris transaksi valid yang ditemukan (pastikan kolom Uraian terisi).', 'error');
+                        showToast(`Tidak ada baris transaksi valid di sheet "${sheetName}" (pastikan kolom Uraian terisi).`, 'error');
                         event.target.value = '';
                         return;
                     }
+
                     appData.transaksi = [...added.reverse(), ...(appData.transaksi || [])];
                     saveData();
                     renderTransaksiTable();
                     populateCetakTransaksiDropdown(true);
                     renderDashboard();
                     updateCetakPreview();
-                    showToast(`${added.length} transaksi berhasil diimpor dari spreadsheet.`);
+
+                    if (skippedRows.length) {
+                        console.warn('Baris Excel dilewati (kolom Uraian kosong):', skippedRows);
+                        const contohBaris = skippedRows.slice(0, 5).join(', ');
+                        showToast(`${added.length} transaksi diimpor dari sheet "${sheetName}". ${skippedRows.length} baris dilewati (Uraian kosong: baris ${contohBaris}${skippedRows.length > 5 ? ', dst.' : ''}).`);
+                    } else {
+                        showToast(`${added.length} transaksi berhasil diimpor dari sheet "${sheetName}".`);
+                    }
                 } catch (err) {
                     console.error(err);
                     showToast('Gagal membaca file spreadsheet: ' + (err.message || err), 'error');
