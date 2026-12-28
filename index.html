@@ -202,116 +202,58 @@
         }
 
         @media print {
-            *, *::before, *::after {
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
-                box-sizing: border-box !important;
-            }
-        
-            html, body {
-                width: 100% !important;
-                height: auto !important;
-                min-height: 0 !important;
-                margin: 0 !important;
-                padding: 0 !important;
-                overflow: visible !important;
-                background: #fff !important;
-            }
-        
-            /* Sembunyikan chrome aplikasi */
-            aside, header, nav, #sidebar-backdrop, #modal-edit-pegawai, .no-print {
-                display: none !important;
-            }
-        
-            /* Mode cetak dokumen (Panitia, Biodata, Pernyataan, SK Honor) */
-            body.printing-dokumen > :not(#dok-print-area):not(#toast-container),
-            body.printing-dokumen main {
-                display: none !important;
-            }
-            body.printing-dokumen #dok-print-area {
-                display: block !important;
-                position: static !important;
-                left: auto !important;
-                right: auto !important;
-                transform: none !important;
-                width: 100% !important;
-                max-width: 100% !important;
-                min-width: 0 !important;
-                margin: 0 auto !important;
-                padding: 4mm 8mm !important;
-                overflow: visible !important;
-                background: #fff !important;
-                font-family: Arial, Helvetica, sans-serif !important;
-                color: #000 !important;
-            }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            html, body { height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #fff !important; }
+            body.printing-daftar-hadir > :not(#dh-print-area):not(#toast-container),
+            body.printing-daftar-hadir main, body.printing-daftar-hadir aside,
+            body.printing-daftar-hadir header, body.printing-daftar-hadir #sidebar-backdrop,
+            body.printing-daftar-hadir #modal-edit-pegawai { display: none !important; }
+                        body.printing-dokumen > :not(#dok-print-area):not(#toast-container),
+            body.printing-dokumen main, body.printing-dokumen aside,
+            body.printing-dokumen header, body.printing-dokumen #sidebar-backdrop { display: none !important; }
+            body.printing-dokumen #dok-print-area { display: block !important; position: static !important; width: 100% !important; margin: 0 auto !important; padding: 4mm 8mm !important; background: #fff !important; font-family: Arial, Helvetica, sans-serif !important; color: #000 !important; }
             body.printing-dokumen #dok-print-area.dok-margin-2cm { padding: 4mm 20mm !important; }
             body.printing-dokumen #dok-print-area.dok-margin-15mm { padding: 4mm 15mm !important; }
-            body.printing-dokumen #dok-print-area * {
-                max-width: 100% !important;
-                overflow: visible !important;
-            }
-            body.printing-dokumen #dok-print-area table {
-                width: 100% !important;
-                table-layout: fixed !important;
-                border-collapse: collapse !important;
-            }
-        
-            /* Mode cetak daftar hadir */
-            body.printing-daftar-hadir > :not(#dh-print-area):not(#toast-container),
-            body.printing-daftar-hadir main {
-                display: none !important;
-            }
-            body.printing-daftar-hadir #dh-print-area {
-                display: block !important;
-                position: static !important;
-                transform: none !important;
-                width: 100% !important;
-                max-width: 100% !important;
-                margin: 0 auto !important;
-                padding: 0 2mm !important;
-                overflow: visible !important;
-                background: #fff !important;
-                font-family: Arial, Helvetica, sans-serif !important;
-            }
-        
+            body.printing-daftar-hadir #dh-print-area { display: block !important; position: static !important; width: 100% !important; margin: 0 auto !important; padding: 0 2mm !important; background: #fff !important; font-family: Arial, Helvetica, sans-serif !important; }
             .dh-fit-f4 { page-break-inside: avoid !important; break-inside: avoid !important; }
             .dh-fit-f4 .kop-border, .dh-fit-f4 .kop-wrapper { margin-bottom: 18px !important; padding-bottom: 4px !important; }
             .dh-fit-f4 table { margin-bottom: 10px !important; }
             .dh-fit-f4 tbody td { padding-top: 1px !important; padding-bottom: 1px !important; line-height: 1.15 !important; }
             .dh-fit-f4 .dh-sig-space { height: 48px !important; }
-        
-            /* Kwitansi: hindari position: fixed yang bikin terpotong */
-            body.printing-kwitansi > :not(#print-area):not(#toast-container),
-            body.printing-kwitansi main {
-                display: none !important;
-            }
+            body:not(.printing-daftar-hadir) aside, body:not(.printing-daftar-hadir) header,
+            body:not(.printing-daftar-hadir) #sidebar-backdrop, body:not(.printing-daftar-hadir) #modal-edit-pegawai,
+            body:not(.printing-daftar-hadir) #dh-print-area { display: none !important; }
             body.printing-kwitansi #print-area {
-                display: block !important;
-                position: static !important;
-                transform: none !important;
-                width: 100% !important;
-                max-width: 100% !important;
-                height: auto !important;
-                margin: 0 auto !important;
+                position: fixed !important;
+                inset: 0 !important;
+                width: 310mm !important;
+                height: 199mm !important;
+                margin: auto !important;
                 padding: 0 !important;
                 border: none !important;
                 box-shadow: none !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
                 background: #fff !important;
             }
             body.printing-kwitansi .kwitansi-frame {
                 width: 100% !important;
                 max-width: none !important;
+                height: 100% !important;
+                display: flex !important;
+                flex-direction: column !important;
             }
             body.printing-kwitansi .kwitansi-frame-inner {
+                flex: 1 1 auto !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: space-between !important;
                 padding: 10mm 14mm !important;
             }
-        
             @page { size: 215mm 330mm portrait; margin: 6mm 10mm; }
             @page kwitansi_f4_landscape { size: 330mm 215mm landscape; margin: 8mm 10mm; }
-            body.printing-kwitansi,
-            body.printing-tt,
-            body.printing-ringkasan { page: kwitansi_f4_landscape; }
-        
+            body.printing-kwitansi { page: kwitansi_f4_landscape; }
             body.printing-tt #print-area {
                 width: 100% !important;
                 margin: 0 auto !important;
@@ -320,24 +262,64 @@
                 box-shadow: none !important;
                 background: #fff !important;
             }
-            body.printing-tt .tt-doc { max-width: none !important; padding: 0 !important; }
-        
-            body.printing-ringkasan main { padding: 0 !important; margin: 0 !important; }
-            body.printing-ringkasan #tab-ringkasan { display: block !important; margin: 0 !important; padding: 0 !important; }
+            body.printing-tt .tt-doc {
+                max-width: none !important;
+                padding: 0 !important;
+            }
+            body.printing-tt { page: kwitansi_f4_landscape; }
+            body.printing-ringkasan {
+                page: kwitansi_f4_landscape;
+            }            
+            body.printing-ringkasan main {
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            body.printing-ringkasan #tab-ringkasan {
+                display: block !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
             body.printing-ringkasan #tab-ringkasan > div {
-                border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; overflow: visible !important;
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                overflow: visible !important;
             }
             body.printing-ringkasan #ringkasan-print-area {
-                min-width: 0 !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important;
+                min-width: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
             }
             body.printing-ringkasan #ringkasan-table {
-                width: 100% !important; table-layout: auto !important; font-size: 7pt !important; line-height: 1.2 !important;
+                width: 100% !important;
+                table-layout: auto !important;
+                font-size: 7pt !important;
+                line-height: 1.2 !important;
             }
             body.printing-ringkasan #ringkasan-table th,
             body.printing-ringkasan #ringkasan-table td {
-                padding: 2px 3px !important; word-wrap: break-word !important; min-width: 0 !important; width: auto !important;
+                padding: 2px 3px !important;
+                word-wrap: break-word !important;
+                min-width: 0 !important;
+                width: auto !important;
             }
+            .no-print { display: none !important; }
         }
+        .kop-border { border-bottom: 3px solid #0f172a; padding-bottom: 10px; position: relative; }
+        .kop-border::after { content: ''; position: absolute; left: 0; right: 0; bottom: -5px; border-bottom: 1px solid #0f172a; }
+        .dok-sk-list {
+        margin: 0;
+        padding-left: 1.4em;
+        list-style-position: outside;
+    }
+    .dok-sk-list li {
+        margin-bottom: 4px;
+        padding-left: 4px;
+        text-align: justify;
+    }
     </style>
     <style>
   /* === TEMA HIJAU KALEM (SAGE / EMERALD LEMBUT) === */
@@ -420,7 +402,14 @@
         color: #0f172a !important;            /* Teks hitam */
       }
 </style>
-</head>
+<style>
+        .dok-subtab-btn { min-height: 48px; }
+        @media print {
+            .snack-sheet-page { page-break-after: always !important; break-after: page !important; }
+            .snack-sheet-page:last-child { page-break-after: auto !important; break-after: auto !important; }
+        }
+    </style>
+    </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col lg:flex-row">
     <!-- Kartu Login Overlay -->
     <div id="login-overlay" class="fixed inset-0 z-[100] bg-gradient-to-br from-brand-900 via-brand-800 to-slate-900 flex items-center justify-center p-4 no-print">
@@ -1709,7 +1698,7 @@
                             </tr>
                         </thead>
                         <tbody id="users-tbody" class="divide-y divide-slate-100">
-                            <tr><td colspan="6" class="px-3 py-4 text-center text-slate-400 italic">Memuat daftar user...</td></tr>
+                            <tr><td colspan="5" class="px-3 py-4 text-center text-slate-400 italic">Memuat daftar user...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -1737,13 +1726,20 @@
             </div>
 
             <!-- Pilih Jenis Dokumen -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 no-print">
-                <div class="flex flex-wrap gap-2">
-                    <button type="button" onclick="switchDokSubTab('pembatas')" id="dok-subbtn-pembatas" class="px-4 py-2 rounded-xl text-sm font-semibold bg-brand-800 text-white shadow-sm">Kertas Pembatas</button>
-                    <button type="button" onclick="switchDokSubTab('sk-honor')" id="dok-subbtn-sk-honor" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">SK Honor</button>
-                    <button type="button" onclick="switchDokSubTab('pernyataan')" id="dok-subbtn-pernyataan" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Surat Pernyataan</button>
-                    <button type="button" onclick="switchDokSubTab('biodata')" id="dok-subbtn-biodata" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Biodata (DRH)</button>
-                    <button type="button" onclick="switchDokSubTab('panitia')" id="dok-subbtn-panitia" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Panitia Kegiatan</button>
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 no-print">
+                <div class="flex items-center justify-between gap-3 mb-3">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-800">Pilih Submenu Dokumen</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Pilih jenis dokumen yang akan dibuat atau dicetak.</p>
+                    </div>
+                    <span class="hidden sm:inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-500">5 jenis dokumen</span>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-2">
+                    <button type="button" onclick="switchDokSubTab('pembatas')" id="dok-subbtn-pembatas" class="dok-subtab-btn is-active flex items-center gap-2 justify-center px-3 py-3 rounded-xl text-sm font-semibold border border-brand-800 bg-brand-800 text-white shadow-sm"><i class="ph ph-file-text text-lg"></i><span>Kertas Pembatas</span></button>
+                    <button type="button" onclick="switchDokSubTab('sk-honor')" id="dok-subbtn-sk-honor" class="dok-subtab-btn flex items-center gap-2 justify-center px-3 py-3 rounded-xl text-sm font-semibold border border-slate-200 text-slate-600 hover:bg-slate-50"><i class="ph ph-file-doc text-lg"></i><span>SK Honor</span></button>
+                    <button type="button" onclick="switchDokSubTab('pernyataan')" id="dok-subbtn-pernyataan" class="dok-subtab-btn flex items-center gap-2 justify-center px-3 py-3 rounded-xl text-sm font-semibold border border-slate-200 text-slate-600 hover:bg-slate-50"><i class="ph ph-envelope-simple text-lg"></i><span>Surat Pernyataan</span></button>
+                    <button type="button" onclick="switchDokSubTab('biodata')" id="dok-subbtn-biodata" class="dok-subtab-btn flex items-center gap-2 justify-center px-3 py-3 rounded-xl text-sm font-semibold border border-slate-200 text-slate-600 hover:bg-slate-50"><i class="ph ph-identification-card text-lg"></i><span>Biodata (DRH)</span></button>
+                    <button type="button" onclick="switchDokSubTab('panitia')" id="dok-subbtn-panitia" class="dok-subtab-btn flex items-center gap-2 justify-center px-3 py-3 rounded-xl text-sm font-semibold border border-slate-200 text-slate-600 hover:bg-slate-50 col-span-2 md:col-span-1"><i class="ph ph-users-three text-lg"></i><span>Panitia Kegiatan</span></button>
                 </div>
             </div>
 
@@ -2000,11 +1996,11 @@ Keahlian: Microsoft Office, Photoshop, Bahasa Indonesia (Aktif)</textarea></div>
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1">Tahap / Subjudul</label>
-                            <input type="text" id="dok-pan-tahap" value="Tahap Domisili" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none">
+                            <input type="text" id="dok-pan-tahap" value="Tahap Ketiga" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal (pisahkan koma)</label>
-                            <input type="text" id="dok-pan-dates" value="15/06/26, 17/06/26, 18/06/26, 19/06/26, 20/06/26" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none">
+                            <input type="text" id="dok-pan-dates" value="29/06/26, 30/06/26, 01/07/26, 02/07/26, 03/07/26" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none">
                         </div>
                     </div>
 
@@ -2074,7 +2070,7 @@ b. Bahwa untuk menjamin kelancaran pelaksanaan Penerimaan Murid Baru Tahun Pelaj
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Daftar Panitia (Format: Nama | Jabatan Dinas | Tugas Panitia)</label>
                         <textarea id="dok-pan-list" rows="4" oninput="renderDokumenPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono outline-none">Asih Meiyanti, M.Pd | Kepala Sekolah | Penanggung Jawab
 Pramudita Katarin, S.Pd | Guru Kelas | Ketua Panitia
-Heny Rustiani, S.Pd | Guru Kelas | Bendahara
+Heny Rustiany, S.Pd | Guru Kelas | Bendahara
 Nurhasan, S.E | Operator | Operator SPMB
 Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                     </div>
@@ -3161,7 +3157,7 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
             XLSX.writeFile(wb, 'Template_Transaksi_SPJ.xlsx');
         }
 
-function importTransaksiSpreadsheet(event) {
+        function importTransaksiSpreadsheet(event) {
             const file = event.target.files?.[0];
             if (!file) return;
             const reader = new FileReader();
@@ -4458,8 +4454,7 @@ function importTransaksiSpreadsheet(event) {
                         const jk = jkRaw.startsWith('P') ? 'P' : 'L';
                         const pramuka = toBool(r['Pramuka'] ?? r['pramuka'], true);
                         const futsal = toBool(r['Futsal'] ?? r['futsal'], false);
-                        const activeSem = (document.getElementById('siswa-semester-filter')?.value || '').trim();
-                        added.push({ id: `sis-${Date.now()}-${idx}`, nama: nama.toUpperCase(), kelas, jk, pramuka, futsal, semester: activeSem });
+                        added.push({ id: `sis-${Date.now()}-${idx}`, nama: nama.toUpperCase(), kelas, jk, pramuka, futsal });
                     });
                     if (!added.length) { showToast('Tidak ada data siswa valid di file Excel.', 'error'); return; }
                     if (!Array.isArray(appData.siswaEkskul)) appData.siswaEkskul = [];
@@ -4744,72 +4739,6 @@ function importTransaksiSpreadsheet(event) {
             setTimeout(() => { document.body.classList.remove('printing-daftar-hadir'); area.classList.add('hidden'); }, 300);
         }
 
-        function renderElementToPDF(sourceEl, {
-            filename = 'dokumen.pdf',
-            margin = [8, 8, 8, 8],
-            format = [215, 330],
-            orientation = 'portrait',
-            renderWidthPx = 794,
-            extraPrep = null
-        } = {}) {
-            if (!sourceEl || typeof html2pdf === 'undefined') return false;
-
-            const host = document.createElement('div');
-            host.style.position = 'fixed';
-            host.style.left = '-10000px';
-            host.style.top = '0';
-            host.style.width = `${renderWidthPx}px`;
-            host.style.background = '#ffffff';
-            host.style.zIndex = '-1';
-            host.style.pointerEvents = 'none';
-
-            const clone = sourceEl.cloneNode(true);
-            clone.classList.remove('hidden');
-            clone.style.display = 'block';
-            clone.style.width = '100%';
-            clone.style.maxWidth = '100%';
-            clone.style.minWidth = '0';
-            clone.style.margin = '0';
-            clone.style.boxSizing = 'border-box';
-            clone.style.background = '#ffffff';
-            clone.style.color = '#000000';
-
-            clone.querySelectorAll('.no-print').forEach(el => el.remove());
-            if (typeof extraPrep === 'function') extraPrep(clone);
-
-            host.appendChild(clone);
-            document.body.appendChild(host);
-
-            const worker = html2pdf().set({
-                margin,
-                filename,
-                image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: {
-                    scale: 2,
-                    useCORS: true,
-                    allowTaint: false,
-                    scrollX: 0,
-                    scrollY: 0,
-                    windowWidth: renderWidthPx,
-                    backgroundColor: '#ffffff'
-                },
-                jsPDF: { unit: 'mm', format, orientation },
-                pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.tt-footer-sign', '.kwitansi-frame'] }
-            }).from(clone);
-
-            const promise = worker.save();
-            const cleanup = () => {
-                if (host.parentNode) host.parentNode.removeChild(host);
-            };
-
-            if (promise && typeof promise.finally === 'function') {
-                promise.finally(cleanup);
-            } else {
-                setTimeout(cleanup, 2500);
-            }
-            return true;
-        }
-
         function downloadDaftarHadir() {
             const srcMap = {
                 tendik: 'dh-tendik-print-wrapper',
@@ -4820,22 +4749,7 @@ function importTransaksiSpreadsheet(event) {
             };
             const src = document.getElementById(srcMap[currentDHSubTab]);
             if (!src || typeof html2pdf === 'undefined') { printDaftarHadir(); return; }
-
-            const isWideSiswa = currentDHSubTab === 'siswa-pramuka' || currentDHSubTab === 'siswa-futsal';
-            renderElementToPDF(src, {
-                filename: `Daftar_Hadir_${currentDHSubTab}.pdf`,
-                margin: [6, 7, 6, 7],
-                format: isWideSiswa ? [330, 215] : [215, 330],
-                orientation: isWideSiswa ? 'landscape' : 'portrait',
-                renderWidthPx: isWideSiswa ? 1160 : 794,
-                extraPrep: (clone) => {
-                    clone.classList.add('dh-fit-f4');
-                    clone.style.border = 'none';
-                    clone.style.borderRadius = '0';
-                    clone.style.boxShadow = 'none';
-                    clone.style.padding = '0';
-                }
-            });
+            html2pdf().set({ margin: [6, 8, 6, 8], filename: `Daftar_Hadir_${currentDHSubTab}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true, allowTaint: false }, jsPDF: { unit: 'mm', format: [215, 330], orientation: 'portrait' } }).from(src).save();
         }
 
         function printCetakDocument() {
@@ -4856,32 +4770,13 @@ function importTransaksiSpreadsheet(event) {
             if (!el || typeof html2pdf === 'undefined') { printCetakDocument(); return; }
             const jenis = document.getElementById('cetak-jenis').value;
             const isLandscape = jenis === 'kwitansi' || jenis === 'tt-tendik' || jenis === 'tt-ekskul-pramuka' || jenis === 'tt-ekskul-futsal';
-            const nomorClean = (document.getElementById('cetak-nomor').value || 'doc').replace(/[\/:*?"<>|]/g, '-');
-
-            renderElementToPDF(el, {
-                filename: `${jenis}_${nomorClean}.pdf`,
-                margin: isLandscape ? [7, 8, 7, 8] : [6, 8, 6, 8],
-                format: [330, 215],
-                orientation: isLandscape ? 'landscape' : 'portrait',
-                renderWidthPx: isLandscape ? 1180 : 794,
-                extraPrep: (clone) => {
-                    clone.style.border = 'none';
-                    clone.style.borderRadius = '0';
-                    clone.style.boxShadow = 'none';
-                    clone.style.padding = '0';
-                    const frame = clone.querySelector('.kwitansi-frame');
-                    if (frame) {
-                        frame.style.maxWidth = '100%';
-                        frame.style.width = '100%';
-                    }
-                    const ttDoc = clone.querySelector('.tt-doc');
-                    if (ttDoc) {
-                        ttDoc.style.maxWidth = '100%';
-                        ttDoc.style.width = '100%';
-                        ttDoc.style.padding = '6px 10px';
-                    }
-                }
-            });
+            html2pdf().set({
+                margin: isLandscape ? [8, 8, 8, 8] : [6, 8, 6, 8],
+                filename: `${jenis}_${(document.getElementById('cetak-nomor').value || 'doc').replace(/[\/\\:*?"<>|]/g, '-')}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, allowTaint: false },
+                jsPDF: { unit: 'mm', format: [330, 215], orientation: isLandscape ? 'landscape' : 'portrait' }
+            }).from(el).save();
         }
 
         // === RINGKASAN BELANJA (OTOMATIS DARI SPJ) ===
@@ -5127,23 +5022,16 @@ function importTransaksiSpreadsheet(event) {
             if (!el || typeof html2pdf === 'undefined') { printRingkasanBelanja(); return; }
             const { tw } = getRingkasanData();
             const th = appData.sekolah.tahun || '2026';
-
-            renderElementToPDF(el, {
+            const prevMinW = el.style.minWidth;
+            el.style.minWidth = '1150px';
+            html2pdf().set({
+                margin: [8, 8, 8, 8],
                 filename: `Ringkasan_Belanja_${tw}_${th}.pdf`,
-                margin: [7, 7, 7, 7],
-                format: [330, 215],
-                orientation: 'landscape',
-                renderWidthPx: 1260,
-                extraPrep: (clone) => {
-                    const tbl = clone.querySelector('table');
-                    if (tbl) {
-                        tbl.style.width = '100%';
-                        tbl.style.fontSize = '9px';
-                    }
-                    clone.querySelectorAll('th, td').forEach(cell => {
-                        cell.style.padding = '3px 4px';
-                    });
-                }
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, allowTaint: false },
+                jsPDF: { unit: 'mm', format: [330, 215], orientation: 'landscape' }
+            }).from(el).save().finally(() => {
+                el.style.minWidth = prevMinW;
             });
         }
 
@@ -5247,9 +5135,9 @@ function importTransaksiSpreadsheet(event) {
                 const form = document.getElementById(`dok-form-${k}`);
                 const btn = document.getElementById(`dok-subbtn-${k}`);
                 if (form) form.classList.toggle('hidden', k !== sub);
-                if (btn) btn.className = k === sub
-                    ? 'px-4 py-2 rounded-xl text-sm font-semibold bg-brand-800 text-white shadow-sm'
-                    : 'px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100';
+                if (btn) btn.className = `dok-subtab-btn flex items-center gap-2 justify-center px-3 py-3 rounded-xl text-sm font-semibold border transition ${k === sub
+                    ? 'is-active border-brand-800 bg-brand-800 text-white shadow-sm'
+                    : 'border-slate-200 text-slate-600 hover:bg-slate-50'}${k === 'panitia' ? ' col-span-2 md:col-span-1' : ''}`;
             });
             populateDokMasterDropdowns();
             renderDokumenPreview();
@@ -5674,48 +5562,7 @@ function importTransaksiSpreadsheet(event) {
                                     <p>NIP. ${escapeHtml(s.kepsek.nip)}</p>
                                 </div>
                             </div>
-                        </div>
-                        ${['Tahap Pertama', 'Tahap Kedua', 'Tahap Ketiga'].map((tahapLabel, tIdx) => {
-                            const ttDates = dates.length ? dates : ['', '', '', '', ''];
-                            return `
-                        <div style="page-break-before: always; break-before: page; margin-top: 32px; padding-top: 24px; border-top: 2px dashed #cbd5e1;" class="sk-page-tt sk-page-break">
-                            ${kop}
-                            <div class="text-center mb-4 leading-snug">
-                                <h3 class="font-bold text-[14px] uppercase">TANDA TERIMA SNACK ${escapeHtml(kegiatan)}</h3>
-                                <p class="font-bold text-[14px] uppercase">${escapeHtml(s.nama)}</p>
-                            </div>
-                            <p class="text-[12.5px] font-semibold mb-2">${escapeHtml(tahapLabel)}</p>
-                            <table class="w-full text-[12px] border-collapse border border-black mb-8">
-                                <thead>
-                                    <tr>
-                                        <th rowspan="2" class="border border-black p-1.5 w-10 text-center">No.</th>
-                                        <th rowspan="2" class="border border-black p-1.5 text-left">Nama Panitia</th>
-                                        <th rowspan="2" class="border border-black p-1.5 text-left">Jabatan</th>
-                                        <th colspan="${ttDates.length}" class="border border-black p-1.5 text-center">Tanda Tangan</th>
-                                    </tr>
-                                    <tr>${ttDates.map(d => `<th class="border border-black p-1 text-center w-20">${escapeHtml(d)}</th>`).join('')}</tr>
-                                </thead>
-                                <tbody>
-                                    ${members.map((m, i) => `
-                                        <tr>
-                                            <td class="border border-black p-2 text-center">${i + 1}</td>
-                                            <td class="border border-black p-2">${escapeHtml(m[0] || '')}</td>
-                                            <td class="border border-black p-2">${escapeHtml(m[2] || m[1] || '')}</td>
-                                            ${ttDates.map(() => `<td class="border border-black h-10"></td>`).join('')}
-                                        </tr>`).join('')}
-                                </tbody>
-                            </table>
-                            <div class="flex justify-end text-[13px] text-center mt-8">
-                                <div class="w-60">
-                                    <p>Jakarta, ......................</p>
-                                    <p>Ka. ${escapeHtml(namaSekolahIsi)}</p>
-                                    <div class="h-16"></div>
-                                    <p class="font-bold underline">${escapeHtml(s.kepsek.nama)}</p>
-                                    <p>NIP. ${escapeHtml(s.kepsek.nip)}</p>
-                                </div>
-                            </div>
                         </div>`;
-                        }).join('')}`;
                     return;
                 }
 
@@ -5766,7 +5613,54 @@ function importTransaksiSpreadsheet(event) {
                     return;
                 }
 
-                const title = jenis === 'snack' ? `TANDA TERIMA SNACK ${kegiatan}` : `DAFTAR HADIR ${kegiatan}`;
+                if (jenis === 'snack') {
+                    const kegiatanParts = kegiatan.toUpperCase().split(' TAHUN PELAJARAN ');
+                    const judulSnack = 'TANDA TERIMA SNACK ' + (kegiatanParts[0] || 'PANITIA SPMB');
+                    const tahunAjaran = kegiatanParts[1] ? `TAHUN PELAJARAN ${kegiatanParts.slice(1).join(' TAHUN PELAJARAN ')}` : '';
+                    const satuLembar = (lembar) => `
+                        <section class="snack-sheet-page" style="box-sizing:border-box; min-height:760px; padding:0 2px 22px; page-break-after:${lembar < 3 ? 'always' : 'auto'}; break-after:${lembar < 3 ? 'page' : 'auto'};">
+                            ${kop}
+                            <div style="text-align:center; margin:30px 0 8px; line-height:1.45;">
+                                <h3 style="font-size:16px; font-weight:700; margin:0; text-transform:uppercase;">${escapeHtml(judulSnack)}</h3>
+                                ${tahunAjaran ? `<p style="font-size:16px; font-weight:700; margin:0;">${escapeHtml(tahunAjaran)}</p>` : ''}
+                                <p style="font-size:16px; font-weight:700; margin:0; text-transform:uppercase;">${escapeHtml(namaSekolahIsi)}</p>
+                            </div>
+                            <p style="font-size:14px; margin:0 0 2px;">${escapeHtml(tahap)}</p>
+                            <table style="width:100%; border-collapse:collapse; table-layout:fixed; font-size:14px; margin-bottom:22px;">
+                                <thead>
+                                    <tr>
+                                        <th rowspan="2" style="border:1px solid #000; padding:7px 4px; width:34px;">No.</th>
+                                        <th rowspan="2" style="border:1px solid #000; padding:7px 4px; width:23%; text-align:center;">Nama Panitia</th>
+                                        <th rowspan="2" style="border:1px solid #000; padding:7px 4px; width:18%; text-align:center;">Jabatan</th>
+                                        <th colspan="${dates.length}" style="border:1px solid #000; padding:7px 4px; text-align:center;">Tanda Tangan</th>
+                                    </tr>
+                                    <tr>${dates.map(d => `<th style="border:1px solid #000; padding:6px 2px; text-align:center;">${escapeHtml(d)}</th>`).join('')}</tr>
+                                </thead>
+                                <tbody>
+                                    ${members.map((m, i) => `
+                                        <tr>
+                                            <td style="border:1px solid #000; padding:7px 4px; text-align:center;">${i + 1}</td>
+                                            <td style="border:1px solid #000; padding:7px 5px;">${escapeHtml(m[0] || '')}</td>
+                                            <td style="border:1px solid #000; padding:7px 5px;">${escapeHtml(m[2] || m[1] || '')}</td>
+                                            ${dates.map(() => `<td style="border:1px solid #000; height:48px;"></td>`).join('')}
+                                        </tr>`).join('')}
+                                </tbody>
+                            </table>
+                            <div style="display:flex; justify-content:flex-end; font-size:14px; line-height:1.4;">
+                                <div style="width:250px; text-align:left;">
+                                    <p style="margin:0;">Jakarta, ......................</p>
+                                    <p style="margin:0;">Ka. ${escapeHtml(namaSekolahIsi)}</p>
+                                    <div style="height:65px;"></div>
+                                    <p style="font-weight:700; text-decoration:underline; margin:0;">${escapeHtml(s.kepsek.nama)}</p>
+                                    <p style="margin:0;">NIP. ${escapeHtml(s.kepsek.nip)}</p>
+                                </div>
+                            </div>
+                        </section>`;
+                    wrap.innerHTML = [1, 2, 3].map(satuLembar).join('');
+                    return;
+                }
+
+                const title = `DAFTAR HADIR ${kegiatan}`;
                 wrap.innerHTML = `
                     ${kop}
                     <div class="text-center mb-4 leading-snug">
@@ -5828,7 +5722,7 @@ function importTransaksiSpreadsheet(event) {
             window.print();
             setTimeout(() => {
                 document.body.classList.remove('printing-dokumen');
-                area.classList.remove('dok-margin-15mm', 'dok-margin-2cm');
+                area.classList.remove('dok-margin-2cm');
                 area.classList.add('hidden');
             }, 300);
         }
@@ -5836,31 +5730,23 @@ function importTransaksiSpreadsheet(event) {
         function downloadDokumenPDF() {
             const src = document.getElementById('dokumen-preview-wrapper');
             if (!src || typeof html2pdf === 'undefined') { printDokumen(); return; }
-            const use15mm = ['sk-honor', 'pernyataan', 'panitia'].includes(currentDokSubTab);
-            const use2cm = currentDokSubTab === 'biodata';
-            const marginLR = use2cm ? 20 : (use15mm ? 15 : 10);
-            const safeWidthPx = use2cm ? 645 : (use15mm ? 680 : 720);
-
-            renderElementToPDF(src, {
+            const use2cm = ['sk-honor', 'pernyataan', 'biodata', 'panitia'].includes(currentDokSubTab);
+            const prevPL = src.style.paddingLeft;
+            const prevPR = src.style.paddingRight;
+            if (use2cm) {
+                src.style.paddingLeft = '0';
+                src.style.paddingRight = '0';
+            }
+            html2pdf().set({
+                margin: use2cm ? [8, 20, 8, 20] : [8, 10, 8, 10],
                 filename: `Dokumen_${currentDokSubTab}.pdf`,
-                margin: [8, marginLR, 8, marginLR],
-                format: [215, 330],
-                orientation: 'portrait',
-                renderWidthPx: safeWidthPx,
-                extraPrep: (clone) => {
-                    clone.style.boxSizing = 'border-box';
-                    clone.style.minWidth = '0';
-                    clone.style.width = '100%';
-                    clone.style.maxWidth = '100%';
-                    clone.style.padding = '0';
-                    clone.style.border = 'none';
-                    clone.style.borderRadius = '0';
-                    clone.style.boxShadow = 'none';
-                    clone.querySelectorAll('.sk-page-2, .sk-page-tt, .sk-page-break').forEach(pageEl => {
-                        pageEl.style.borderTop = 'none';
-                        pageEl.style.marginTop = '0';
-                        pageEl.style.paddingTop = '0';
-                    });
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, allowTaint: false },
+                jsPDF: { unit: 'mm', format: [215, 330], orientation: 'portrait' }
+            }).from(src).save().finally(() => {
+                if (use2cm) {
+                    src.style.paddingLeft = prevPL;
+                    src.style.paddingRight = prevPR;
                 }
             });
         }
@@ -6043,30 +5929,20 @@ function importTransaksiSpreadsheet(event) {
                 return;
             }
             const temp = document.createElement('div');
+            temp.style.width = '780px';
+            temp.style.background = '#ffffff';
+            temp.style.color = '#000000';
+            temp.style.fontFamily = 'Arial, Helvetica, sans-serif';
             temp.innerHTML = item.html;
             const use2cm = item.marginMode === '2cm';
             const use15mm = item.marginMode === '15mm';
-            const safeWidthPx = use2cm ? 645 : (use15mm ? 680 : 720);
-
-            renderElementToPDF(temp, {
-                filename: `${sanitizeFileName(item.judul)}.pdf`,
+            html2pdf().set({
                 margin: use2cm ? [8, 20, 8, 20] : (use15mm ? [8, 15, 8, 15] : [8, 10, 8, 10]),
-                format: [215, 330],
-                orientation: 'portrait',
-                renderWidthPx: safeWidthPx,
-                extraPrep: (clone) => {
-                    clone.style.boxSizing = 'border-box';
-                    clone.style.minWidth = '0';
-                    clone.style.width = '100%';
-                    clone.style.maxWidth = '100%';
-                    clone.style.padding = '0';
-                    clone.querySelectorAll('.sk-page-2, .sk-page-tt, .sk-page-break').forEach(pageEl => {
-                        pageEl.style.borderTop = 'none';
-                        pageEl.style.marginTop = '0';
-                        pageEl.style.paddingTop = '0';
-                    });
-                }
-            });
+                filename: `${sanitizeFileName(item.judul)}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, allowTaint: false },
+                jsPDF: { unit: 'mm', format: [215, 330], orientation: 'portrait' }
+            }).from(temp).save();
         }
 
         function downloadActiveArsipPDF() {
