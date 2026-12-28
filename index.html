@@ -2808,13 +2808,7 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                     if (json && json.ok && json.data && json.data[STORAGE_KEY]) {
                         cloud = json.data[STORAGE_KEY];
                     } else {
-                        // Jika di Sheet masih kosong, langsung upload data awal dari browser
-                        await fetch(GAS_API_URL, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                            body: JSON.stringify({ action: 'save', key: STORAGE_KEY, data: appData })
-                        });
-                        setSyncStatus('Tersinkron (GitHub)', 'Data awal dikirim ke Google Sheets', true);
+                        setSyncStatus('Sheet Kosong / Format Beda', 'Data di Sheet tidak ditemukan untuk key: ' + STORAGE_KEY, false);
                         return;
                     }
                 } else {
