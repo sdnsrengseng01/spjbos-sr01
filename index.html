@@ -7610,6 +7610,173 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
     }
 })();
 </script>
+<style id="tema-fresh-nyaman">
+/* === TEMA FRESH & NYAMAN DI MATA: EUCALYPTUS TEAL & SAGE MIST ===
+   - Aman untuk kode & perbaikan lama (tidak menyentuh text-align / text-white).
+   - Dibungkus @media screen agar hasil cetak/PDF tetap putih bersih.
+*/
+:root {
+    --tm-bg: #f2f6f4;            /* Latar utama lembut, mengurangi silau */
+    --tm-surface: #fafcfa;       /* Kartu & panel putih hangat */
+    --tm-surface-soft: #eaf1ee;  /* Panel sekunder & header lembut */
+    --tm-surface-hover: #e2ede8; /* Warna hover baris / item */
+    --tm-border: #d2e0da;        /* Garis pembatas halus */
+    --tm-border-strong: #b9cdc4;
+
+    --tm-brand: #236b62;         /* Teal eucalyptus segar (kontras tinggi, tidak pekat) */
+    --tm-brand-dark: #1a524b;    /* Hover & permukaan gelap lembut */
+    --tm-brand-deeper: #15443e;  /* Aksen paling dalam */
+    --tm-brand-light: #2e8277;   /* Fokus input & aksen aktif */
+
+    --tm-emerald: #1f7a62;       /* Tombol hijau aksi lebih kalem */
+    --tm-emerald-dark: #18634f;
+
+    --tm-text: #22332f;          /* Judul: teduh, tidak hitam pekat */
+    --tm-text-body: #344742;     /* Teks isi */
+    --tm-text-muted: #546b65;    /* Keterangan */
+}
+
+@media screen {
+    html,
+    body {
+        background-color: var(--tm-bg);
+        color: var(--tm-text-body);
+    }
+
+    /* Sidebar & elemen hijau tua menjadi Eucalyptus Teal yang segar */
+    html body aside {
+        background: linear-gradient(180deg, #236b62 0%, #194f48 100%);
+    }
+
+    html body .bg-brand-950,
+    html body .bg-emerald-950,
+    html body .bg-green-950 {
+        background-color: var(--tm-brand-deeper);
+    }
+
+    html body .bg-brand-900,
+    html body .bg-emerald-900,
+    html body .bg-green-900 {
+        background-color: var(--tm-brand-dark);
+    }
+
+    html body .bg-brand-800,
+    html body .bg-emerald-800,
+    html body .bg-green-800 {
+        background-color: var(--tm-brand);
+    }
+
+    html body .bg-brand-700,
+    html body .bg-brand-600 {
+        background-color: var(--tm-brand-light);
+    }
+
+    html body .hover\:bg-brand-900:hover,
+    html body .hover\:bg-emerald-900:hover {
+        background-color: var(--tm-brand-dark);
+    }
+
+    html body .hover\:bg-brand-800:hover,
+    html body .hover\:bg-emerald-800:hover {
+        background-color: var(--tm-brand);
+    }
+
+    html body .text-brand-900,
+    html body .text-brand-800 {
+        color: var(--tm-brand);
+    }
+
+    /* Tombol hijau Export Excel lebih teduh & selaras */
+    html body .bg-emerald-600 {
+        background-color: var(--tm-emerald);
+    }
+
+    html body .hover\:bg-emerald-700:hover {
+        background-color: var(--tm-emerald-dark);
+    }
+
+    /* Kartu, panel, dan tabel lebih adem di mata */
+    html body .bg-white {
+        background-color: var(--tm-surface);
+    }
+
+    html body .bg-slate-50 {
+        background-color: var(--tm-surface-soft);
+    }
+
+    html body .bg-slate-100,
+    html body .hover\:bg-slate-50:hover {
+        background-color: var(--tm-surface-hover);
+    }
+
+    /* Garis pembatas lebih lembut */
+    html body .border-slate-100,
+    html body .border-slate-200 {
+        border-color: var(--tm-border);
+    }
+
+    html body .border-slate-300 {
+        border-color: var(--tm-border-strong);
+    }
+
+    /* Teks tetap jelas terbaca tanpa silau hitam pekat */
+    html body .text-slate-900,
+    html body .text-slate-800 {
+        color: var(--tm-text);
+    }
+
+    html body .text-slate-700,
+    html body .text-slate-600 {
+        color: var(--tm-text-body);
+    }
+
+    html body .text-slate-500 {
+        color: var(--tm-text-muted);
+    }
+
+    /* Kolom input, dropdown & catatan terasa lebih nyaman */
+    html body input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    html body select,
+    html body textarea {
+        background-color: #fbfdfb;
+        border-color: var(--tm-border-strong);
+        color: var(--tm-text);
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    html body input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+    html body select:focus,
+    html body textarea:focus {
+        border-color: var(--tm-brand-light);
+        box-shadow: 0 0 0 3px rgba(46, 130, 119, 0.18);
+        outline: none;
+    }
+
+    /* Efek perpindahan menu sidebar lebih halus */
+    html body .nav-btn {
+        transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    /* Scrollbar rapi & serasi */
+    html body ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    html body ::-webkit-scrollbar-track {
+        background: var(--tm-bg);
+    }
+
+    html body ::-webkit-scrollbar-thumb {
+        background: #b7cbc2;
+        border-radius: 999px;
+    }
+
+    html body ::-webkit-scrollbar-thumb:hover {
+        background: #92afa3;
+    }
+}
+</style>
     
 </body>
 </html>
