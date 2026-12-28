@@ -6183,6 +6183,183 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
         }
 
     </script>
+<!-- === AUTO-ISI DROPDOWN SEMESTER DARI DATA SISWA_EKSKUL === -->
+<script>
+(function () {
+  const STORAGE_KEY = 'spj_bos_2026_srg01_v2';
+  const SELECT_CONFIG = [
+    { id: 'dh-siswa-semester', withMonths: false },
+    { id: 'dh-futsal-siswa-semester', withMonths: false },
+    { id: 'siswa-semester-filter', withMonths: true }
+  ];
 
+  // Normalisasi spasi di sekitar tanda "-" (mis. "2026/2027 - Ganjil" -> "2026/2027-Ganjil")
+  function normSem(val) {
+    return String(val || '').trim().replace(/\s*-\s*/g, '-');
+  }
+
+  // Ambil daftar siswa dari memori aplikasi (jika tersedia) atau localStorage
+  function getSiswaEkskulData() {
+    try {
+      if (typeof state !== 'undefined' && state && Array.isArray(state.siswaEkskul) && state.siswaEkskul.length > 0) {
+        return state.siswaEkskul;
+      }
+      if (typeof appData !== 'undefined' && appData && Array.isArray(appData.siswaEkskul) && appData.siswaEkskul.length > 0) {
+        return appData.siswaEkskul;
+      }
+      if (typeof db !== 'undefined' && db && Array.isArray(db.siswaEkskul) && db.siswaEkskul.length > 0) {
+        return db.siswaEkskul;
+      }
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.siswaEkskul)) return parsed.siswaEkskul;
+      }
+    } catch (e) {}
+    return [];
+  }
+
+  // Format label tampilan dropdown sesuai masing-masing halaman
+  function formatSemesterLabel(value, withMonths) {
+    const m = /^(\d{4}\/\d{4})-(Ganjil|Genap)$/i.exec(value);
+    if (!m) return value;
+    const tahun = m[1];
+    const sem = m[2].charAt(0).toUpperCase() + m[2].slice(1).toLowerCase();
+    if (!withMonths) return tahun + ' - ' + sem;
+    return tahun + ' - ' + sem + (sem === 'Ganjil' ? ' (Jul-Des)' : ' (Jan-Jun)');
+  }
+
+  // Urutkan kronologis: 2026/2027-Ganjil, 2026/2027-Genap, 2027/2028-Ganjil, dst.
+  function sortSemesters(list) {
+    return list.slice().sort(function (a, b) {
+      const ma = /^(\d{4})\/(\d{4})-(Ganjil|Genap)$/i.exec(a);
+      const mb = /^(\d{4})\/(\d{4})-(Ganjil|Genap)$/i.exec(b);
+      if (ma && mb) {
+        const ya = Number(ma[1]);
+        const yb = Number(mb[1]);
+        if (ya !== yb) return ya - yb;
+        const sa = ma[3].toLowerCase() === 'ganjil' ? 1 : 2;
+        const sb = mb[3].toLowerCase() === 'ganjil' ? 1 : 2;
+        return sa - sb;
+      }
+      if (ma) return -1;
+      if (mb) return 1;
+      return a.localeCompare(b);
+    });
+  }
+
+  // Semester aktif berdasarkan tanggal hari ini (Jul-Des = Ganjil, Jan-Jun = Genap)
+  function getCalendarActiveSemester() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = now.getMonth(); // 0 = Jan .. 11 = Des
+    if (m >= 6) return y + '/' + (y + 1) + '-Ganjil';
+    return (y - 1) + '/' + y + '-Genap';
+  }
+
+  function refreshSemesterDropdowns() {
+    const siswaList = getSiswaEkskulData();
+    const dataSet = new Set();
+    siswaList.forEach(function (st) {
+      const s = normSem(st && (st.semester || st.Semester));
+      if (s) dataSet.add(s);
+    });
+    const dataSemesters = sortSemesters(Array.from(dataSet));
+
+    // Gabungkan opsi bawaan HTML (sebagai cadangan jika sheet masih kosong) dengan data dari Siswa_Ekskul
+    const combinedSet = new Set(dataSet);
+    SELECT_CONFIG.forEach(function (cfg) {
+      const sel = document.getElementById(cfg.id);
+      if (!sel) return;
+      Array.from(sel.options).forEach(function (opt) {
+        const v = normSem(opt.value);
+        if (v) combinedSet.add(v);
+      });
+    });
+
+    const allSemesters = sortSemesters(Array.from(combinedSet));
+    if (allSemesters.length === 0) return;
+
+    const calendarSem = getCalendarActiveSemester();
+    const defaultSem = dataSet.has(calendarSem)
+      ? calendarSem
+      : (dataSemesters.length > 0
+          ? dataSemesters[dataSemesters.length - 1]
+          : (combinedSet.has(calendarSem) ? calendarSem : allSemesters[allSemesters.length - 1]));
+
+    SELECT_CONFIG.forEach(function (cfg) {
+      const sel = document.getElementById(cfg.id);
+      if (!sel) return;
+
+      // Capture phase (true) agar pilihan manual tercatat sebelum onchange inline dijalankan
+      if (!sel.dataset.autoSemBound) {
+        sel.dataset.autoSemBound = '1';
+        sel.addEventListener('change', function () {
+          sel.dataset.userPicked = '1';
+        }, true);
+      }
+
+      const prevValue = sel.value;
+      const userPicked = sel.dataset.userPicked === '1';
+
+      const expectedValues = [''].concat(allSemesters);
+      const currentValues = Array.from(sel.options).map(function (o) { return o.value; });
+      const needsRebuild =
+        expectedValues.length !== currentValues.length ||
+        expectedValues.some(function (v, i) { return v !== currentValues[i]; });
+
+      if (needsRebuild) {
+        sel.innerHTML = '';
+        const optAll = document.createElement('option');
+        optAll.value = '';
+        optAll.textContent = 'Semua Semester';
+        sel.appendChild(optAll);
+
+        allSemesters.forEach(function (semVal) {
+          const opt = document.createElement('option');
+          opt.value = semVal;
+          opt.textContent = formatSemesterLabel(semVal, cfg.withMonths);
+          sel.appendChild(opt);
+        });
+      }
+
+      let targetValue = defaultSem;
+      if (userPicked && (prevValue === '' || combinedSet.has(prevValue))) {
+        targetValue = prevValue;
+      }
+      if (sel.value !== targetValue) {
+        sel.value = targetValue;
+      }
+    });
+  }
+
+  // Kaitkan ke fungsi render bawaan agar dropdown diperbarui setiap data selesai dimuat
+  function wrapRenderFn(fnName) {
+    const orig = window[fnName];
+    if (typeof orig !== 'function' || orig._autoSemWrapped) return;
+    const wrapped = function () {
+      refreshSemesterDropdowns();
+      return orig.apply(this, arguments);
+    };
+    wrapped._autoSemWrapped = true;
+    window[fnName] = wrapped;
+  }
+
+  function initAutoSemester() {
+    wrapRenderFn('renderSiswaTable');
+    wrapRenderFn('renderDaftarHadirSiswaPramuka');
+    wrapRenderFn('renderDaftarHadirSiswaEkskul');
+    wrapRenderFn('renderPencarianSiswaEkskul');
+    refreshSemesterDropdowns();
+  }
+
+  initAutoSemester();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAutoSemester);
+  }
+  window.refreshSemesterDropdowns = refreshSemesterDropdowns;
+})();
+</script>
+    
 </body>
 </html>
