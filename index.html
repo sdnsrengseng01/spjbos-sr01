@@ -2830,6 +2830,9 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                     if (cloud.absensiSiswaEkskul && typeof cloud.absensiSiswaEkskul === 'object') appData.absensiSiswaEkskul = cloud.absensiSiswaEkskul;
                     if (Array.isArray(cloud.transaksi)) appData.transaksi = cloud.transaksi.map(normalizeTransaksiItem);
                     if (cloud.arsipTahunan && typeof cloud.arsipTahunan === 'object') appData.arsipTahunan = cloud.arsipTahunan;
+                    if (Array.isArray(cloud.arsipDokumen)) {
+                      appData.arsipDokumen = cloud.arsipDokumen;
+                    }
                     ensureArsipTahunanStructure();
                     saveData(true);
                     initAllViews(false);
