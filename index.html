@@ -1691,7 +1691,7 @@
                             </tr>
                         </thead>
                         <tbody id="users-tbody" class="divide-y divide-slate-100">
-                            <tr><td colspan="5" class="px-3 py-4 text-center text-slate-400 italic">Memuat daftar user...</td></tr>
+                            <tr><td colspan="6" class="px-3 py-4 text-center text-slate-400 italic">Memuat daftar user...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -4440,7 +4440,8 @@ function importTransaksiSpreadsheet(event) {
                         const jk = jkRaw.startsWith('P') ? 'P' : 'L';
                         const pramuka = toBool(r['Pramuka'] ?? r['pramuka'], true);
                         const futsal = toBool(r['Futsal'] ?? r['futsal'], false);
-                        added.push({ id: `sis-${Date.now()}-${idx}`, nama: nama.toUpperCase(), kelas, jk, pramuka, futsal });
+                        const activeSem = (document.getElementById('siswa-semester-filter')?.value || '').trim();
+                        added.push({ id: `sis-${Date.now()}-${idx}`, nama: nama.toUpperCase(), kelas, jk, pramuka, futsal, semester: activeSem });
                     });
                     if (!added.length) { showToast('Tidak ada data siswa valid di file Excel.', 'error'); return; }
                     if (!Array.isArray(appData.siswaEkskul)) appData.siswaEkskul = [];
@@ -5809,7 +5810,7 @@ function importTransaksiSpreadsheet(event) {
             window.print();
             setTimeout(() => {
                 document.body.classList.remove('printing-dokumen');
-                area.classList.remove('dok-margin-2cm');
+                area.classList.remove('dok-margin-15mm', 'dok-margin-2cm');
                 area.classList.add('hidden');
             }, 300);
         }
@@ -5820,14 +5821,18 @@ function importTransaksiSpreadsheet(event) {
             const use15mm = ['sk-honor', 'pernyataan', 'panitia'].includes(currentDokSubTab);
             const use2cm = currentDokSubTab === 'biodata';
             const marginLR = use2cm ? 20 : (use15mm ? 15 : 10);
+            const safeWidthPx = use2cm ? 645 : (use15mm ? 680 : 720);
 
             renderElementToPDF(src, {
                 filename: `Dokumen_${currentDokSubTab}.pdf`,
                 margin: [8, marginLR, 8, marginLR],
                 format: [215, 330],
                 orientation: 'portrait',
-                renderWidthPx: 794,
+                renderWidthPx: safeWidthPx,
                 extraPrep: (clone) => {
+                    clone.style.boxSizing = 'border-box';
+                    clone.style.minWidth = '0';
+                    clone.style.width = '100%';
                     clone.style.maxWidth = '100%';
                     clone.style.padding = '0';
                     clone.style.border = 'none';
@@ -6023,14 +6028,19 @@ function importTransaksiSpreadsheet(event) {
             temp.innerHTML = item.html;
             const use2cm = item.marginMode === '2cm';
             const use15mm = item.marginMode === '15mm';
+            const safeWidthPx = use2cm ? 645 : (use15mm ? 680 : 720);
 
             renderElementToPDF(temp, {
                 filename: `${sanitizeFileName(item.judul)}.pdf`,
                 margin: use2cm ? [8, 20, 8, 20] : (use15mm ? [8, 15, 8, 15] : [8, 10, 8, 10]),
                 format: [215, 330],
                 orientation: 'portrait',
-                renderWidthPx: 794,
+                renderWidthPx: safeWidthPx,
                 extraPrep: (clone) => {
+                    clone.style.boxSizing = 'border-box';
+                    clone.style.minWidth = '0';
+                    clone.style.width = '100%';
+                    clone.style.maxWidth = '100%';
                     clone.style.padding = '0';
                     clone.querySelectorAll('.sk-page-2, .sk-page-tt, .sk-page-break').forEach(pageEl => {
                         pageEl.style.borderTop = 'none';
