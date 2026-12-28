@@ -3241,7 +3241,8 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                 ppnNom,
                 pphNom,
                 totalBersih: subtotal + ppnNom - pphNom,
-                rkas: Number(document.getElementById('trx-rkas')?.value) || 0
+                rkas: Number(document.getElementById('trx-rkas')?.value) || 0,
+                noKwitansi: document.getElementById('trx-no-kwitansi')?.value.trim() || ''
             });
             appData.transaksi.push(newTrx);
             saveData();
