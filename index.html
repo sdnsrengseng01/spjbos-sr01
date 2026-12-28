@@ -6642,6 +6642,974 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
   }
 })();
 </script>
+<script>
+/* === FITUR TAMBAHAN: IMPORT SISWA & TRANSISI TAHUN AJARAN BARU ===
+   Berdiri sendiri (tidak mengubah kode/fungsi lama).
+   Otomatis menambah tombol di sebelah #siswa-semester-filter,
+   menyinkronkan dropdown semester baru, meluluskan Kelas 6,
+   menaikkan Kelas 1-5, dan mengimpor siswa baru (.xlsx/.xls/.csv atau copy-paste).
+*/
+(function () {
+    const TA_ROMAN_MAP = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6 };
+    const TA_NUM_TO_ROMAN = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V', 6: 'VI' };
+    let impTaImportedRows = [];
+    let impTaImportSourceLabel = '';
+    let impTaImportError = '';
+    let impTaPasteTimer = null;
+
+    function taEsc(str) {
+        if (typeof escapeHtml === 'function') return escapeHtml(str);
+        return String(str ?? '')
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function taToast(msg, type) {
+        if (typeof showToast === 'function') showToast(msg, type);
+        else alert(msg);
+    }
+
+    function taParseSemester(semStr) {
+        const m = String(semStr || '').trim().match(/^(\d{4})\/(\d{4})-(Ganjil|Genap)$/i);
+        if (!m) return null;
+        return {
+            y1: Number(m[1]),
+            y2: Number(m[2]),
+            term: m[3].toLowerCase() === 'genap' ? 'Genap' : 'Ganjil'
+        };
+    }
+
+    function taFormatSemesterLabel(semStr) {
+        const p = taParseSemester(semStr);
+        if (!p) return semStr;
+        return p.term === 'Ganjil'
+            ? `${p.y1}/${p.y2} - Ganjil (Jul-Des)`
+            : `${p.y1}/${p.y2} - Genap (Jan-Jun)`;
+    }
+
+    function taGetNextSemester(semStr) {
+        const p = taParseSemester(semStr);
+        if (!p) return '';
+        return p.term === 'Ganjil'
+            ? `${p.y1}/${p.y2}-Genap`
+            : `${p.y1 + 1}/${p.y2 + 1}-Ganjil`;
+    }
+
+    function taBuildSemesterPrefix(semStr) {
+        const p = taParseSemester(semStr);
+        if (p) {
+            return `${String(p.y1).slice(-2)}${String(p.y2).slice(-2)}-${p.term === 'Ganjil' ? 'S1' : 'S2'}-`;
+        }
+        const slug = String(semStr || 'SIS').toUpperCase().replace(/[^A-Z0-9]+/g, '').slice(0, 8) || 'SIS';
+        return `${slug}-`;
+    }
+
+    function taSortSemesters(list) {
+        return list.slice().sort((a, b) => {
+            const pa = taParseSemester(a);
+            const pb = taParseSemester(b);
+            if (pa && pb) {
+                if (pa.y1 !== pb.y1) return pa.y1 - pb.y1;
+                if (pa.y2 !== pb.y2) return pa.y2 - pb.y2;
+                return (pa.term === 'Ganjil' ? 1 : 2) - (pb.term === 'Ganjil' ? 1 : 2);
+            }
+            return a.localeCompare(b, 'id', { numeric: true });
+        });
+    }
+
+    function taGetAllSemesters(extraList) {
+        const set = new Set(['2026/2027-Ganjil', '2026/2027-Genap']);
+        ((typeof appData !== 'undefined' && Array.isArray(appData.siswaEkskul)) ? appData.siswaEkskul : [])
+            .forEach(s => {
+                const v = String(s.semester || s.Semester || '').trim();
+                if (v) set.add(v);
+            });
+        (extraList || []).forEach(v => {
+            const t = String(v || '').trim();
+            if (t) set.add(t);
+        });
+        return taSortSemesters(Array.from(set));
+    }
+
+    function syncSemesterDropdownOptions(selectMasterValue) {
+        const targetIds = ['siswa-semester-filter', 'dh-siswa-semester', 'dh-futsal-siswa-semester'];
+        const extra = selectMasterValue ? [selectMasterValue] : [];
+        const allSems = taGetAllSemesters(extra);
+        const signature = allSems.join('|');
+
+        targetIds.forEach(id => {
+            const sel = document.getElementById(id);
+            if (!sel) return;
+            if (sel.dataset.taSig !== signature) {
+                const prev = sel.value;
+                const existing = new Set(Array.from(sel.options).map(o => o.value));
+                allSems.forEach(s => {
+                    if (!existing.has(s)) {
+                        const opt = document.createElement('option');
+                        opt.value = s;
+                        opt.textContent = taFormatSemesterLabel(s);
+                        sel.appendChild(opt);
+                    }
+                });
+                // Urutkan ulang opsi semester setelah opsi "" (Semua Semester)
+                const allOpts = Array.from(sel.options);
+                const emptyOpt = allOpts.find(o => o.value === '');
+                const semOpts = allOpts.filter(o => o.value !== '').sort((a, b) => {
+                    const arr = taSortSemesters([a.value, b.value]);
+                    return arr[0] === a.value ? -1 : 1;
+                });
+                sel.innerHTML = '';
+                if (emptyOpt) sel.appendChild(emptyOpt);
+                semOpts.forEach(o => sel.appendChild(o));
+                if (Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+                sel.dataset.taSig = signature;
+            }
+            if (id === 'siswa-semester-filter' && selectMasterValue) {
+                sel.value = selectMasterValue;
+            }
+        });
+    }
+
+    function taParseKelas(rawKelas) {
+        const clean = String(rawKelas || '').trim().replace(/^kelas\s+/i, '').trim();
+        const mNum = clean.match(/^([1-6])(?!\d)(.*)$/);
+        if (mNum) {
+            return { tingkat: Number(mNum[1]), suffix: mNum[2], isRoman: false, clean };
+        }
+        const mRom = clean.match(/^(VI|IV|V|III|II|I)(?=$|\s|[-_])(.*)$/i);
+        if (mRom) {
+            return { tingkat: TA_ROMAN_MAP[mRom[1].toUpperCase()], suffix: mRom[2], isRoman: true, clean };
+        }
+        return { tingkat: null, suffix: '', isRoman: false, clean };
+    }
+
+    function taPromoteKelas(rawKelas) {
+        const info = taParseKelas(rawKelas);
+        if (info.tingkat === null) return { clean: info.clean || '-', isKelas6: false, status: 'Tetap' };
+        if (info.tingkat >= 6) return { clean: info.clean, isKelas6: true, status: 'Lulus' };
+        const nextNum = info.tingkat + 1;
+        const nextLabel = info.isRoman ? (TA_NUM_TO_ROMAN[nextNum] || String(nextNum)) : String(nextNum);
+        return { clean: nextLabel + info.suffix, isKelas6: false, status: 'Naik Kelas' };
+    }
+
+    function taDupKey(nama, kelas) {
+        return `${String(nama || '').trim().toUpperCase().replace(/\s+/g, ' ')}||${String(kelas || '').trim().toUpperCase().replace(/\s+/g, '')}`;
+    }
+
+    function taToBool(v, defVal) {
+        if (v === undefined || v === null) return defVal;
+        if (typeof v === 'boolean') return v;
+        const s = String(v).trim().toLowerCase();
+        if (!s) return defVal;
+        if (['ya', 'yes', 'y', 'true', '1', 'v', 'x', 'ikut', '✓', 'aktif'].includes(s)) return true;
+        if (['tidak', 'no', 'n', 'false', '0', '-', 'tdk', 'nonaktif'].includes(s)) return false;
+        return defVal;
+    }
+
+    function taParseJk(v) {
+        const s = String(v ?? '').trim().toUpperCase();
+        return (s.startsWith('P') || s.startsWith('W')) ? 'P' : 'L';
+    }
+
+    function taSplitDelimitedLine(line, delim) {
+        const out = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+            const ch = line[i];
+            if (ch === '"') {
+                if (inQuotes && line[i + 1] === '"') {
+                    cur += '"';
+                    i++;
+                } else {
+                    inQuotes = !inQuotes;
+                }
+            } else if (ch === delim && !inQuotes) {
+                out.push(cur.trim());
+                cur = '';
+            } else {
+                cur += ch;
+            }
+        }
+        out.push(cur.trim());
+        return out;
+    }
+
+    function taMapHeaderRow(cells) {
+        const map = {};
+        const namaKeys = ['nama', 'nama siswa', 'nama lengkap', 'nama_siswa', 'nama peserta didik', 'peserta didik'];
+        const kelasKeys = ['kelas', 'rombel', 'rombel saat ini', 'nama rombel', 'tingkat', 'kls'];
+        const jkKeys = ['jk', 'l/p', 'jenis kelamin', 'gender', 'kelamin'];
+        const pramKeys = ['pramuka', 'ekskul pramuka'];
+        const futKeys = ['futsal', 'ekskul futsal'];
+
+        cells.forEach((raw, idx) => {
+            const h = String(raw || '').trim().toLowerCase();
+            if (map.nama === undefined && namaKeys.includes(h)) map.nama = idx;
+            else if (map.kelas === undefined && kelasKeys.includes(h)) map.kelas = idx;
+            else if (map.jk === undefined && jkKeys.includes(h)) map.jk = idx;
+            else if (map.pramuka === undefined && pramKeys.includes(h)) map.pramuka = idx;
+            else if (map.futsal === undefined && futKeys.includes(h)) map.futsal = idx;
+        });
+        return map.nama !== undefined ? map : null;
+    }
+
+    function taRowsMatrixToStudents(matrix) {
+        const nonEmpty = (matrix || []).filter(r => Array.isArray(r) && r.some(c => String(c ?? '').trim() !== ''));
+        if (!nonEmpty.length) return [];
+
+        let headerMap = null;
+        let startIdx = 0;
+        const maxScan = Math.min(5, nonEmpty.length);
+        for (let i = 0; i < maxScan; i++) {
+            const m = taMapHeaderRow(nonEmpty[i]);
+            if (m) {
+                headerMap = m;
+                startIdx = i + 1;
+                break;
+            }
+        }
+        if (!headerMap) {
+            headerMap = { nama: 0, kelas: 1, jk: 2, pramuka: 3, futsal: 4 };
+            startIdx = 0;
+        }
+
+        const out = [];
+        for (let i = startIdx; i < nonEmpty.length; i++) {
+            const r = nonEmpty[i];
+            const nama = String(r[headerMap.nama] ?? '').trim().toUpperCase();
+            if (!nama) continue;
+            const kelasRaw = headerMap.kelas !== undefined ? r[headerMap.kelas] : '';
+            const kelasClean = taParseKelas(kelasRaw).clean || '-';
+            const jk = headerMap.jk !== undefined ? taParseJk(r[headerMap.jk]) : 'L';
+            const pramuka = headerMap.pramuka !== undefined ? taToBool(r[headerMap.pramuka], true) : true;
+            const futsal = headerMap.futsal !== undefined ? taToBool(r[headerMap.futsal], false) : false;
+            out.push({ nama, kelas: kelasClean, jk, pramuka, futsal });
+        }
+        return out;
+    }
+
+    function taParsePastedText(text) {
+        const lines = String(text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim() !== '');
+        if (!lines.length) return [];
+        const first = lines[0];
+        const tabCount = (first.match(/\t/g) || []).length;
+        const semiCount = (first.match(/;/g) || []).length;
+        const commaCount = (first.match(/,/g) || []).length;
+        const delim = tabCount > 0 ? '\t' : (semiCount >= commaCount && semiCount > 0 ? ';' : ',');
+        const matrix = lines.map(l => taSplitDelimitedLine(l, delim));
+        return taRowsMatrixToStudents(matrix);
+    }
+
+    function taGenerateIdFactory(targetSem) {
+        const prefix = taBuildSemesterPrefix(targetSem);
+        const existingIds = new Set();
+        let maxSeq = 0;
+        ((appData && appData.siswaEkskul) || []).forEach(s => {
+            const id = String(s.id || '');
+            existingIds.add(id);
+            if (id.startsWith(prefix)) {
+                const n = Number(id.slice(prefix.length));
+                if (!isNaN(n) && n > maxSeq) maxSeq = n;
+            }
+        });
+        return function nextId() {
+            let candidate;
+            do {
+                maxSeq++;
+                candidate = prefix + String(maxSeq).padStart(3, '0');
+            } while (existingIds.has(candidate));
+            existingIds.add(candidate);
+            return candidate;
+        };
+    }
+
+    function taGetFormState() {
+        const modeEl = document.querySelector('input[name="imp-ta-mode"]:checked');
+        const conflictEl = document.querySelector('input[name="imp-ta-conflict"]:checked');
+        return {
+            mode: modeEl ? modeEl.value : 'promote',
+            asal: (document.getElementById('imp-ta-asal')?.value || '').trim(),
+            target: (document.getElementById('imp-ta-target')?.value || '').trim(),
+            lulus6: Boolean(document.getElementById('imp-ta-lulus6')?.checked),
+            naikKelas: Boolean(document.getElementById('imp-ta-naik')?.checked),
+            salinFutsal: Boolean(document.getElementById('imp-ta-salin-futsal')?.checked),
+            conflictMode: conflictEl ? conflictEl.value : 'merge',
+            pasteText: document.getElementById('imp-ta-paste')?.value || ''
+        };
+    }
+
+    function taComputePlan() {
+        const st = taGetFormState();
+        const allSiswa = Array.isArray(appData.siswaEkskul) ? appData.siswaEkskul : [];
+        const existingInTarget = st.target
+            ? allSiswa.filter(s => String(s.semester || s.Semester || '').trim() === st.target)
+            : [];
+
+        const seenKeys = new Set();
+        if (st.conflictMode === 'merge') {
+            existingInTarget.forEach(s => seenKeys.add(taDupKey(s.nama, s.kelas)));
+        }
+
+        const nextId = taGenerateIdFactory(st.target || '2027/2028-Ganjil');
+        const newRows = [];
+        const previewRows = [];
+        const graduatedNames = [];
+        let promotedCount = 0;
+        let keptCount = 0;
+        let importedCount = 0;
+        let duplicateSkipped = 0;
+        let rawImportedSkippedKelas6 = 0;
+
+        if (st.mode === 'promote' && st.asal) {
+            const asalRows = allSiswa.filter(s => String(s.semester || s.Semester || '').trim() === st.asal);
+            asalRows.forEach(s => {
+                const info = taParseKelas(s.kelas);
+                if (st.lulus6 && info.tingkat !== null && info.tingkat >= 6) {
+                    graduatedNames.push(`${s.nama} (${info.clean})`);
+                    return;
+                }
+                let nextKelas = info.clean || '-';
+                let status = 'Tetap';
+                if (st.naikKelas) {
+                    const pr = taPromoteKelas(s.kelas);
+                    if (pr.isKelas6 && st.lulus6) {
+                        graduatedNames.push(`${s.nama} (${pr.clean})`);
+                        return;
+                    }
+                    nextKelas = pr.clean || nextKelas;
+                    status = pr.status;
+                }
+                const key = taDupKey(s.nama, nextKelas);
+                if (seenKeys.has(key)) {
+                    duplicateSkipped++;
+                    return;
+                }
+                seenKeys.add(key);
+                const rec = {
+                    id: nextId(),
+                    nama: String(s.nama || '').trim().toUpperCase(),
+                    kelas: nextKelas,
+                    jk: taParseJk(s.jk),
+                    pramuka: s.pramuka !== false,
+                    futsal: st.salinFutsal ? Boolean(s.futsal) : false,
+                    semester: st.target
+                };
+                newRows.push(rec);
+                previewRows.push({ ...rec, asalKelas: info.clean || '-', status });
+                if (status === 'Naik Kelas') promotedCount++;
+                else keptCount++;
+            });
+        }
+
+        const pasteRows = taParsePastedText(st.pasteText);
+        const rawIncoming = impTaImportedRows.length ? impTaImportedRows : pasteRows;
+        rawIncoming.forEach(r => {
+            const info = taParseKelas(r.kelas);
+            if (st.mode === 'full' && st.lulus6 && info.tingkat !== null && info.tingkat >= 6) {
+                rawImportedSkippedKelas6++;
+                graduatedNames.push(`${r.nama} (${info.clean})`);
+                return;
+            }
+            const cleanKelas = info.clean || '-';
+            const key = taDupKey(r.nama, cleanKelas);
+            if (seenKeys.has(key)) {
+                duplicateSkipped++;
+                return;
+            }
+            seenKeys.add(key);
+            const rec = {
+                id: nextId(),
+                nama: r.nama,
+                kelas: cleanKelas,
+                jk: r.jk,
+                pramuka: r.pramuka,
+                futsal: r.futsal,
+                semester: st.target
+            };
+            newRows.push(rec);
+            previewRows.push({ ...rec, asalKelas: '-', status: 'Siswa Baru' });
+            importedCount++;
+        });
+
+        const totalAfter = (st.conflictMode === 'replace' ? 0 : existingInTarget.length) + newRows.length;
+        return {
+            state: st,
+            existingInTargetCount: existingInTarget.length,
+            newRows,
+            previewRows,
+            graduatedCount: graduatedNames.length,
+            graduatedNames,
+            promotedCount,
+            keptCount,
+            importedCount,
+            duplicateSkipped,
+            rawImportedSkippedKelas6,
+            totalAfter,
+            sourceCount: rawIncoming.length
+        };
+    }
+
+    function renderImpTaPreview() {
+        const st = taGetFormState();
+        const promoteWrap = document.getElementById('imp-ta-promote-options');
+        const asalWrap = document.getElementById('imp-ta-asal-wrap');
+        const lulusLabel = document.getElementById('imp-ta-lulus6-label');
+        const naikWrap = document.getElementById('imp-ta-naik-wrap');
+        const futsalWrap = document.getElementById('imp-ta-futsal-wrap');
+        const isPromote = st.mode === 'promote';
+
+        if (asalWrap) asalWrap.classList.toggle('opacity-45', !isPromote);
+        if (asalWrap) asalWrap.classList.toggle('pointer-events-none', !isPromote);
+        if (naikWrap) naikWrap.classList.toggle('hidden', !isPromote);
+        if (futsalWrap) futsalWrap.classList.toggle('hidden', !isPromote);
+        if (lulusLabel) {
+            lulusLabel.textContent = isPromote
+                ? 'Luluskan Kelas 6 (tidak disalin ke semester baru)'
+                : 'Abaikan baris Kelas 6 dari file / paste';
+        }
+        if (promoteWrap) promoteWrap.classList.remove('hidden');
+
+        const fileInfo = document.getElementById('imp-ta-file-status');
+        if (fileInfo) {
+            if (impTaImportError) {
+                fileInfo.className = 'text-[11px] font-semibold text-red-600';
+                fileInfo.textContent = impTaImportError;
+            } else if (impTaImportedRows.length) {
+                fileInfo.className = 'text-[11px] font-semibold text-emerald-700';
+                fileInfo.textContent = `File aktif: ${impTaImportSourceLabel} (${impTaImportedRows.length} baris siswa). Hapus file jika ingin memakai kolom copy-paste.`;
+            } else {
+                fileInfo.className = 'text-[11px] text-slate-500';
+                fileInfo.textContent = 'Mendukung .xlsx, .xls, atau .csv (kolom: Nama, Kelas, L/P, Pramuka, Futsal).';
+            }
+        }
+        const clearBtn = document.getElementById('imp-ta-clear-file');
+        if (clearBtn) clearBtn.classList.toggle('hidden', !impTaImportedRows.length);
+
+        const plan = taComputePlan();
+
+        const warnBox = document.getElementById('imp-ta-conflict-box');
+        const warnCount = document.getElementById('imp-ta-conflict-count');
+        if (warnBox && warnCount) {
+            warnCount.textContent = `${plan.existingInTargetCount} siswa`;
+            warnBox.classList.toggle('hidden', plan.existingInTargetCount === 0);
+        }
+
+        const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val); };
+        setTxt('imp-ta-stat-lulus', plan.graduatedCount);
+        setTxt('imp-ta-stat-salin', plan.promotedCount + plan.keptCount);
+        setTxt('imp-ta-stat-baru', plan.importedCount);
+        setTxt('imp-ta-stat-dup', plan.duplicateSkipped);
+        setTxt('imp-ta-stat-total', plan.totalAfter);
+
+        const gradNote = document.getElementById('imp-ta-grad-note');
+        if (gradNote) {
+            if (plan.graduatedCount > 0) {
+                const sample = plan.graduatedNames.slice(0, 6).join(', ');
+                const more = plan.graduatedCount > 6 ? `, +${plan.graduatedCount - 6} lainnya` : '';
+                gradNote.textContent = `Kelas 6 yang diluluskan (riwayat semester lama tetap aman): ${sample}${more}`;
+                gradNote.classList.remove('hidden');
+            } else {
+                gradNote.classList.add('hidden');
+            }
+        }
+
+        const tbody = document.getElementById('imp-ta-preview-body');
+        const capInfo = document.getElementById('imp-ta-preview-cap');
+        if (tbody) {
+            const maxShow = 100;
+            const shown = plan.previewRows.slice(0, maxShow);
+            if (!shown.length) {
+                tbody.innerHTML = `<tr><td colspan="7" class="px-3 py-5 text-center text-slate-400 italic">Belum ada data baru yang akan dimasukkan. Pilih semester asal atau unggah/tempel daftar siswa baru.</td></tr>`;
+            } else {
+                tbody.innerHTML = shown.map((r, i) => {
+                    const badgeCls = r.status === 'Siswa Baru'
+                        ? 'bg-blue-100 text-blue-800'
+                        : (r.status === 'Naik Kelas' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700');
+                    const klsText = r.asalKelas && r.asalKelas !== '-' && r.asalKelas !== r.kelas
+                        ? `${taEsc(r.asalKelas)} → ${taEsc(r.kelas)}`
+                        : taEsc(r.kelas);
+                    return `
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-2.5 py-1.5 text-center">${i + 1}</td>
+                            <td class="px-2.5 py-1.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${badgeCls}">${taEsc(r.status)}</span></td>
+                            <td class="px-2.5 py-1.5 font-medium text-slate-800">${taEsc(r.nama)}</td>
+                            <td class="px-2.5 py-1.5 text-center whitespace-nowrap">${klsText}</td>
+                            <td class="px-2.5 py-1.5 text-center">${taEsc(r.jk)}</td>
+                            <td class="px-2.5 py-1.5 text-center">${r.pramuka ? 'Ya' : '-'}/${r.futsal ? 'Ya' : '-'}</td>
+                            <td class="px-2.5 py-1.5 font-mono text-[10px] text-slate-500">${taEsc(r.id)}</td>
+                        </tr>`;
+                }).join('');
+            }
+            if (capInfo) {
+                capInfo.textContent = plan.previewRows.length > maxShow
+                    ? `Menampilkan ${maxShow} dari ${plan.previewRows.length} siswa baru yang akan disimpan.`
+                    : `Total ${plan.previewRows.length} baris baru siap disimpan ke ${st.target || '(target kosong)'}.`;
+            }
+        }
+
+        const btn = document.getElementById('imp-ta-btn-commit');
+        if (btn) {
+            const invalidTarget = !st.target;
+            btn.disabled = invalidTarget || plan.newRows.length === 0 || (isPromote && !st.asal && plan.importedCount === 0);
+            btn.classList.toggle('opacity-50', btn.disabled);
+            btn.classList.toggle('cursor-not-allowed', btn.disabled);
+        }
+    }
+
+    function onTargetSemesterChanged() {
+        const target = (document.getElementById('imp-ta-target')?.value || '').trim();
+        const p = taParseSemester(target);
+        const naik = document.getElementById('imp-ta-naik');
+        const lulus = document.getElementById('imp-ta-lulus6');
+        const mode = document.querySelector('input[name="imp-ta-mode"]:checked')?.value || 'promote';
+        if (p && mode === 'promote') {
+            if (naik) naik.checked = (p.term === 'Ganjil');
+            if (lulus) lulus.checked = (p.term === 'Ganjil');
+        }
+        renderImpTaPreview();
+    }
+
+    function onModeChanged() {
+        const mode = document.querySelector('input[name="imp-ta-mode"]:checked')?.value || 'promote';
+        const lulus = document.getElementById('imp-ta-lulus6');
+        if (lulus) {
+            if (mode === 'full') lulus.checked = false;
+            else {
+                const p = taParseSemester(document.getElementById('imp-ta-target')?.value || '');
+                lulus.checked = p ? (p.term === 'Ganjil') : true;
+            }
+        }
+        renderImpTaPreview();
+    }
+
+    function handleImpTaFileChange(ev) {
+        const file = ev.target.files?.[0];
+        if (!file) return;
+        impTaImportError = '';
+        if (typeof XLSX === 'undefined') {
+            impTaImportError = 'Library SheetJS (XLSX) tidak tersedia. Gunakan kolom Copy-Paste di bawah.';
+            renderImpTaPreview();
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+                const sheet = wb.Sheets[wb.SheetNames[0]];
+                const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+                const parsed = taRowsMatrixToStudents(matrix);
+                if (!parsed.length) {
+                    impTaImportedRows = [];
+                    impTaImportSourceLabel = '';
+                    impTaImportError = 'Tidak ada baris siswa valid di file tersebut. Pastikan ada kolom Nama dan Kelas.';
+                } else {
+                    impTaImportedRows = parsed;
+                    impTaImportSourceLabel = file.name;
+                    impTaImportError = '';
+                }
+            } catch (err) {
+                impTaImportedRows = [];
+                impTaImportSourceLabel = '';
+                impTaImportError = 'Gagal membaca file: ' + (err.message || err);
+            }
+            renderImpTaPreview();
+        };
+        reader.readAsArrayBuffer(file);
+    }
+
+    function downloadImpTaTemplate() {
+        const sample = [
+            { 'Nama Siswa': 'ADNAN PRADANA', 'Kelas': '1 A', 'L/P': 'L', 'Pramuka': 'Ya', 'Futsal': 'Tidak' },
+            { 'Nama Siswa': 'AISYAH RAHMA', 'Kelas': '1 A', 'L/P': 'P', 'Pramuka': 'Ya', 'Futsal': 'Tidak' }
+        ];
+        if (typeof XLSX !== 'undefined') {
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sample), 'Siswa_Baru');
+            XLSX.writeFile(wb, 'Template_Import_Siswa_Tahun_Baru.xlsx');
+        } else {
+            const csv = 'Nama Siswa,Kelas,L/P,Pramuka,Futsal\nADNAN PRADANA,1 A,L,Ya,Tidak\nAISYAH RAHMA,1 A,P,Ya,Tidak\n';
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'Template_Import_Siswa_Tahun_Baru.csv';
+            a.click();
+            URL.revokeObjectURL(a.href);
+        }
+    }
+
+    function commitImportTahunAjaran() {
+        if (typeof isViewerRole === 'function' && isViewerRole()) {
+            taToast('Mode Lihat Saja: tidak bisa mengimpor data.', 'error');
+            return;
+        }
+        const needCloud = (typeof IS_GAS !== 'undefined' && IS_GAS) ||
+            (typeof GAS_API_URL !== 'undefined' && GAS_API_URL && !GAS_API_URL.includes('TEMPEL_URL'));
+        if (needCloud && typeof isCloudReady !== 'undefined' && !isCloudReady) {
+            alert('Data dari Google Sheets belum selesai dimuat. Tunggu sebentar atau klik "Muat Ulang Sheet" terlebih dahulu agar data lama tidak tertimpa.');
+            return;
+        }
+
+        const plan = taComputePlan();
+        if (!plan.state.target) {
+            taToast('Semester target wajib diisi (contoh: 2027/2028-Ganjil).', 'error');
+            return;
+        }
+        if (!plan.newRows.length) {
+            taToast('Tidak ada data siswa baru untuk disimpan.', 'error');
+            return;
+        }
+
+        let confirmMsg =
+            `Simpan data siswa untuk semester ${plan.state.target}?\n\n` +
+            `• Lulus / diabaikan (Kelas 6): ${plan.graduatedCount} siswa\n` +
+            `• Naik kelas / disalin (Kelas 1–5): ${plan.promotedCount + plan.keptCount} siswa\n` +
+            `• Siswa baru dari file/paste: ${plan.importedCount} siswa\n` +
+            `• Duplikat dilewati: ${plan.duplicateSkipped} siswa\n` +
+            `• Total siswa di ${plan.state.target}: ${plan.totalAfter} siswa\n\n` +
+            `Riwayat semester sebelumnya TIDAK dihapus.`;
+        if (plan.state.conflictMode === 'replace' && plan.existingInTargetCount > 0) {
+            confirmMsg += `\n\nPERHATIAN: ${plan.existingInTargetCount} data lama di semester ${plan.state.target} akan DIGANTI.`;
+        }
+        if (!confirm(confirmMsg)) return;
+
+        if (!Array.isArray(appData.siswaEkskul)) appData.siswaEkskul = [];
+        if (plan.state.conflictMode === 'replace') {
+            appData.siswaEkskul = appData.siswaEkskul.filter(
+                s => String(s.semester || s.Semester || '').trim() !== plan.state.target
+            );
+        }
+        appData.siswaEkskul.push(...plan.newRows);
+
+        syncSemesterDropdownOptions(plan.state.target);
+        if (typeof saveData === 'function') saveData();
+        if (typeof renderSiswaTable === 'function') renderSiswaTable();
+        if (typeof renderPencarianSiswaEkskul === 'function') renderPencarianSiswaEkskul();
+        if (typeof populateSiswaEkskulControls === 'function') populateSiswaEkskulControls();
+        if (typeof renderDaftarHadirSiswaEkskul === 'function') {
+            renderDaftarHadirSiswaEkskul('pramuka');
+            renderDaftarHadirSiswaEkskul('futsal');
+        }
+
+        closeModalImportTahunAjaran();
+        taToast(`Berhasil menyimpan ${plan.newRows.length} siswa ke ${plan.state.target}.`);
+    }
+
+    function openModalImportTahunAjaran() {
+        if (typeof isViewerRole === 'function' && isViewerRole()) return;
+        syncSemesterDropdownOptions();
+
+        const asalSel = document.getElementById('imp-ta-asal');
+        const targetInp = document.getElementById('imp-ta-target');
+        const dl = document.getElementById('imp-ta-target-list');
+        const sems = taGetAllSemesters();
+
+        if (asalSel) {
+            const curMaster = (document.getElementById('siswa-semester-filter')?.value || '').trim();
+            const counts = {};
+            ((appData && appData.siswaEkskul) || []).forEach(s => {
+                const v = String(s.semester || s.Semester || '').trim();
+                if (v) counts[v] = (counts[v] || 0) + 1;
+            });
+            asalSel.innerHTML = sems.map(s =>
+                `<option value="${taEsc(s)}">${taEsc(taFormatSemesterLabel(s))} (${counts[s] || 0} siswa)</option>`
+            ).join('');
+            const withData = sems.filter(s => (counts[s] || 0) > 0);
+            const defaultAsal = (curMaster && counts[curMaster] > 0)
+                ? curMaster
+                : (withData[withData.length - 1] || sems[0] || '2026/2027-Ganjil');
+            asalSel.value = defaultAsal;
+
+            const nextSem = taGetNextSemester(defaultAsal) || '2027/2028-Ganjil';
+            if (targetInp) targetInp.value = nextSem;
+            if (dl) {
+                const sug = taGetAllSemesters([nextSem, taGetNextSemester(nextSem)]);
+                dl.innerHTML = sug.map(s => `<option value="${taEsc(s)}"></option>`).join('');
+            }
+        }
+
+        // Reset input file/paste
+        impTaImportedRows = [];
+        impTaImportSourceLabel = '';
+        impTaImportError = '';
+        const fileEl = document.getElementById('imp-ta-file');
+        if (fileEl) fileEl.value = '';
+        const pasteEl = document.getElementById('imp-ta-paste');
+        if (pasteEl) pasteEl.value = '';
+
+        const modePromote = document.querySelector('input[name="imp-ta-mode"][value="promote"]');
+        if (modePromote) modePromote.checked = true;
+        const mergeRadio = document.querySelector('input[name="imp-ta-conflict"][value="merge"]');
+        if (mergeRadio) mergeRadio.checked = true;
+        const salinFutsal = document.getElementById('imp-ta-salin-futsal');
+        if (salinFutsal) salinFutsal.checked = true;
+
+        onTargetSemesterChanged();
+
+        const m = document.getElementById('modal-import-tahun-ajaran');
+        if (m) {
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+    }
+
+    function closeModalImportTahunAjaran() {
+        const m = document.getElementById('modal-import-tahun-ajaran');
+        if (m) {
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+    }
+
+    function injectModalAndButton() {
+        const filterEl = document.getElementById('siswa-semester-filter');
+        if (filterEl && !document.getElementById('btn-import-tahun-ajaran')) {
+            const parent = filterEl.parentElement;
+            if (parent) {
+                parent.classList.add('sm:flex-wrap', 'sm:justify-end');
+            }
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.id = 'btn-import-tahun-ajaran';
+            btn.className = 'admin-only inline-flex items-center justify-center gap-1.5 bg-brand-800 hover:bg-brand-900 text-white font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow-sm whitespace-nowrap transition';
+            btn.innerHTML = '<i class="ph ph-upload-simple text-base"></i> Import / Tahun Ajaran';
+            btn.addEventListener('click', openModalImportTahunAjaran);
+            filterEl.insertAdjacentElement('afterend', btn);
+        }
+
+        if (!document.getElementById('modal-import-tahun-ajaran')) {
+            const modalHtml = `
+            <div id="modal-import-tahun-ajaran" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 no-print">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-4xl p-5 sm:p-6 flex flex-col max-h-[90vh]">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                                <i class="ph-fill ph-student text-brand-800 text-xl"></i>
+                                Import Siswa &amp; Transisi Tahun Ajaran Baru
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Riwayat siswa &amp; absensi semester lama tetap tersimpan utuh dan tidak dihapus.</p>
+                        </div>
+                        <button type="button" id="imp-ta-btn-close-x" class="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg">
+                            <i class="ph ph-x text-lg"></i>
+                        </button>
+                    </div>
+
+                    <div class="overflow-y-auto space-y-4 py-4 pr-1">
+                        <!-- Mode -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer hover:bg-blue-50/40">
+                                <input type="radio" name="imp-ta-mode" value="promote" checked class="mt-0.5">
+                                <div>
+                                    <span class="block text-xs font-bold text-slate-800">Salin / Naik Kelas 1–5 + Tambah Siswa Baru</span>
+                                    <span class="block text-[11px] text-slate-500">Cocok untuk ganti semester / tahun ajaran (file hanya berisi Kelas 1 baru + pindahan).</span>
+                                </div>
+                            </label>
+                            <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer hover:bg-blue-50/40">
+                                <input type="radio" name="imp-ta-mode" value="full" class="mt-0.5">
+                                <div>
+                                    <span class="block text-xs font-bold text-slate-800">Impor Penuh Kelas 1–6 dari File / Paste</span>
+                                    <span class="block text-[11px] text-slate-500">Tidak menyalin dari semester asal (misal langsung unggah daftar aktif Dapodik/Excel).</span>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Semester Asal & Target -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div id="imp-ta-asal-wrap">
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Semester Asal (Data Sumber)</label>
+                                <select id="imp-ta-asal" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white outline-none"></select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Semester Target (Data Baru) *</label>
+                                <input type="text" id="imp-ta-target" list="imp-ta-target-list" placeholder="Contoh: 2027/2028-Ganjil" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-brand-800 outline-none">
+                                <datalist id="imp-ta-target-list"></datalist>
+                            </div>
+                        </div>
+
+                        <!-- Opsi Transisi -->
+                        <div id="imp-ta-promote-options" class="flex flex-wrap gap-x-5 gap-y-2 bg-blue-50/50 border border-blue-200 rounded-xl px-4 py-3">
+                            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                                <input type="checkbox" id="imp-ta-lulus6" checked class="w-4 h-4 rounded border-slate-300">
+                                <span id="imp-ta-lulus6-label">Luluskan Kelas 6 (tidak disalin ke semester baru)</span>
+                            </label>
+                            <label id="imp-ta-naik-wrap" class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                                <input type="checkbox" id="imp-ta-naik" checked class="w-4 h-4 rounded border-slate-300">
+                                <span>Naikkan Kelas 1–5 satu tingkat otomatis</span>
+                            </label>
+                            <label id="imp-ta-futsal-wrap" class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                                <input type="checkbox" id="imp-ta-salin-futsal" checked class="w-4 h-4 rounded border-slate-300">
+                                <span>Pertahankan status ekskul Futsal</span>
+                            </label>
+                        </div>
+
+                        <!-- Peringatan jika Semester Target sudah terisi -->
+                        <div id="imp-ta-conflict-box" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
+                            <p class="text-xs font-bold text-amber-800">
+                                Semester target sudah berisi <span id="imp-ta-conflict-count">0 siswa</span>. Pilih perlakuan data:
+                            </p>
+                            <div class="flex flex-wrap gap-4 text-xs font-semibold text-slate-700">
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                                    <input type="radio" name="imp-ta-conflict" value="merge" checked>
+                                    <span>Tambahkan saja (lewati duplikat nama+kelas)</span>
+                                </label>
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer text-red-700">
+                                    <input type="radio" name="imp-ta-conflict" value="replace">
+                                    <span>Ganti seluruh data di semester target ini saja</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Upload / Paste -->
+                        <div class="border border-slate-200 rounded-xl p-4 space-y-3 bg-white">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <p class="text-xs font-bold text-slate-800 uppercase tracking-wide">Input Data Siswa Baru (File atau Copy-Paste)</p>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button type="button" id="imp-ta-btn-template" class="inline-flex items-center gap-1 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-semibold text-xs px-3 py-1.5 rounded-lg">
+                                        <i class="ph ph-download-simple text-sm"></i> Template Excel
+                                    </button>
+                                    <label class="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs px-3 py-1.5 rounded-lg cursor-pointer">
+                                        <i class="ph ph-file-xls text-sm"></i> Pilih File (.xlsx/.csv)
+                                        <input type="file" id="imp-ta-file" accept=".xlsx,.xls,.csv" class="hidden">
+                                    </label>
+                                    <button type="button" id="imp-ta-clear-file" class="hidden bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-semibold text-xs px-2.5 py-1.5 rounded-lg">
+                                        Hapus File
+                                    </button>
+                                </div>
+                            </div>
+                            <p id="imp-ta-file-status" class="text-[11px] text-slate-500">Mendukung .xlsx, .xls, atau .csv (kolom: Nama, Kelas, L/P, Pramuka, Futsal).</p>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Atau copy-paste langsung dari Excel / Google Sheets (opsional baris judul di paling atas):</label>
+                                <textarea id="imp-ta-paste" rows="4" placeholder="Contoh:&#10;Nama&#9;Kelas&#9;L/P&#9;Pramuka&#9;Futsal&#10;BUDI SANTOSO&#9;1 A&#9;L&#9;Ya&#9;Tidak&#10;SITI AMINAH&#9;1 A&#9;P&#9;Ya&#9;Tidak" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono outline-none focus:ring-2 focus:ring-brand-600"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Ringkasan Angka -->
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center">
+                            <div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+                                <span class="block text-[10px] font-semibold text-slate-500 uppercase">Lulus Kls 6</span>
+                                <span id="imp-ta-stat-lulus" class="text-lg font-bold text-slate-700">0</span>
+                            </div>
+                            <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-2.5">
+                                <span class="block text-[10px] font-semibold text-emerald-700 uppercase">Naik/Disalin</span>
+                                <span id="imp-ta-stat-salin" class="text-lg font-bold text-emerald-800">0</span>
+                            </div>
+                            <div class="rounded-xl border border-blue-200 bg-blue-50 p-2.5">
+                                <span class="block text-[10px] font-semibold text-blue-700 uppercase">Siswa Baru</span>
+                                <span id="imp-ta-stat-baru" class="text-lg font-bold text-blue-800">0</span>
+                            </div>
+                            <div class="rounded-xl border border-amber-200 bg-amber-50 p-2.5">
+                                <span class="block text-[10px] font-semibold text-amber-700 uppercase">Duplikat</span>
+                                <span id="imp-ta-stat-dup" class="text-lg font-bold text-amber-800">0</span>
+                            </div>
+                            <div class="rounded-xl border border-brand-800/30 bg-blue-50 p-2.5 col-span-2 sm:col-span-1">
+                                <span class="block text-[10px] font-semibold text-brand-800 uppercase">Total Target</span>
+                                <span id="imp-ta-stat-total" class="text-lg font-bold text-brand-900">0</span>
+                            </div>
+                        </div>
+                        <p id="imp-ta-grad-note" class="hidden text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2"></p>
+
+                        <!-- Preview Tabel -->
+                        <div class="border border-slate-200 rounded-xl overflow-hidden">
+                            <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-[11px] font-semibold text-slate-600">
+                                <span>Preview Data yang Akan Ditambahkan</span>
+                                <span id="imp-ta-preview-cap">0 baris</span>
+                            </div>
+                            <div class="overflow-x-auto max-h-56 overflow-y-auto">
+                                <table class="w-full text-xs text-left">
+                                    <thead class="sticky top-0">
+                                        <tr>
+                                            <th class="px-2.5 py-1.5 w-10 text-center">No</th>
+                                            <th class="px-2.5 py-1.5 w-24">Status</th>
+                                            <th class="px-2.5 py-1.5">Nama Siswa</th>
+                                            <th class="px-2.5 py-1.5 text-center w-28">Kelas</th>
+                                            <th class="px-2.5 py-1.5 text-center w-12">L/P</th>
+                                            <th class="px-2.5 py-1.5 text-center w-20">Prm/Fts</th>
+                                            <th class="px-2.5 py-1.5 w-28">ID Unik</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="imp-ta-preview-body" class="divide-y divide-slate-100 bg-white"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-100 shrink-0">
+                        <button type="button" id="imp-ta-btn-batal" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-semibold">Batal</button>
+                        <button type="button" id="imp-ta-btn-commit" class="inline-flex items-center gap-1.5 bg-brand-800 hover:bg-brand-900 text-white font-semibold text-sm px-5 py-2 rounded-xl shadow-sm">
+                            <i class="ph ph-check-circle text-base"></i> Proses &amp; Simpan ke Semester Baru
+                        </button>
+                    </div>
+                </div>
+            </div>`;
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+
+            document.getElementById('imp-ta-btn-close-x')?.addEventListener('click', closeModalImportTahunAjaran);
+            document.getElementById('imp-ta-btn-batal')?.addEventListener('click', closeModalImportTahunAjaran);
+            document.getElementById('imp-ta-btn-commit')?.addEventListener('click', commitImportTahunAjaran);
+            document.getElementById('imp-ta-btn-template')?.addEventListener('click', downloadImpTaTemplate);
+            document.getElementById('imp-ta-file')?.addEventListener('change', handleImpTaFileChange);
+            document.getElementById('imp-ta-clear-file')?.addEventListener('click', () => {
+                impTaImportedRows = [];
+                impTaImportSourceLabel = '';
+                impTaImportError = '';
+                const f = document.getElementById('imp-ta-file');
+                if (f) f.value = '';
+                renderImpTaPreview();
+            });
+
+            document.querySelectorAll('input[name="imp-ta-mode"]').forEach(r => r.addEventListener('change', onModeChanged));
+            document.querySelectorAll('input[name="imp-ta-conflict"]').forEach(r => r.addEventListener('change', renderImpTaPreview));
+            document.getElementById('imp-ta-asal')?.addEventListener('change', () => {
+                const asal = document.getElementById('imp-ta-asal')?.value || '';
+                const next = taGetNextSemester(asal);
+                if (next) {
+                    document.getElementById('imp-ta-target').value = next;
+                    onTargetSemesterChanged();
+                } else {
+                    renderImpTaPreview();
+                }
+            });
+            document.getElementById('imp-ta-target')?.addEventListener('input', () => {
+                clearTimeout(impTaPasteTimer);
+                impTaPasteTimer = setTimeout(onTargetSemesterChanged, 180);
+            });
+            document.getElementById('imp-ta-lulus6')?.addEventListener('change', renderImpTaPreview);
+            document.getElementById('imp-ta-naik')?.addEventListener('change', renderImpTaPreview);
+            document.getElementById('imp-ta-salin-futsal')?.addEventListener('change', renderImpTaPreview);
+            document.getElementById('imp-ta-paste')?.addEventListener('input', () => {
+                clearTimeout(impTaPasteTimer);
+                impTaPasteTimer = setTimeout(renderImpTaPreview, 200);
+            });
+        }
+    }
+
+    function hookSemesterDropdownSync() {
+        // Pastikan dropdown semester di Master & Daftar Hadir ikut terisi
+        // ketika data selesai dimuat ulang dari Google Sheets lewat syncFromCloud()
+        if (typeof window.renderSiswaTable === 'function' && !window.renderSiswaTable._taWrapped) {
+            const origRender = window.renderSiswaTable;
+            const wrapped = function () {
+                syncSemesterDropdownOptions();
+                return origRender.apply(this, arguments);
+            };
+            wrapped._taWrapped = true;
+            window.renderSiswaTable = wrapped;
+        }
+    }
+
+    function initImportTahunAjaranFeature() {
+        injectModalAndButton();
+        hookSemesterDropdownSync();
+        syncSemesterDropdownOptions();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initImportTahunAjaranFeature);
+    } else {
+        initImportTahunAjaranFeature();
+    }
+})();
+</script>
     
 </body>
 </html>
