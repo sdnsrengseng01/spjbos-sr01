@@ -202,58 +202,116 @@
         }
 
         @media print {
-            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-            html, body { height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #fff !important; }
-            body.printing-daftar-hadir > :not(#dh-print-area):not(#toast-container),
-            body.printing-daftar-hadir main, body.printing-daftar-hadir aside,
-            body.printing-daftar-hadir header, body.printing-daftar-hadir #sidebar-backdrop,
-            body.printing-daftar-hadir #modal-edit-pegawai { display: none !important; }
-                        body.printing-dokumen > :not(#dok-print-area):not(#toast-container),
-            body.printing-dokumen main, body.printing-dokumen aside,
-            body.printing-dokumen header, body.printing-dokumen #sidebar-backdrop { display: none !important; }
-            body.printing-dokumen #dok-print-area { display: block !important; position: static !important; width: 100% !important; margin: 0 auto !important; padding: 4mm 8mm !important; background: #fff !important; font-family: Arial, Helvetica, sans-serif !important; color: #000 !important; }
+            *, *::before, *::after {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                box-sizing: border-box !important;
+            }
+        
+            html, body {
+                width: 100% !important;
+                height: auto !important;
+                min-height: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
+                background: #fff !important;
+            }
+        
+            /* Sembunyikan chrome aplikasi */
+            aside, header, nav, #sidebar-backdrop, #modal-edit-pegawai, .no-print {
+                display: none !important;
+            }
+        
+            /* Mode cetak dokumen (Panitia, Biodata, Pernyataan, SK Honor) */
+            body.printing-dokumen > :not(#dok-print-area):not(#toast-container),
+            body.printing-dokumen main {
+                display: none !important;
+            }
+            body.printing-dokumen #dok-print-area {
+                display: block !important;
+                position: static !important;
+                left: auto !important;
+                right: auto !important;
+                transform: none !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+                margin: 0 auto !important;
+                padding: 4mm 8mm !important;
+                overflow: visible !important;
+                background: #fff !important;
+                font-family: Arial, Helvetica, sans-serif !important;
+                color: #000 !important;
+            }
             body.printing-dokumen #dok-print-area.dok-margin-2cm { padding: 4mm 20mm !important; }
             body.printing-dokumen #dok-print-area.dok-margin-15mm { padding: 4mm 15mm !important; }
-            body.printing-daftar-hadir #dh-print-area { display: block !important; position: static !important; width: 100% !important; margin: 0 auto !important; padding: 0 2mm !important; background: #fff !important; font-family: Arial, Helvetica, sans-serif !important; }
+            body.printing-dokumen #dok-print-area * {
+                max-width: 100% !important;
+                overflow: visible !important;
+            }
+            body.printing-dokumen #dok-print-area table {
+                width: 100% !important;
+                table-layout: fixed !important;
+                border-collapse: collapse !important;
+            }
+        
+            /* Mode cetak daftar hadir */
+            body.printing-daftar-hadir > :not(#dh-print-area):not(#toast-container),
+            body.printing-daftar-hadir main {
+                display: none !important;
+            }
+            body.printing-daftar-hadir #dh-print-area {
+                display: block !important;
+                position: static !important;
+                transform: none !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 auto !important;
+                padding: 0 2mm !important;
+                overflow: visible !important;
+                background: #fff !important;
+                font-family: Arial, Helvetica, sans-serif !important;
+            }
+        
             .dh-fit-f4 { page-break-inside: avoid !important; break-inside: avoid !important; }
             .dh-fit-f4 .kop-border, .dh-fit-f4 .kop-wrapper { margin-bottom: 18px !important; padding-bottom: 4px !important; }
             .dh-fit-f4 table { margin-bottom: 10px !important; }
             .dh-fit-f4 tbody td { padding-top: 1px !important; padding-bottom: 1px !important; line-height: 1.15 !important; }
             .dh-fit-f4 .dh-sig-space { height: 48px !important; }
-            body:not(.printing-daftar-hadir) aside, body:not(.printing-daftar-hadir) header,
-            body:not(.printing-daftar-hadir) #sidebar-backdrop, body:not(.printing-daftar-hadir) #modal-edit-pegawai,
-            body:not(.printing-daftar-hadir) #dh-print-area { display: none !important; }
+        
+            /* Kwitansi: hindari position: fixed yang bikin terpotong */
+            body.printing-kwitansi > :not(#print-area):not(#toast-container),
+            body.printing-kwitansi main {
+                display: none !important;
+            }
             body.printing-kwitansi #print-area {
-                position: fixed !important;
-                inset: 0 !important;
-                width: 310mm !important;
-                height: 199mm !important;
-                margin: auto !important;
+                display: block !important;
+                position: static !important;
+                transform: none !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                height: auto !important;
+                margin: 0 auto !important;
                 padding: 0 !important;
                 border: none !important;
                 box-shadow: none !important;
-                display: flex !important;
-                align-items: center !important;
-                justify-content: center !important;
                 background: #fff !important;
             }
             body.printing-kwitansi .kwitansi-frame {
                 width: 100% !important;
                 max-width: none !important;
-                height: 100% !important;
-                display: flex !important;
-                flex-direction: column !important;
             }
             body.printing-kwitansi .kwitansi-frame-inner {
-                flex: 1 1 auto !important;
-                display: flex !important;
-                flex-direction: column !important;
-                justify-content: space-between !important;
                 padding: 10mm 14mm !important;
             }
+        
             @page { size: 215mm 330mm portrait; margin: 6mm 10mm; }
             @page kwitansi_f4_landscape { size: 330mm 215mm landscape; margin: 8mm 10mm; }
-            body.printing-kwitansi { page: kwitansi_f4_landscape; }
+            body.printing-kwitansi,
+            body.printing-tt,
+            body.printing-ringkasan { page: kwitansi_f4_landscape; }
+        
             body.printing-tt #print-area {
                 width: 100% !important;
                 margin: 0 auto !important;
@@ -262,64 +320,24 @@
                 box-shadow: none !important;
                 background: #fff !important;
             }
-            body.printing-tt .tt-doc {
-                max-width: none !important;
-                padding: 0 !important;
-            }
-            body.printing-tt { page: kwitansi_f4_landscape; }
-            body.printing-ringkasan {
-                page: kwitansi_f4_landscape;
-            }            
-            body.printing-ringkasan main {
-                padding: 0 !important;
-                margin: 0 !important;
-            }
-            body.printing-ringkasan #tab-ringkasan {
-                display: block !important;
-                margin: 0 !important;
-                padding: 0 !important;
-            }
+            body.printing-tt .tt-doc { max-width: none !important; padding: 0 !important; }
+        
+            body.printing-ringkasan main { padding: 0 !important; margin: 0 !important; }
+            body.printing-ringkasan #tab-ringkasan { display: block !important; margin: 0 !important; padding: 0 !important; }
             body.printing-ringkasan #tab-ringkasan > div {
-                border: none !important;
-                box-shadow: none !important;
-                padding: 0 !important;
-                margin: 0 !important;
-                overflow: visible !important;
+                border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; overflow: visible !important;
             }
             body.printing-ringkasan #ringkasan-print-area {
-                min-width: 0 !important;
-                width: 100% !important;
-                max-width: 100% !important;
-                margin: 0 !important;
-                padding: 0 !important;
+                min-width: 0 !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important;
             }
             body.printing-ringkasan #ringkasan-table {
-                width: 100% !important;
-                table-layout: auto !important;
-                font-size: 7pt !important;
-                line-height: 1.2 !important;
+                width: 100% !important; table-layout: auto !important; font-size: 7pt !important; line-height: 1.2 !important;
             }
             body.printing-ringkasan #ringkasan-table th,
             body.printing-ringkasan #ringkasan-table td {
-                padding: 2px 3px !important;
-                word-wrap: break-word !important;
-                min-width: 0 !important;
-                width: auto !important;
+                padding: 2px 3px !important; word-wrap: break-word !important; min-width: 0 !important; width: auto !important;
             }
-            .no-print { display: none !important; }
         }
-        .kop-border { border-bottom: 3px solid #0f172a; padding-bottom: 10px; position: relative; }
-        .kop-border::after { content: ''; position: absolute; left: 0; right: 0; bottom: -5px; border-bottom: 1px solid #0f172a; }
-        .dok-sk-list {
-        margin: 0;
-        padding-left: 1.4em;
-        list-style-position: outside;
-    }
-    .dok-sk-list li {
-        margin-bottom: 4px;
-        padding-left: 4px;
-        text-align: justify;
-    }
     </style>
     <style>
   /* === TEMA HIJAU KALEM (SAGE / EMERALD LEMBUT) === */
