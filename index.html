@@ -1160,9 +1160,6 @@
                     <button type="button" onclick="downloadRingkasanExcel()" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm">
                         <i class="ph ph-file-xls text-lg"></i> Download Excel
                     </button>
-                    <button type="button" onclick="downloadRingkasanPDF()" class="inline-flex items-center gap-2 bg-brand-800 hover:bg-brand-900 text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm">
-                        <i class="ph ph-file-pdf text-lg"></i> Download PDF
-                    </button>
                     <button type="button" onclick="printRingkasanBelanja()" class="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm">
                         <i class="ph ph-printer text-lg"></i> Cetak
                     </button>
@@ -1193,9 +1190,6 @@
                 <div class="flex flex-wrap items-center gap-2">
                     <button id="btn-print-cetak" type="button" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm">
                         <i class="ph ph-printer text-lg"></i> Cetak / Simpan PDF (F4)
-                    </button>
-                    <button type="button" onclick="saveDocumentAsPDF()" class="inline-flex items-center gap-2 bg-brand-800 hover:bg-brand-900 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm">
-                        <i class="ph ph-file-pdf text-lg"></i> Simpan PDF
                     </button>
                 </div>
             </div>
@@ -1291,9 +1285,6 @@
                     </div>
                     <button type="button" onclick="printDaftarHadir()" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm">
                         <i class="ph ph-printer text-lg"></i> Cetak
-                    </button>
-                    <button type="button" onclick="downloadDaftarHadir()" class="inline-flex items-center gap-2 bg-brand-800 hover:bg-brand-900 text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm">
-                        <i class="ph ph-file-pdf text-lg"></i> PDF
                     </button>
                 </div>
             </div>
@@ -1719,9 +1710,6 @@
                     <button type="button" onclick="simpanDokumenKeArsip()" class="inline-flex items-center gap-2 bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm">
                         <i class="ph ph-floppy-disk text-lg"></i> Simpan ke Arsip
                     </button>
-                    <button type="button" onclick="downloadDokumenPDF()" class="inline-flex items-center gap-2 bg-brand-800 hover:bg-brand-900 text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm">
-                        <i class="ph ph-file-pdf text-lg"></i> Simpan PDF
-                    </button>
                 </div>
             </div>
 
@@ -2145,9 +2133,6 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                         <p id="arsip-dok-preview-meta" class="text-xs text-slate-500 mt-0.5">-</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" onclick="downloadActiveArsipPDF()" class="inline-flex items-center gap-1.5 bg-brand-800 hover:bg-brand-900 text-white font-semibold text-xs px-3.5 py-2 rounded-xl shadow-sm">
-                            <i class="ph ph-file-pdf text-base"></i> Download PDF
-                        </button>
                         <button type="button" onclick="downloadActiveArsipDOC()" class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs px-3.5 py-2 rounded-xl shadow-sm">
                             <i class="ph ph-file-doc text-base"></i> Download Word (.doc)
                         </button>
@@ -2756,17 +2741,10 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
             showToast(`Tahun anggaran ${newYear} berhasil dibuat. Data tahun sebelumnya tersimpan aman di arsip.`);
         }
 
-        let isCloudReady = false;
-
         function saveData(skipCloud = false) {
             snapshotCurrentYearToArchive();
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
             if (skipCloud) return;
-
-            // Jangan kirim ke Sheet jika data awal dari cloud belum selesai dimuat
-            if (!isCloudReady && (IS_GAS || (GAS_API_URL && !GAS_API_URL.includes('TEMPEL_URL')))) {
-                return;
-            }
 
             clearTimeout(syncTimer);
             setSyncStatus('Menyimpan...', 'Sinkronisasi ke Google Sheets', true);
@@ -2790,13 +2768,13 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                         if (json && json.ok) {
                             setSyncStatus('Tersinkron (GitHub)', 'Tersimpan di Google Sheets', true);
                         } else {
-                            throw new Error(json?.error || json?.message || 'Respon gagal');
+                            throw new Error(json?.error || 'Respon gagal');
                         }
                     } else {
-                        setSyncStatus('Mode Lokal', 'Tersimpan di localStorage browser.', true);
+                setSyncStatus('Mode Lokal', 'Tersimpan di localStorage browser.', true);
                     }
                 } catch (err) {
-                    console.error('Error saveData:', err);
+                    console.error(err);
                     setSyncStatus('Gagal Sinkron', 'Tersimpan lokal di browser', false);
                 }
             }, 600);
@@ -2810,64 +2788,51 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                 if (IS_GAS) {
                     cloud = await gasCall('getAppData');
                 } else if (GAS_API_URL && !GAS_API_URL.includes('TEMPEL_URL')) {
-                    const res = await fetch(`${GAS_API_URL}?action=load&t=${Date.now()}`, {
-                        method: 'GET',
-                        cache: 'no-store'
-                    });
+                    const res = await fetch(`${GAS_API_URL}?action=load`);
                     const json = await res.json();
                     if (json && json.ok && json.data && json.data[STORAGE_KEY]) {
                         cloud = json.data[STORAGE_KEY];
+                    } else {
+                        // Jika di Sheet masih kosong, langsung upload data awal dari browser
+                        await fetch(GAS_API_URL, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                            body: JSON.stringify({ action: 'save', key: STORAGE_KEY, data: appData })
+                        });
+                        setSyncStatus('Tersinkron (GitHub)', 'Data awal dikirim ke Google Sheets', true);
+                        return;
                     }
                 } else {
-                    isCloudReady = true;
                     setSyncStatus('Mode Lokal', 'Data tersimpan di localStorage browser.', true);
                     return;
                 }
 
-                if (cloud && cloud.hasData) {
+                if (cloud && (cloud.hasData || cloud.sekolah || Array.isArray(cloud.transaksi) || Array.isArray(cloud.siswaEkskul))) {
                     if (cloud.sekolah) appData.sekolah = normalizeKopLogo({ ...DEFAULT_DATA.sekolah, ...cloud.sekolah });
                     if (cloud.anggaranSemester) appData.anggaranSemester = cloud.anggaranSemester;
-                    if (Array.isArray(cloud.triwulan) && cloud.triwulan.length) appData.triwulan = cloud.triwulan;
-                    if (Array.isArray(cloud.pegawai)) appData.pegawai = cloud.pegawai;
-                    if (Array.isArray(cloud.hariLibur)) appData.hariLibur = cloud.hariLibur;
-                    if (Array.isArray(cloud.hariLiburEkskul)) appData.hariLiburEkskul = cloud.hariLiburEkskul;
-
-                    const rawSiswa = Array.isArray(cloud.siswaEkskul)
-                        ? cloud.siswaEkskul
-                        : (Array.isArray(cloud.Siswa_Ekskul) ? cloud.Siswa_Ekskul : null);
+                    if (cloud.triwulan && cloud.triwulan.length) appData.triwulan = cloud.triwulan;
+                    if (cloud.pegawai) appData.pegawai = cloud.pegawai;
+                    if (cloud.hariLibur) appData.hariLibur = cloud.hariLibur;
+                    if (cloud.hariLiburEkskul) appData.hariLiburEkskul = cloud.hariLiburEkskul;
+                    const rawSiswa = Array.isArray(cloud.siswaEkskul) ? cloud.siswaEkskul : (Array.isArray(cloud.Siswa_Ekskul) ? cloud.Siswa_Ekskul : null);
                     if (rawSiswa) {
                         appData.siswaEkskul = rawSiswa.map(normalizeSiswaItem).filter(s => s.nama);
                     }
-
-                    if (cloud.absensiSiswaEkskul && typeof cloud.absensiSiswaEkskul === 'object') {
-                        appData.absensiSiswaEkskul = cloud.absensiSiswaEkskul;
-                    }
-                    if (Array.isArray(cloud.transaksi)) {
-                        appData.transaksi = cloud.transaksi.map(normalizeTransaksiItem);
-                    }
-                    if (Array.isArray(cloud.arsipDokumen)) {
-                        appData.arsipDokumen = cloud.arsipDokumen;
-                    }
-                    if (cloud.arsipTahunan && typeof cloud.arsipTahunan === 'object') {
-                        appData.arsipTahunan = cloud.arsipTahunan;
-                    }
-
+                    if (cloud.absensiSiswaEkskul && typeof cloud.absensiSiswaEkskul === 'object') appData.absensiSiswaEkskul = cloud.absensiSiswaEkskul;
+                    if (Array.isArray(cloud.transaksi)) appData.transaksi = cloud.transaksi.map(normalizeTransaksiItem);
+                    if (cloud.arsipTahunan && typeof cloud.arsipTahunan === 'object') appData.arsipTahunan = cloud.arsipTahunan;
                     ensureArsipTahunanStructure();
                     saveData(true);
                     initAllViews(false);
                     if (showNotif) showToast('Data berhasil dimuat dari Google Sheets.');
-                } else if (showNotif) {
-                    showToast('Google Sheets masih kosong (belum ada data tersimpan).', 'error');
                 }
 
-                isCloudReady = true;
                 setSyncStatus(IS_GAS ? 'Tersinkron (GAS)' : 'Tersinkron (GitHub)', 'Terhubung ke Google Sheets', true);
             } catch (err) {
-                console.error('Error syncFromCloud:', err);
+                console.error(err);
                 setSyncStatus('Mode Lokal', 'Gagal konek ke Sheet: ' + (err.message || err), false);
-                if (showNotif) showToast('Gagal mengambil data dari Google Sheets.', 'error');
             }
-        }
+        }       
 
         function formatRupiah(n) { return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID'); }
         function formatAngkaRibuan(n) { return Math.round(Number(n) || 0).toLocaleString('id-ID'); }
@@ -5885,9 +5850,6 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                         <div class="inline-flex items-center gap-1">
                             <button type="button" onclick="lihatArsipDokumen('${escapeHtml(item.id)}')" class="p-1.5 text-slate-700 hover:bg-slate-100 rounded-lg" title="Lihat Preview">
                                 <i class="ph ph-eye text-lg"></i>
-                            </button>
-                            <button type="button" onclick="downloadArsipPDFById('${escapeHtml(item.id)}')" class="p-1.5 text-brand-800 hover:bg-blue-50 rounded-lg" title="Download PDF">
-                                <i class="ph ph-file-pdf text-lg"></i>
                             </button>
                             <button type="button" onclick="downloadArsipDOCById('${escapeHtml(item.id)}')" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg" title="Download Word (.doc)">
                                 <i class="ph ph-file-doc text-lg"></i>
