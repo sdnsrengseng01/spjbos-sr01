@@ -3326,6 +3326,10 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                     }
 
                     const normKey = (s) => String(s ?? '').replace(/[\u00a0\r\n]+/g, ' ').replace(/\s+/g, ' ').toLowerCase().trim();
+                    const normNum = (v) => {
+                        const n = Number(v);
+                        return isNaN(n) ? 0 : Number(n.toFixed(4));
+                    };
                     const getVal = (obj, keys) => {
                         const lowerMap = {};
                         Object.keys(obj).forEach(k => { lowerMap[normKey(k)] = obj[k]; });
@@ -3341,9 +3345,32 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                         const n = Number(cleaned);
                         return isNaN(n) ? defVal : n;
                     };
+                    const makeTrxKey = (n) => JSON.stringify([
+                        normKey(n.tw).replace(/\s+/g, ''),
+                        normKey(n.bulan),
+                        normKey(n.uraian),
+                        normKey(n.vendor) || '-',
+                        normNum(n.qty),
+                        normKey(n.satuan) || 'paket',
+                        normNum(n.harga),
+                        normNum(n.ppnPct),
+                        normNum(n.pphPct),
+                        normNum(n.rkas),
+                        normKey(n.pegawaiId)
+                    ]);
+
+                    // Peta jumlah transaksi lama untuk mencegah duplikat saat upload ulang file yang sama
+                    const existingCount = new Map();
+                    (appData.transaksi || []).forEach((t, i) => {
+                        if (!t) return;
+                        const k = makeTrxKey(normalizeTransaksiItem(t, i));
+                        existingCount.set(k, (existingCount.get(k) || 0) + 1);
+                    });
 
                     const added = [];
                     const skippedRows = [];
+                    let duplicateCount = 0;
+
                     rows.forEach((r, idx) => {
                         const excelRow = typeof r.__rowNum__ === 'number' ? r.__rowNum__ + 1 : idx + 2;
                         const uraian = String(getVal(r, [
@@ -3385,7 +3412,8 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                             );
                             if (peg) pegawaiId = peg.id;
                         }
-                        added.push(normalizeTransaksiItem({
+
+                        const item = normalizeTransaksiItem({
                             id: `trx-${Date.now()}-${idx}`,
                             tw,
                             bulan,
@@ -3398,11 +3426,25 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                             ppnPct,
                             pphPct,
                             rkas
-                        }, idx));
+                        }, idx);
+
+                        const key = makeTrxKey(item);
+                        const prevCount = existingCount.get(key) || 0;
+                        if (prevCount > 0) {
+                            existingCount.set(key, prevCount - 1);
+                            duplicateCount++;
+                            return;
+                        }
+
+                        added.push(item);
                     });
 
                     if (!added.length) {
-                        showToast(`Tidak ada baris transaksi valid di sheet "${sheetName}" (pastikan kolom Uraian terisi).`, 'error');
+                        if (duplicateCount > 0) {
+                            showToast(`Tidak ada transaksi baru (${duplicateCount} baris sudah ada sebelumnya sehingga dilewati).`);
+                        } else {
+                            showToast(`Tidak ada baris transaksi valid di sheet "${sheetName}" (pastikan kolom Uraian terisi).`, 'error');
+                        }
                         event.target.value = '';
                         return;
                     }
@@ -3414,10 +3456,15 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                     renderDashboard();
                     updateCetakPreview();
 
-                    if (skippedRows.length) {
-                        console.warn('Baris Excel dilewati (kolom Uraian kosong):', skippedRows);
+                    const infoParts = [];
+                    if (duplicateCount > 0) infoParts.push(`${duplicateCount} duplikat dilewati`);
+                    if (skippedRows.length > 0) {
                         const contohBaris = skippedRows.slice(0, 5).join(', ');
-                        showToast(`${added.length} transaksi diimpor dari sheet "${sheetName}". ${skippedRows.length} baris dilewati (Uraian kosong: baris ${contohBaris}${skippedRows.length > 5 ? ', dst.' : ''}).`);
+                        infoParts.push(`${skippedRows.length} baris Uraian kosong (baris ${contohBaris}${skippedRows.length > 5 ? ', dst.' : ''})`);
+                        console.warn('Baris Excel dilewati (kolom Uraian kosong):', skippedRows);
+                    }
+                    if (infoParts.length) {
+                        showToast(`${added.length} transaksi baru diimpor dari sheet "${sheetName}" (${infoParts.join(', ')}).`);
                     } else {
                         showToast(`${added.length} transaksi berhasil diimpor dari sheet "${sheetName}".`);
                     }
