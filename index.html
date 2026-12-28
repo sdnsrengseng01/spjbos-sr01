@@ -5726,43 +5726,49 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                     return;
                 }
 
-                const title = `DAFTAR HADIR ${kegiatan}`;
-                wrap.innerHTML = `
-                    ${kop}
-                    <div class="text-center mb-4 leading-snug">
-                        <h3 class="font-bold text-sm uppercase">${escapeHtml(title)}</h3>
-                        <p class="font-bold text-sm uppercase">${escapeHtml(s.nama)}</p>
-                        <p class="text-xs font-semibold mt-1">${escapeHtml(tahap)}</p>
-                    </div>
-                    <table class="w-full text-[12px] border-collapse border border-black mb-8">
-                        <thead>
-                            <tr>
-                                <th rowspan="2" class="border border-black p-1.5 w-10">No.</th>
-                                <th rowspan="2" class="border border-black p-1.5 text-left">Nama Panitia</th>
-                                <th rowspan="2" class="border border-black p-1.5 text-left">Jabatan</th>
-                                <th colspan="${dates.length}" class="border border-black p-1.5 text-center">Tanda Tangan</th>
-                            </tr>
-                            <tr>${dates.map(d => `<th class="border border-black p-1 text-center w-20">${escapeHtml(d)}</th>`).join('')}</tr>
-                        </thead>
-                        <tbody>
-                            ${members.map((m, i) => `
-                                <tr>
-                                    <td class="border border-black p-2 text-center">${i + 1}</td>
-                                    <td class="border border-black p-2">${escapeHtml(m[0] || '')}</td>
-                                    <td class="border border-black p-2">${escapeHtml(m[2] || m[1] || '')}</td>
-                                    ${dates.map(() => `<td class="border border-black h-10"></td>`).join('')}
-                                </tr>`).join('')}
-                        </tbody>
-                    </table>
-                    <div class="flex justify-end text-[13px] text-center">
-                        <div class="w-60">
-                            <p>Jakarta, ......................</p>
-                            <p>Ka. ${escapeHtml(namaSekolahIsi)}</p>
-                            <div class="h-16"></div>
-                            <p class="font-bold underline">${escapeHtml(s.kepsek.nama)}</p>
-                            <p>NIP. ${escapeHtml(s.kepsek.nip)}</p>
+                const kegiatanParts = kegiatan.toUpperCase().split(' TAHUN PELAJARAN ');
+                const judulDH = 'DAFTAR HADIR ' + (kegiatanParts[0] || 'PANITIA SPMB');
+                const tahunAjaran = kegiatanParts[1] ? `TAHUN PELAJARAN ${kegiatanParts.slice(1).join(' TAHUN PELAJARAN ')}` : '';
+                const satuLembarDH = (lembar) => `
+                    <section class="snack-sheet-page" style="box-sizing:border-box; min-height:760px; padding:0 2px 22px; page-break-after:${lembar < 3 ? 'always' : 'auto'}; break-after:${lembar < 3 ? 'page' : 'auto'};">
+                        ${kop}
+                        <div style="text-align:center; margin:30px 0 8px; line-height:1.45;">
+                            <h3 style="font-size:16px; font-weight:700; margin:0; text-transform:uppercase;">${escapeHtml(judulDH)}</h3>
+                            ${tahunAjaran ? `<p style="font-size:16px; font-weight:700; margin:0;">${escapeHtml(tahunAjaran)}</p>` : ''}
+                            <p style="font-size:16px; font-weight:700; margin:0; text-transform:uppercase;">${escapeHtml(namaSekolahIsi)}</p>
                         </div>
-                    </div>`;
+                        <p style="font-size:14px; margin:0 0 2px;">${escapeHtml(tahap)}</p>
+                        <table style="width:100%; border-collapse:collapse; table-layout:fixed; font-size:14px; margin-bottom:22px;">
+                            <thead>
+                                <tr>
+                                    <th rowspan="2" style="border:1px solid #000; padding:7px 4px; width:34px;">No.</th>
+                                    <th rowspan="2" style="border:1px solid #000; padding:7px 4px; width:23%; text-align:center;">Nama Panitia</th>
+                                    <th rowspan="2" style="border:1px solid #000; padding:7px 4px; width:18%; text-align:center;">Jabatan</th>
+                                    <th colspan="${dates.length}" style="border:1px solid #000; padding:7px 4px; text-align:center;">Tanda Tangan</th>
+                                </tr>
+                                <tr>${dates.map(d => `<th style="border:1px solid #000; padding:6px 2px; text-align:center;">${escapeHtml(d)}</th>`).join('')}</tr>
+                            </thead>
+                            <tbody>
+                                ${members.map((m, i) => `
+                                    <tr>
+                                        <td style="border:1px solid #000; padding:7px 4px; text-align:center;">${i + 1}</td>
+                                        <td style="border:1px solid #000; padding:7px 5px;">${escapeHtml(m[0] || '')}</td>
+                                        <td style="border:1px solid #000; padding:7px 5px;">${escapeHtml(m[2] || m[1] || '')}</td>
+                                        ${dates.map(() => `<td style="border:1px solid #000; height:48px;"></td>`).join('')}
+                                    </tr>`).join('')}
+                            </tbody>
+                        </table>
+                        <div style="display:flex; justify-content:flex-end; font-size:14px; line-height:1.4;">
+                            <div style="width:250px; text-align:left;">
+                                <p style="margin:0;">Jakarta, ......................</p>
+                                <p style="margin:0;">Ka. ${escapeHtml(namaSekolahIsi)}</p>
+                                <div style="height:65px;"></div>
+                                <p style="font-weight:700; text-decoration:underline; margin:0;">${escapeHtml(s.kepsek.nama)}</p>
+                                <p style="margin:0;">NIP. ${escapeHtml(s.kepsek.nip)}</p>
+                            </div>
+                        </div>
+                    </section>`;
+                wrap.innerHTML = [1, 2, 3].map(satuLembarDH).join('');
             }
         }
 
