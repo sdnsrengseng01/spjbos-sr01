@@ -641,7 +641,11 @@
                         <label class="block text-xs font-semibold text-slate-600 mb-1">RKAS / AKB (Rp)</label>
                         <input type="number" id="edit-trx-rkas" min="0" step="any" placeholder="Otomatis = Subtotal" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none">
                     </div>
-                    <div class="sm:col-span-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">No. Kwitansi (Opsional)</label>
+                        <input type="text" id="edit-trx-no-kwitansi" placeholder="001/KWT/TW 1/SRG01/2026" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none">
+                    </div>
+                    <div class="sm:col-span-2 lg:col-span-4 bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
                         <div><span class="text-slate-500 block">Subtotal</span><span class="font-bold text-slate-800" id="edit-prev-subtotal">Rp 0</span></div>
                         <div><span class="text-slate-500 block">PPN (+)</span><span class="font-bold text-amber-600" id="edit-prev-ppn">Rp 0</span></div>
                         <div><span class="text-slate-500 block">PPh (-)</span><span class="font-bold text-red-600" id="edit-prev-pph">Rp 0</span></div>
@@ -1169,6 +1173,10 @@
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1.5">RKAS / AKB (Rp)</label>
                             <input type="number" id="trx-rkas" min="0" step="any" placeholder="Otomatis = Subtotal" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">No. Kwitansi (Opsional)</label>
+                            <input type="text" id="trx-no-kwitansi" placeholder="Contoh: 001/KWT/TW 1/SRG01/2026" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm outline-none">
                         </div>
                         <div class="sm:col-span-2 bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
                             <div><span class="text-slate-500 block">Subtotal</span><span class="font-bold text-slate-800" id="prev-subtotal">Rp 0</span></div>
@@ -2592,7 +2600,8 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                 ppnNom,
                 pphNom,
                 totalBersih,
-                rkas: t?.rkas !== undefined && t?.rkas !== '' && Number(t.rkas) > 0 ? Number(t.rkas) : 0
+                rkas: t?.rkas !== undefined && t?.rkas !== '' && Number(t.rkas) > 0 ? Number(t.rkas) : 0,                
+                noKwitansi: String(t?.noKwitansi || '').trim()
             };
         }
 
@@ -3545,12 +3554,16 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                 ppnNom,
                 pphNom,
                 totalBersih: subtotal + ppnNom - pphNom,
-                rkas: Number(document.getElementById('edit-trx-rkas')?.value) || 0
+                rkas: Number(document.getElementById('edit-trx-rkas')?.value) || 0,
+                noKwitansi: document.getElementById('edit-trx-no-kwitansi')?.value.trim() || ''
             });
             saveData();
             closeEditTrxModal();
             renderTransaksiTable();
             populateCetakTransaksiDropdown(true, id);
+            if (document.getElementById('cetak-sumber-mode')?.value === 'transaksi' && document.getElementById('cetak-trx-select')?.value === id) {
+                updateCetakNomor(id);
+            }
             renderDashboard();
             updateCetakPreview();
             showToast('Transaksi belanja berhasil diperbarui.');
@@ -3576,10 +3589,10 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
         function renderTransaksiTable() {
             const q = document.getElementById('trx-search').value.toLowerCase();
             const f = document.getElementById('trx-filter-tw').value;
-            const rows = appData.transaksi.filter(t => (f === 'ALL' || t.tw === f) && (`${t.uraian} ${t.vendor} ${t.bulan}`.toLowerCase().includes(q)));
+            const rows = appData.transaksi.filter(t => (f === 'ALL' || t.tw === f) && (`${t.uraian} ${t.vendor} ${t.bulan} ${t.noKwitansi || ''}`.toLowerCase().includes(q)));
             document.getElementById('transaksi-table-body').innerHTML = rows.length ? rows.map(t => `
                 <tr class="hover:bg-slate-50">
-                    <td class="px-4 py-3.5"><span class="bg-blue-100 text-brand-800 text-xs font-bold px-2 py-0.5 rounded">${escapeHtml(t.tw)}</span><div class="text-xs text-slate-500 mt-0.5">${escapeHtml(t.bulan)}</div></td>
+                    <td class="px-4 py-3.5"><span class="bg-blue-100 text-brand-800 text-xs font-bold px-2 py-0.5 rounded">${escapeHtml(t.tw)}</span><div class="text-xs text-slate-500 mt-0.5">${escapeHtml(t.bulan)}</div>${t.noKwitansi ? `<div class="text-[11px] font-medium text-emerald-700 mt-0.5">${escapeHtml(t.noKwitansi)}</div>` : ''}</td>
                     <td class="px-4 py-3.5 font-medium">${escapeHtml(t.uraian)}</td>
                     <td class="px-4 py-3.5 text-slate-600">${escapeHtml(t.vendor)}</td>
                     <td class="px-4 py-3.5 text-center">${escapeHtml(t.qty)} ${escapeHtml(t.satuan)}</td>
@@ -3697,8 +3710,14 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
             const tw = document.getElementById('cetak-tw').value;
             const twCode = tw.replace(/\s+/g, '').toUpperCase();
             const listTw = (appData.transaksi || []).filter(t => String(t.tw || '').replace(/\s+/g, '').toUpperCase() === twCode);
-            const activeId = selectedTrxId || document.getElementById('cetak-trx-select')?.value || '';
+            const mode = document.getElementById('cetak-sumber-mode')?.value || 'transaksi';
+            const activeId = selectedTrxId || (mode === 'transaksi' ? (document.getElementById('cetak-trx-select')?.value || '') : '');
             const idx = listTw.findIndex(t => t.id === activeId);
+            const customNomor = idx >= 0 ? String(listTw[idx]?.noKwitansi || '').trim() : '';
+            if (customNomor) {
+                document.getElementById('cetak-nomor').value = customNomor;
+                return;
+            }
             const seq = idx >= 0 ? String(idx + 1).padStart(3, '0') : '022';
             document.getElementById('cetak-nomor').value = `${seq}/KWT/${tw}/SRG01/${appData.sekolah.tahun || '2026'}`;
         }
