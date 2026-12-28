@@ -19,9 +19,9 @@
                     fontFamily: { sans: ['Inter', 'sans-serif'] },
                     colors: {
                         brand: {
-                            50: '#eff6ff', 100: '#dbeafe',
-                            600: '#2563eb', 700: '#1d4ed8',
-                            800: '#1e40af', 900: '#1e3a8a'
+                            50: '#eef7f5', 100: '#d7ebe7',
+                            600: '#2e8277', 700: '#267369',
+                            800: '#236b62', 900: '#1a524b'
                         }
                     }
                 }
@@ -30,10 +30,13 @@
     </script>
     <style>
         body { font-family: 'Inter', sans-serif; }
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #f1f5f9; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    @media screen {
+        body { background-color: #f2f6f4; color: #344742; }
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #eaf1ee; }
+    ::-webkit-scrollbar-thumb { background: #b7cbc2; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #92afa3; }
 
         .kwitansi-frame {
             width: 100%;
