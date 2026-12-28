@@ -203,7 +203,13 @@
         body.role-viewer.tabs-restricted .nav-btn[data-tab="master"] {
             display: none !important;
         }
-
+        body.role-viewer button[onclick*="saveAnggaranSemester"] {
+            display: none !important;
+        }
+        body.role-viewer #card-kelola-user {
+            display: none !important;
+        }
+       
         @media print {
             * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
             html, body { height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #fff !important; }
