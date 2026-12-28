@@ -442,6 +442,16 @@
         color: #000000 !important;            /* Teks hitam */
         text-align: center !important;        /* Rata tengah kanan-kiri */
       }
+ /* 11. Hilangkan Background Hijau Header Tabel pada Tab & Cetak Kwitansi/TT */
+      #tab-cetak table thead,
+      #tab-cetak table thead tr,
+      #tab-cetak table thead th,
+      #print-area table thead,
+      #print-area table thead tr,
+      #print-area table thead th {
+        background-color: #ffffff !important; /* Background putih (tanpa hijau) */
+        color: #000000 !important;            /* Teks hitam */
+      }
 </style>
 <style>
         .dok-subtab-btn { min-height: 48px; }
