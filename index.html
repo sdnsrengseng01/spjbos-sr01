@@ -3798,10 +3798,12 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                 if (printArea) printArea.className = 'bg-transparent p-0 border-0 shadow-none text-slate-900 min-w-[960px]';
                 const borderStyle = 'style="border-bottom:1.5px solid #0f172a;"';
                 const isHonor = Boolean(trx?.pegawaiId) || /honor/i.test(uraian);
-                const showPpn = ppnPct > 0 || ppnNom > 0;
-                const showPph = pphPct > 0 || pphNom > 0 || isHonor;
+                const hasPpn = ppnPct > 0 || ppnNom > 0;
+                const hasPph = pphPct > 0 || pphNom > 0;
+                const showPpn = hasPpn || !isHonor;
+                const showPph = hasPph || isHonor;
 
-                const ppnRowHtml = showPpn ? `
+                const ppnRowHtml = showPpn ? (hasPpn ? `
                     <tr>
                         <td class="py-1 align-top">PPN</td>
                         <td class="py-1 align-top"></td>
@@ -3812,9 +3814,20 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                         <td class="py-1 align-top text-center px-2">=</td>
                         <td class="py-1 align-top kwitansi-num">Rp</td>
                         <td class="py-1 align-top text-right kwitansi-num" ${!showPph ? borderStyle : ''}>${formatAngkaDesimal(ppnNom)}</td>
-                    </tr>` : '';
+                    </tr>` : `
+                    <tr>
+                        <td class="py-1 align-top">PPN</td>
+                        <td class="py-1 align-top"></td>
+                        <td class="py-1 align-top"></td>
+                        <td class="py-1 align-top"></td>
+                        <td class="py-1 align-top"></td>
+                        <td class="py-1 align-top"></td>
+                        <td class="py-1 align-top text-center px-2">=</td>
+                        <td class="py-1 align-top kwitansi-num">Rp</td>
+                        <td class="py-1 align-top text-right kwitansi-num" ${!showPph ? borderStyle : ''}>-</td>
+                    </tr>`) : '';
 
-                const pphRowHtml = showPph ? `
+                const pphRowHtml = showPph ? (hasPph ? `
                     <tr>
                         <td class="py-0.5 align-top">PPh</td>
                         <td class="py-0.5 align-top">:</td>
@@ -3825,7 +3838,18 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                         <td class="py-0.5 align-top text-center px-2">=</td>
                         <td class="py-0.5 align-top kwitansi-num">Rp</td>
                         <td class="py-0.5 align-top text-right kwitansi-num" ${borderStyle}>${formatAngkaDesimal(pphNom)}</td>
-                    </tr>` : '';
+                    </tr>` : `
+                    <tr>
+                        <td class="py-0.5 align-top">PPh</td>
+                        <td class="py-0.5 align-top"></td>
+                        <td class="py-0.5 align-top"></td>
+                        <td class="py-0.5 align-top"></td>
+                        <td class="py-0.5 align-top"></td>
+                        <td class="py-0.5 align-top"></td>
+                        <td class="py-0.5 align-top text-center px-2">=</td>
+                        <td class="py-0.5 align-top kwitansi-num">Rp</td>
+                        <td class="py-0.5 align-top text-right kwitansi-num" ${borderStyle}>-</td>
+                    </tr>`) : '';
                 body.innerHTML = `
                     <div class="kwitansi-frame">
                         <div class="kwitansi-frame-inner">
