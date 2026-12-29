@@ -3336,7 +3336,11 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                         return;
                     }
 
-                    const normKey = (s) => String(s ?? '').replace(/[\u00a0\r\n]+/g, ' ').replace(/\s+/g, ' ').toLowerCase().trim();
+                    const normKey = (s) => String(s ?? '')
+                        .replace(/[\u00a0\u200b-\u200d\ufeff\r\n]+/g, ' ')
+                        .replace(/\s+/g, ' ')
+                        .toLowerCase()
+                        .trim();
                     const normNum = (v) => {
                         const n = Number(v);
                         return isNaN(n) ? 0 : Number(n.toFixed(4));
@@ -3350,12 +3354,33 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                         }
                         return '';
                     };
-                    const toNum = (v, defVal = 0) => {
-                        if (typeof v === 'number') return v;
-                        const cleaned = String(v ?? '').replace(/[^0-9,.-]/g, '').replace(/\./g, '').replace(',', '.');
-                        const n = Number(cleaned);
+                    const toNum = (v, defVal = 0, isPercent = false) => {
+                        if (typeof v === 'number') return isNaN(v) ? defVal : v;
+                        let s = String(v ?? '').trim().replace(/,-\s*$/, '');
+                        if (!s) return defVal;
+                        s = s.replace(/[^0-9,.-]/g, '').replace(/(?!^)-/g, '');
+                        if (!s) return defVal;
+                        if (s.includes(',') && s.includes('.')) {
+                            if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+                                s = s.replace(/\./g, '').replace(',', '.');
+                            } else {
+                                s = s.replace(/,/g, '');
+                            }
+                        } else if (s.includes(',')) {
+                            const commas = (s.match(/,/g) || []).length;
+                            s = commas === 1 ? s.replace(',', '.') : s.replace(/,/g, '');
+                        } else if (s.includes('.')) {
+                            const dots = (s.match(/\./g) || []).length;
+                            if (isPercent || (dots === 1 && !/^-?\d{1,3}\.\d{3}$/.test(s))) {
+                                // Biarkan titik sebagai pemisah desimal (mis. "2.5%", "12.5")
+                            } else {
+                                s = s.replace(/\./g, '');
+                            }
+                        }
+                        const n = Number(s);
                         return isNaN(n) ? defVal : n;
                     };
+                    // pegawaiId & rkas sengaja tidak masuk kunci agar tidak menggandakan ekskul bila kosong/berbeda
                     const makeTrxKey = (n) => JSON.stringify([
                         normKey(n.tw).replace(/\s+/g, ''),
                         normKey(n.bulan),
@@ -3365,12 +3390,10 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                         normKey(n.satuan) || 'paket',
                         normNum(n.harga),
                         normNum(n.ppnPct),
-                        normNum(n.pphPct),
-                        normNum(n.rkas),
-                        normKey(n.pegawaiId)
+                        normNum(n.pphPct)
                     ]);
 
-                    // Simpan daftar transaksi lama per kunci untuk anti-duplikat sekaligus melengkapi No. Kwitansi yang kosong
+                    // Simpan daftar transaksi lama per kunci untuk anti-duplikat sekaligus melengkapi data yang masih kosong
                     const existingByKey = new Map();
                     (appData.transaksi || []).forEach((t, i) => {
                         if (!t) return;
@@ -3383,6 +3406,8 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                     const skippedRows = [];
                     let duplicateCount = 0;
                     let updatedKwitansiCount = 0;
+                    let updatedMetaCount = 0;
+                    let updatedRowCount = 0;
 
                     rows.forEach((r, idx) => {
                         const excelRow = typeof r.__rowNum__ === 'number' ? r.__rowNum__ + 1 : idx + 2;
@@ -3413,8 +3438,8 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                         const qty = toNum(getVal(r, ['qty', 'jumlah', 'volume']), 1) || 1;
                         const satuan = String(getVal(r, ['satuan']) || 'Paket').trim();
                         const harga = toNum(getVal(r, ['harga satuan', 'harga satuan (rp)', 'harga', 'nominal']), 0);
-                        const ppnPct = toNum(getVal(r, ['ppn (%)', 'ppn', 'ppnpct']), 0);
-                        const pphPct = toNum(getVal(r, ['pph (%)', 'pph', 'pphpct']), 0);
+                        const ppnPct = toNum(getVal(r, ['ppn (%)', 'ppn', 'ppnpct']), 0, true);
+                        const pphPct = toNum(getVal(r, ['pph (%)', 'pph', 'pphpct']), 0, true);
                         const rkas = toNum(getVal(r, ['rkas / akb', 'rkas', 'akb']), 0);
                         const noKwitansi = String(getVal(r, [
                             'no. kwitansi',
@@ -3426,12 +3451,12 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                             'nokwitansi',
                             'no_kwitansi'
                         ]) || '').trim();
-                        const pegRef = String(getVal(r, ['penerima honor', 'link penerima honor', 'pegawaiid', 'nama pegawai']) || '').trim().toLowerCase();
+                        const pegRef = normKey(getVal(r, ['penerima honor', 'link penerima honor', 'pegawaiid', 'nama pegawai']));
                         let pegawaiId = '';
                         if (pegRef) {
                             const peg = (appData.pegawai || []).find(p =>
-                                String(p.id || '').toLowerCase() === pegRef ||
-                                String(p.nama || '').toLowerCase() === pegRef
+                                normKey(p.id) === pegRef ||
+                                normKey(p.nama) === pegRef
                             );
                             if (peg) pegawaiId = peg.id;
                         }
@@ -3467,10 +3492,26 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                             if (matchIdx < 0) matchIdx = 0;
                             const [matchedTrx] = queue.splice(matchIdx, 1);
 
+                            let rowUpdated = false;
                             if (item.noKwitansi && !String(matchedTrx.noKwitansi || '').trim()) {
                                 matchedTrx.noKwitansi = item.noKwitansi;
                                 updatedKwitansiCount++;
+                                rowUpdated = true;
                             }
+                            let metaChanged = false;
+                            if (item.pegawaiId && !String(matchedTrx.pegawaiId || '').trim()) {
+                                matchedTrx.pegawaiId = item.pegawaiId;
+                                metaChanged = true;
+                            }
+                            if (item.rkas > 0 && !(Number(matchedTrx.rkas) > 0)) {
+                                matchedTrx.rkas = item.rkas;
+                                metaChanged = true;
+                            }
+                            if (metaChanged) {
+                                updatedMetaCount++;
+                                rowUpdated = true;
+                            }
+                            if (rowUpdated) updatedRowCount++;
                             duplicateCount++;
                             return;
                         }
@@ -3478,7 +3519,8 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                         added.push(item);
                     });
 
-                    if (!added.length && !updatedKwitansiCount) {
+                    const hasAnyUpdate = added.length > 0 || updatedRowCount > 0;
+                    if (!hasAnyUpdate) {
                         if (duplicateCount > 0) {
                             showToast(`Tidak ada transaksi baru (${duplicateCount} baris sudah ada sebelumnya sehingga dilewati).`);
                         } else {
@@ -3502,15 +3544,16 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
 
                     const infoParts = [];
                     if (updatedKwitansiCount > 0) infoParts.push(`${updatedKwitansiCount} No. Kwitansi dilengkapi`);
-                    const skippedDupCount = duplicateCount - updatedKwitansiCount;
+                    if (updatedMetaCount > 0) infoParts.push(`${updatedMetaCount} data Pegawai/RKAS dilengkapi`);
+                    const skippedDupCount = duplicateCount - updatedRowCount;
                     if (skippedDupCount > 0) infoParts.push(`${skippedDupCount} duplikat dilewati`);
                     if (skippedRows.length > 0) {
                         const contohBaris = skippedRows.slice(0, 5).join(', ');
                         infoParts.push(`${skippedRows.length} baris Uraian kosong (baris ${contohBaris}${skippedRows.length > 5 ? ', dst.' : ''})`);
                         console.warn('Baris Excel dilewati (kolom Uraian kosong):', skippedRows);
                     }
-                    if (!added.length && updatedKwitansiCount > 0) {
-                        showToast(`${updatedKwitansiCount} No. Kwitansi berhasil dilengkapi ke transaksi yang sudah ada${infoParts.length > 1 ? ` (${infoParts.slice(1).join(', ')})` : ''}.`);
+                    if (!added.length && updatedRowCount > 0) {
+                        showToast(`${updatedRowCount} baris transaksi lama berhasil dilengkapi${infoParts.length ? ` (${infoParts.join(', ')})` : ''}.`);
                     } else if (infoParts.length) {
                         showToast(`${added.length} transaksi baru diimpor dari sheet "${sheetName}" (${infoParts.join(', ')}).`);
                     } else {
@@ -3523,6 +3566,7 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                 event.target.value = '';
             };
             reader.readAsArrayBuffer(file);
+        }
         }
         function openEditTrxModal(id) {
             const t = (appData.transaksi || []).find(x => x.id === id);
