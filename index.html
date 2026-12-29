@@ -3657,6 +3657,55 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
         function populateCetakPenerimaDropdown() {
             document.getElementById('cetak-penerima-select').innerHTML = `<option value="">-- Pilih Data Master --</option>` + appData.pegawai.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.nama)} (${escapeHtml(p.jabatan)})</option>`).join('');
         }
+        const KATEGORI_KWITANSI_RULES = [
+            {
+                nama: 'Cetak & Penggandaan',
+                regex: /\b(cetak|cetakan|percetakan|penggandaan|foto\s*kopi|fotokopi|photocopy|fc|print|printing|ngeprint|penjilidan|jilid|spiral|laminating|laminasi|spanduk|banner|x[\s-]?banner|roll\s*banner|baliho|backdrop|umbul[\s-]?umbul|poster|flyer|brosur|pamflet|leaflet|undangan|sertifikat|piagam|ijazah|rapor|raport|sampul\s*rapor|buku\s*(panduan|modul|soal|materi|pegangan|petunjuk)|soal\s*(ujian|pts|pas|pat|sas|sat|sumatif|ulangan|try\s*out)|naskah\s*soal|lembar\s*jawaban|ljs|ljk|formulir|blangko|blanko|kop\s*surat|nota|kwitansi|kuitansi|kartu\s*(pelajar|ujian|peserta|nama)|kalender|sablon|stiker\s*cetak|plakat|selebaran|scan|scanning)\b/i
+            },
+            {
+                nama: 'Perlengkapan Kebersihan',
+                regex: /\b(kebersihan|sapu|pengki|serokan|pel|kain\s*pel|mop|ember|gayung|sikat|sabun|detergen|deterjen|rinso|pembersih|karbol|pewangi|pengharum|kamper|kapur\s*barus|disinfektan|antiseptik|hand\s*sanitizer|tisu|tissue|lap|kanebo|kemoceng|sulak|spons|busa|sabut|tempat\s*sampah|tong\s*sampah|bak\s*sampah|plastik\s*sampah|trash\s*bag|kantong\s*sampah|sarung\s*tangan\s*karet|masker|wipol|sunlight|super\s*pell|sos|vixal|porstex|cling|stella|bayfresh|dettol|lifebuoy|nuvo|soklin|molto|downy|cairan\s*pel|cairan\s*cuci|hand\s*soap|sabun\s*cuci|keranjang\s*sampah|spray\s*bottle)\b/i
+            },
+            {
+                nama: 'Belanja Makanan & Minuman',
+                regex: /\b(makan(?:an)?|minum(?:an)?|mamin|snack|kue|roti|kudapan|konsumsi|nasi\s*(box|kotak|bungkus|goreng|kuning|uduk)?|air\s*(mineral|minum|kemasan|galon)|aqua|le\s*minerale|galon|kopi|teh|susu|gula|sirup|jus|buah|catering|katering|box\s*makan|prasmanan|jamuan|hidangan|gorengan|risol|pastel|lemper|donat|brownies|biskuit|permen|coklat|puding|lauk|sayur|ayam\s*(goreng|bakar|geprek)|piring\s*kertas|gelas\s*(plastik|kertas)|sendok\s*plastik|sedotan)\b/i
+            },
+            {
+                nama: 'ATK',
+                regex: /\b(atk|alat\s+tulis|kertas|hvs|pulpen|bolpoin|bolpen|ballpoint|pena|pensil|spidol|stabilo|highlighter|penghapus|tip[\s-]?ex|correction|penggaris|jangka|rautan|clear\s*holder|map|ordner|bantex|binder|klip|paper\s*clip|binder\s*clip|stapler|staples|hekter|isi\s*staples|steples|lem|perekat|double\s*tape|lakban|isolasi|selotip|solatip|gunting|cutter|buku\s*(tulis|folio|kas|absen|induk|agenda|gambar|catatan)|block\s*note|sticky\s*note|post[\s-]?it|amplop|tinta|toner|cartridge|ribbon|pita\s*printer|karton|manila|origami|asturo|kertas\s*kado|kertas\s*label|stiker|kapur|refill\s*spidol|tinta\s*spidol|papan\s*ujian|clipboard|desk\s*tray|kotak\s*pensil|id\s*card|lanyard|tali\s*name\s*tag|name\s*tag|kalkulator|stamp\s*pad|bantalan\s*stempel|tinta\s*stempel|stempel|snelhecter|stopmap|plastik\s*mika|sheet\s*protector|divider|pembatas\s*buku|file\s*box|box\s*file|magazine\s*file)\b/i
+            }
+        ];
+
+        function getKwitansiGroupKey(t) {
+            const no = String(t?.noKwitansi || '').trim();
+            if (!no || no === '-') return '';
+            const tw = String(t?.tw || '').replace(/\s+/g, '').toUpperCase();
+            return `${tw}::${no.toLowerCase().replace(/\s+/g, ' ')}`;
+        }
+
+        function getKwitansiGroupById(trxId) {
+            if (!trxId) return [];
+            const allTrx = (appData.transaksi || []).map((t, i) => normalizeTransaksiItem(t, i));
+            const target = allTrx.find(t => t.id === trxId);
+            if (!target) return [];
+            const key = getKwitansiGroupKey(target);
+            if (!key) return [target];
+            return allTrx.filter(t => getKwitansiGroupKey(t) === key);
+        }
+
+        function detectKategoriKwitansi(items) {
+            if (!items || !items.length) return '';
+            const matched = new Set();
+            for (const it of items) {
+                const teks = String(it?.uraian || '');
+                const rule = KATEGORI_KWITANSI_RULES.find(r => r.regex.test(teks));
+                if (!rule) return '';
+                matched.add(rule.nama);
+                if (matched.size > 1) return '';
+            }
+            return matched.size === 1 ? [...matched][0] : '';
+        }
+
         function populateCetakTransaksiDropdown(autoSelectFirst = true, preferredId = '') {
             const sel = document.getElementById('cetak-trx-select');
             if (!sel) return;
@@ -3671,16 +3720,37 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                 return;
             }
 
+            const groups = [];
+            const groupMap = new Map();
+            matching.forEach(t => {
+                const key = getKwitansiGroupKey(t);
+                if (key && groupMap.has(key)) {
+                    groupMap.get(key).items.push(t);
+                } else {
+                    const g = { key, primary: t, items: [t] };
+                    groups.push(g);
+                    if (key) groupMap.set(key, g);
+                }
+            });
+
             const prev = preferredId || sel.value;
-            const optionsHtml = `<optgroup label="Transaksi ${escapeHtml(activeTw)}">` + matching.map((t, idx) =>
-                `<option value="${escapeHtml(t.id)}">[#${idx + 1} ${escapeHtml(t.bulan)}] ${escapeHtml(t.uraian)} — ${formatRupiah(t.totalBersih)}</option>`
-            ).join('') + `</optgroup>`;
+            const optionsHtml = `<optgroup label="Transaksi ${escapeHtml(activeTw)}">` + groups.map((g, idx) => {
+                const t = g.primary;
+                if (g.items.length === 1) {
+                    return `<option value="${escapeHtml(t.id)}">[#${idx + 1} ${escapeHtml(t.bulan)}] ${escapeHtml(t.uraian)} — ${formatRupiah(t.totalBersih)}</option>`;
+                }
+                const totalGroup = g.items.reduce((sum, item) => sum + (Number(item.totalBersih) || 0), 0);
+                const kat = detectKategoriKwitansi(g.items);
+                const labelRingkas = kat || `${g.items[0].uraian}, dkk.`;
+                return `<option value="${escapeHtml(t.id)}">[#${idx + 1} ${escapeHtml(t.bulan)} • ${g.items.length} barang • ${escapeHtml(t.noKwitansi)}] ${escapeHtml(labelRingkas)} — ${formatRupiah(totalGroup)}</option>`;
+            }).join('') + `</optgroup>`;
 
             sel.innerHTML = optionsHtml;
-            if (prev && matching.some(t => t.id === prev)) {
-                sel.value = prev;
+            const prevGroup = prev ? groups.find(g => g.items.some(item => item.id === prev)) : null;
+            if (prevGroup) {
+                sel.value = prevGroup.primary.id;
             } else if (autoSelectFirst) {
-                sel.value = matching[0].id;
+                sel.value = groups[0].primary.id;
             }
         }
         function handlePilihPenerima() {
@@ -3697,30 +3767,53 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
         }
         function handlePilihTransaksiCetak() {
             const trxId = document.getElementById('cetak-trx-select').value;
-            const trxRaw = appData.transaksi.find(t => t.id === trxId);
-            if (!trxRaw) {
+            const groupItems = getKwitansiGroupById(trxId);
+            const uraianInput = document.getElementById('cetak-uraian');
+
+            if (!groupItems.length) {
                 document.getElementById('cetak-nama-penerima').value = '';
                 document.getElementById('cetak-jabatan-penerima').value = '';
                 document.getElementById('cetak-nominal').value = 0;
                 document.getElementById('cetak-qty').value = 1;
                 document.getElementById('cetak-ppn').value = 0;
                 document.getElementById('cetak-pph').value = 0;
-                document.getElementById('cetak-uraian').value = '';
+                uraianInput.value = '';
+                uraianInput.placeholder = '';
                 updateCetakNomor('');
                 updateCetakPreview();
                 return;
             }
-            const trx = normalizeTransaksiItem(trxRaw);
-            const peg = trx.pegawaiId ? appData.pegawai.find(p => p.id === trx.pegawaiId) : null;
+
+            const trx = groupItems[0];
+            const isMulti = groupItems.length > 1;
+            const pegItem = groupItems.find(it => it.pegawaiId);
+            const peg = pegItem ? appData.pegawai.find(p => p.id === pegItem.pegawaiId) : null;
+            const vendorItem = groupItems.find(it => it.vendor && it.vendor !== '-') || trx;
+
             document.getElementById('cetak-tw').value = trx.tw.replace(/TW(\d)/, 'TW $1');
             updateCetakNomor(trx.id);
-            document.getElementById('cetak-nama-penerima').value = trx.vendor && trx.vendor !== '-' ? trx.vendor : (peg?.nama || '-');
+            document.getElementById('cetak-nama-penerima').value = vendorItem.vendor && vendorItem.vendor !== '-' ? vendorItem.vendor : (peg?.nama || '-');
             document.getElementById('cetak-jabatan-penerima').value = peg?.jabatan || 'Rekanan / Penerima';
-            document.getElementById('cetak-uraian').value = trx.uraian;
-            document.getElementById('cetak-qty').value = trx.qty || 1;
-            document.getElementById('cetak-nominal').value = Math.round(trx.harga || 0);
-            document.getElementById('cetak-ppn').value = trx.ppnPct ?? 0;
-            document.getElementById('cetak-pph').value = trx.pphPct ?? 0;
+
+            if (isMulti) {
+                const ringkas = detectKategoriKwitansi(groupItems);
+                uraianInput.value = ringkas;
+                uraianInput.placeholder = ringkas ? '' : 'Kategori belum terdeteksi / campuran — ketik ringkasan manual...';
+                const subtotalBruto = groupItems.reduce((sum, it) => sum + ((Number(it.qty) || 1) * (Number(it.harga) || 0)), 0);
+                document.getElementById('cetak-qty').value = 1;
+                document.getElementById('cetak-nominal').value = Math.round(subtotalBruto);
+                const firstPpnItem = groupItems.find(it => (Number(it.ppnPct) || 0) > 0);
+                const firstPphItem = groupItems.find(it => (Number(it.pphPct) || 0) > 0);
+                document.getElementById('cetak-ppn').value = firstPpnItem ? (firstPpnItem.ppnPct ?? 0) : 0;
+                document.getElementById('cetak-pph').value = firstPphItem ? (firstPphItem.pphPct ?? 0) : 0;
+            } else {
+                uraianInput.value = trx.uraian;
+                uraianInput.placeholder = '';
+                document.getElementById('cetak-qty').value = trx.qty || 1;
+                document.getElementById('cetak-nominal').value = Math.round(trx.harga || 0);
+                document.getElementById('cetak-ppn').value = trx.ppnPct ?? 0;
+                document.getElementById('cetak-pph').value = trx.pphPct ?? 0;
+            }
             updateCetakPreview();
         }
         function handleCetakTwChange() {
@@ -3771,18 +3864,65 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
             const tanggal = formatTanggalIndo(document.getElementById('cetak-tanggal').value);
             const namaPenerima = document.getElementById('cetak-nama-penerima').value || '................';
             const jabPenerima = document.getElementById('cetak-jabatan-penerima').value || 'Penerima';
-            const uraian = document.getElementById('cetak-uraian').value || '-';
-            const nominal = Number(document.getElementById('cetak-nominal').value) || 0;
-            const qty = Number(document.getElementById('cetak-qty').value) || 1;
-            const bruto = nominal * qty;
+            const uraianRaw = document.getElementById('cetak-uraian').value.trim();
+            const uraian = uraianRaw || '-';
 
-            const trxRaw = mode === 'transaksi' ? appData.transaksi.find(t => t.id === document.getElementById('cetak-trx-select').value) : null;
-            const trx = trxRaw ? normalizeTransaksiItem(trxRaw) : null;
+            const groupItems = mode === 'transaksi' ? getKwitansiGroupById(document.getElementById('cetak-trx-select').value) : [];
+            const trx = groupItems.length ? groupItems[0] : null;
+            const isMulti = groupItems.length > 1;
             const satuanLabel = trx?.satuan || 'Bulan';
+
+            const nominalInput = Number(document.getElementById('cetak-nominal').value) || 0;
+            const qtyInput = Number(document.getElementById('cetak-qty').value) || 1;
+            const subtotalGroup = isMulti
+                ? groupItems.reduce((sum, it) => sum + ((Number(it.qty) || 1) * (Number(it.harga) || 0)), 0)
+                : 0;
+            const nominal = isMulti ? subtotalGroup : nominalInput;
+            const qty = isMulti ? 1 : qtyInput;
+            const bruto = isMulti ? subtotalGroup : (nominalInput * qtyInput);
+
             const ppnPct = Number(document.getElementById('cetak-ppn')?.value) || 0;
             const pphPct = Number(document.getElementById('cetak-pph')?.value) || 0;
-            const ppnNom = bruto * (ppnPct / 100);
-            const pphNom = bruto * (pphPct / 100);
+
+            let ppnBase = bruto;
+            let pphBase = bruto;
+            let ppnNom = bruto * (ppnPct / 100);
+            let pphNom = bruto * (pphPct / 100);
+            let ppnRateLabel = `${ppnPct}%`;
+            let pphRateLabel = pphPct === 2.5 ? '50%*5%' : `${pphPct}%`;
+
+            if (isMulti) {
+                const allSamePpn = groupItems.every(it => (Number(it.ppnPct) || 0) === (Number(groupItems[0].ppnPct) || 0));
+                const firstPpnPct = Number(groupItems.find(it => (Number(it.ppnPct) || 0) > 0)?.ppnPct) || 0;
+                if (!allSamePpn && ppnPct === firstPpnPct && firstPpnPct > 0) {
+                    const taxed = groupItems.filter(it => (Number(it.ppnPct) || 0) > 0);
+                    const distinctPpn = [...new Set(taxed.map(it => Number(it.ppnPct)))];
+                    ppnNom = taxed.reduce((sum, it) => sum + ((Number(it.qty) || 1) * (Number(it.harga) || 0) * ((Number(it.ppnPct) || 0) / 100)), 0);
+                    if (distinctPpn.length === 1) {
+                        ppnBase = taxed.reduce((sum, it) => sum + ((Number(it.qty) || 1) * (Number(it.harga) || 0)), 0);
+                        ppnRateLabel = `${distinctPpn[0]}%`;
+                    } else {
+                        ppnBase = 0;
+                        ppnRateLabel = 'per item';
+                    }
+                }
+
+                const allSamePph = groupItems.every(it => (Number(it.pphPct) || 0) === (Number(groupItems[0].pphPct) || 0));
+                const firstPphPct = Number(groupItems.find(it => (Number(it.pphPct) || 0) > 0)?.pphPct) || 0;
+                if (!allSamePph && pphPct === firstPphPct && firstPphPct > 0) {
+                    const taxed = groupItems.filter(it => (Number(it.pphPct) || 0) > 0);
+                    const distinctPph = [...new Set(taxed.map(it => Number(it.pphPct)))];
+                    pphNom = taxed.reduce((sum, it) => sum + ((Number(it.qty) || 1) * (Number(it.harga) || 0) * ((Number(it.pphPct) || 0) / 100)), 0);
+                    if (distinctPph.length === 1) {
+                        pphBase = taxed.reduce((sum, it) => sum + ((Number(it.qty) || 1) * (Number(it.harga) || 0)), 0);
+                        pphRateLabel = distinctPph[0] === 2.5 ? '50%*5%' : `${distinctPph[0]}%`;
+                    } else {
+                        pphBase = 0;
+                        pphRateLabel = 'per item';
+                    }
+                }
+            }
+
             const diterima = bruto + ppnNom - pphNom;
 
             const printArea = document.getElementById('print-area');
@@ -3797,7 +3937,9 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
             if (jenis === 'kwitansi') {
                 if (printArea) printArea.className = 'bg-transparent p-0 border-0 shadow-none text-slate-900 min-w-[960px]';
                 const borderStyle = 'style="border-bottom:1.5px solid #0f172a;"';
-                const isHonor = Boolean(trx?.pegawaiId) || /honor/i.test(uraian);
+                const isHonor = groupItems.length
+                    ? groupItems.some(it => Boolean(it.pegawaiId) || /honor/i.test(String(it.uraian || ''))) || /honor/i.test(uraian)
+                    : /honor/i.test(uraian);
                 const hasPpn = ppnPct > 0 || ppnNom > 0;
                 const hasPph = pphPct > 0 || pphNom > 0;
                 const showPpn = hasPpn || !isHonor;
@@ -3807,10 +3949,10 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                     <tr>
                         <td class="py-1 align-top">PPN</td>
                         <td class="py-1 align-top"></td>
-                        <td class="py-1 align-top"><span class="inline-block w-24 text-center kwitansi-num">${ppnPct}%</span></td>
-                        <td class="py-1 align-top text-center px-2">X</td>
-                        <td class="py-1 align-top kwitansi-num">Rp</td>
-                        <td class="py-1 align-top text-right pr-3 kwitansi-num">${formatAngkaRibuan(bruto)}</td>
+                        <td class="py-1 align-top"><span class="inline-block w-24 text-center kwitansi-num">${escapeHtml(ppnRateLabel)}</span></td>
+                        <td class="py-1 align-top text-center px-2">${ppnBase > 0 ? 'X' : ''}</td>
+                        <td class="py-1 align-top kwitansi-num">${ppnBase > 0 ? 'Rp' : ''}</td>
+                        <td class="py-1 align-top text-right pr-3 kwitansi-num">${ppnBase > 0 ? formatAngkaRibuan(ppnBase) : ''}</td>
                         <td class="py-1 align-top text-center px-2">=</td>
                         <td class="py-1 align-top kwitansi-num">Rp</td>
                         <td class="py-1 align-top text-right kwitansi-num" ${!showPph ? borderStyle : ''}>${formatAngkaDesimal(ppnNom)}</td>
@@ -3831,10 +3973,10 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                     <tr>
                         <td class="py-0.5 align-top">PPh</td>
                         <td class="py-0.5 align-top">:</td>
-                        <td class="py-0.5 align-top kwitansi-num"><span class="inline-block w-24 text-center">${pphPct === 2.5 ? '50%*5%' : pphPct + '%'}</span></td>
-                        <td class="py-0.5 align-top text-center px-2">X</td>
-                        <td class="py-0.5 align-top kwitansi-num">Rp</td>
-                        <td class="py-0.5 align-top text-right pr-3 kwitansi-num">${formatAngkaRibuan(bruto)}</td>
+                        <td class="py-0.5 align-top kwitansi-num"><span class="inline-block w-24 text-center">${escapeHtml(pphRateLabel)}</span></td>
+                        <td class="py-0.5 align-top text-center px-2">${pphBase > 0 ? 'X' : ''}</td>
+                        <td class="py-0.5 align-top kwitansi-num">${pphBase > 0 ? 'Rp' : ''}</td>
+                        <td class="py-0.5 align-top text-right pr-3 kwitansi-num">${pphBase > 0 ? formatAngkaRibuan(pphBase) : ''}</td>
                         <td class="py-0.5 align-top text-center px-2">=</td>
                         <td class="py-0.5 align-top kwitansi-num">Rp</td>
                         <td class="py-0.5 align-top text-right kwitansi-num" ${borderStyle}>${formatAngkaDesimal(pphNom)}</td>
@@ -3850,6 +3992,46 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                         <td class="py-0.5 align-top kwitansi-num">Rp</td>
                         <td class="py-0.5 align-top text-right kwitansi-num" ${borderStyle}>-</td>
                     </tr>`) : '';
+
+                const rincianRowsHtml = isMulti
+                    ? groupItems.map((it, idx) => {
+                        const itQty = Number(it.qty) || 1;
+                        const itHarga = Number(it.harga) || 0;
+                        const itBruto = itQty * itHarga;
+                        const itSatuan = it.satuan || 'pcs';
+                        const isLast = idx === groupItems.length - 1;
+                        return `
+                                    <tr>
+                                        <td class="py-0.5 align-top pr-2">${idx + 1}. ${escapeHtml(it.uraian)}</td>
+                                        <td class="py-0.5 align-top">:</td>
+                                        <td class="py-0.5 align-top kwitansi-num" style="width:155px;"><span class="inline-block w-10 text-center">${itQty}</span><span>${escapeHtml(itSatuan)}</span></td>
+                                        <td class="py-0.5 align-top text-center px-2" style="width:28px;">X</td>
+                                        <td class="py-0.5 align-top kwitansi-num" style="width:32px;">Rp</td>
+                                        <td class="py-0.5 align-top text-right pr-3 kwitansi-num" style="width:110px;">${formatAngkaRibuan(itHarga)}</td>
+                                        <td class="py-0.5 align-top text-center px-2" style="width:28px;">=</td>
+                                        <td class="py-0.5 align-top kwitansi-num" style="width:32px;">Rp</td>
+                                        <td class="py-0.5 align-top text-right kwitansi-num" style="width:130px;${isLast ? 'border-bottom:1.5px solid #0f172a;' : ''}">${formatAngkaDesimal(itBruto)}</td>
+                                    </tr>`;
+                    }).join('') + `
+                                    <tr>
+                                        <td colspan="6" class="py-1 text-right pr-4">Subtotal</td>
+                                        <td class="py-1 text-center px-2">=</td>
+                                        <td class="py-1 kwitansi-num">Rp</td>
+                                        <td class="py-1 text-right kwitansi-num" ${!showPpn && !showPph ? borderStyle : ''}>${formatAngkaDesimal(bruto)}</td>
+                                    </tr>`
+                    : `
+                                    <tr>
+                                        <td class="py-0.5 align-top">Jumlah Honor dibayarkan</td>
+                                        <td class="py-0.5 align-top">:</td>
+                                        <td class="py-0.5 align-top kwitansi-num" style="width:155px;"><span class="inline-block w-10 text-center">${qty}</span><span>${escapeHtml(satuanLabel)}</span></td>
+                                        <td class="py-0.5 align-top text-center px-2" style="width:28px;">X</td>
+                                        <td class="py-0.5 align-top kwitansi-num" style="width:32px;">Rp</td>
+                                        <td class="py-0.5 align-top text-right pr-3 kwitansi-num" style="width:110px;">${formatAngkaRibuan(nominal)}</td>
+                                        <td class="py-0.5 align-top text-center px-2" style="width:28px;">=</td>
+                                        <td class="py-0.5 align-top kwitansi-num" style="width:32px;">Rp</td>
+                                        <td class="py-0.5 align-top text-right kwitansi-num" style="width:130px;${!showPpn && !showPph ? 'border-bottom:1.5px solid #0f172a;' : ''}">${formatAngkaDesimal(bruto)}</td>
+                                    </tr>`;
+
                 body.innerHTML = `
                     <div class="kwitansi-frame">
                         <div class="kwitansi-frame-inner">
@@ -3877,23 +4059,13 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                                     </tr>
                                 </table>
 
-                                <table class="text-[15px] leading-[1.65] mb-8 border-collapse" style="margin-left:26px;width:calc(100% - 76px);">
+                                <table class="text-[15px] leading-[1.65] ${isMulti && groupItems.length >= 4 ? 'mb-4' : 'mb-8'} border-collapse" style="margin-left:26px;width:calc(100% - 76px);">
                                     <tr>
                                         <td class="py-0.5 align-top" style="width:190px;">Dengan Rincian</td>
                                         <td class="py-0.5 align-top" style="width:18px;">:</td>
                                         <td colspan="7"></td>
                                     </tr>
-                                    <tr>
-                                        <td class="py-0.5 align-top">Jumlah Honor dibayarkan</td>
-                                        <td class="py-0.5 align-top">:</td>
-                                        <td class="py-0.5 align-top kwitansi-num" style="width:155px;"><span class="inline-block w-10 text-center">${qty}</span><span>${escapeHtml(satuanLabel)}</span></td>
-                                        <td class="py-0.5 align-top text-center px-2" style="width:28px;">X</td>
-                                        <td class="py-0.5 align-top kwitansi-num" style="width:32px;">Rp</td>
-                                        <td class="py-0.5 align-top text-right pr-3 kwitansi-num" style="width:110px;">${formatAngkaRibuan(nominal)}</td>
-                                        <td class="py-0.5 align-top text-center px-2" style="width:28px;">=</td>
-                                        <td class="py-0.5 align-top kwitansi-num" style="width:32px;">Rp</td>
-                                        <td class="py-0.5 align-top text-right kwitansi-num" style="width:130px;${!showPpn && !showPph ? 'border-bottom:1.5px solid #0f172a;' : ''}">${formatAngkaDesimal(bruto)}</td>
-                                    </tr>
+                                    ${rincianRowsHtml}
                                     ${ppnRowHtml}
                                     ${pphRowHtml}
                                     <tr>
