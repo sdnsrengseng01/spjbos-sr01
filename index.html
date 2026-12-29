@@ -3659,39 +3659,28 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
         }
         function populateCetakTransaksiDropdown(autoSelectFirst = true, preferredId = '') {
             const sel = document.getElementById('cetak-trx-select');
-            const activeTw = (document.getElementById('cetak-tw')?.value || 'TW 4').replace(/\s+/g, '').toUpperCase();
+            if (!sel) return;
+            const twLabel = document.getElementById('cetak-tw')?.value || 'TW 1';
+            const activeTw = twLabel.replace(/\s+/g, '').toUpperCase();
             const allTrx = (appData.transaksi || []).map((t, i) => normalizeTransaksiItem(t, i));
-            const matching = allTrx.filter(t => t.tw === activeTw);
-            const ordered = matching.length ? matching : allTrx;
+            const matching = allTrx.filter(t => String(t.tw || '').replace(/\s+/g, '').toUpperCase() === activeTw);
 
-            if (!ordered.length) {
-                sel.innerHTML = `<option value="">-- Belum ada transaksi SPJ --</option>`;
+            if (!matching.length) {
+                sel.innerHTML = `<option value="">-- Belum ada transaksi di ${escapeHtml(twLabel)} --</option>`;
+                sel.value = '';
                 return;
             }
 
             const prev = preferredId || sel.value;
-            const optionsHtml = [];
-            if (matching.length) {
-                optionsHtml.push(`<optgroup label="Transaksi ${escapeHtml(activeTw)}">` + matching.map((t, idx) =>
-                    `<option value="${escapeHtml(t.id)}">[#${idx + 1} ${escapeHtml(t.bulan)}] ${escapeHtml(t.uraian)} — ${formatRupiah(t.totalBersih)}</option>`
-                ).join('') + `</optgroup>`);
-                const others = allTrx.filter(t => t.tw !== activeTw);
-                if (others.length) {
-                    optionsHtml.push(`<optgroup label="Triwulan Lainnya">` + others.map(t =>
-                        `<option value="${escapeHtml(t.id)}">[${escapeHtml(t.tw)} • ${escapeHtml(t.bulan)}] ${escapeHtml(t.uraian)} — ${formatRupiah(t.totalBersih)}</option>`
-                    ).join('') + `</optgroup>`);
-                }
-            } else {
-                optionsHtml.push(allTrx.map(t =>
-                    `<option value="${escapeHtml(t.id)}">[${escapeHtml(t.tw)} • ${escapeHtml(t.bulan)}] ${escapeHtml(t.uraian)} — ${formatRupiah(t.totalBersih)}</option>`
-                ).join(''));
-            }
+            const optionsHtml = `<optgroup label="Transaksi ${escapeHtml(activeTw)}">` + matching.map((t, idx) =>
+                `<option value="${escapeHtml(t.id)}">[#${idx + 1} ${escapeHtml(t.bulan)}] ${escapeHtml(t.uraian)} — ${formatRupiah(t.totalBersih)}</option>`
+            ).join('') + `</optgroup>`;
 
-            sel.innerHTML = optionsHtml.join('');
-            if (prev && allTrx.some(t => t.id === prev)) {
+            sel.innerHTML = optionsHtml;
+            if (prev && matching.some(t => t.id === prev)) {
                 sel.value = prev;
             } else if (autoSelectFirst) {
-                sel.value = ordered[0].id;
+                sel.value = matching[0].id;
             }
         }
         function handlePilihPenerima() {
@@ -3717,6 +3706,7 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                 document.getElementById('cetak-ppn').value = 0;
                 document.getElementById('cetak-pph').value = 0;
                 document.getElementById('cetak-uraian').value = '';
+                updateCetakNomor('');
                 updateCetakPreview();
                 return;
             }
