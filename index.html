@@ -3370,17 +3370,19 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                         normKey(n.pegawaiId)
                     ]);
 
-                    // Peta jumlah transaksi lama untuk mencegah duplikat saat upload ulang file yang sama
-                    const existingCount = new Map();
+                    // Simpan daftar transaksi lama per kunci untuk anti-duplikat sekaligus melengkapi No. Kwitansi yang kosong
+                    const existingByKey = new Map();
                     (appData.transaksi || []).forEach((t, i) => {
                         if (!t) return;
                         const k = makeTrxKey(normalizeTransaksiItem(t, i));
-                        existingCount.set(k, (existingCount.get(k) || 0) + 1);
+                        if (!existingByKey.has(k)) existingByKey.set(k, []);
+                        existingByKey.get(k).push(t);
                     });
 
                     const added = [];
                     const skippedRows = [];
                     let duplicateCount = 0;
+                    let updatedKwitansiCount = 0;
 
                     rows.forEach((r, idx) => {
                         const excelRow = typeof r.__rowNum__ === 'number' ? r.__rowNum__ + 1 : idx + 2;
@@ -3414,6 +3416,16 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                         const ppnPct = toNum(getVal(r, ['ppn (%)', 'ppn', 'ppnpct']), 0);
                         const pphPct = toNum(getVal(r, ['pph (%)', 'pph', 'pphpct']), 0);
                         const rkas = toNum(getVal(r, ['rkas / akb', 'rkas', 'akb']), 0);
+                        const noKwitansi = String(getVal(r, [
+                            'no. kwitansi',
+                            'no kwitansi',
+                            'nomor kwitansi',
+                            'no. kuitansi',
+                            'no kuitansi',
+                            'nomor kuitansi',
+                            'nokwitansi',
+                            'no_kwitansi'
+                        ]) || '').trim();
                         const pegRef = String(getVal(r, ['penerima honor', 'link penerima honor', 'pegawaiid', 'nama pegawai']) || '').trim().toLowerCase();
                         let pegawaiId = '';
                         if (pegRef) {
@@ -3436,13 +3448,29 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                             harga,
                             ppnPct,
                             pphPct,
-                            rkas
+                            rkas,
+                            noKwitansi
                         }, idx);
 
                         const key = makeTrxKey(item);
-                        const prevCount = existingCount.get(key) || 0;
-                        if (prevCount > 0) {
-                            existingCount.set(key, prevCount - 1);
+                        const queue = existingByKey.get(key);
+                        if (queue && queue.length > 0) {
+                            let matchIdx = -1;
+                            if (item.noKwitansi) {
+                                // 1. Utamakan pasangan dengan No. Kwitansi yang sudah persis sama
+                                matchIdx = queue.findIndex(existing => normKey(existing.noKwitansi) === normKey(item.noKwitansi));
+                                // 2. Jika belum ada, prioritaskan baris lama yang No. Kwitansinya masih kosong
+                                if (matchIdx < 0) {
+                                    matchIdx = queue.findIndex(existing => !String(existing.noKwitansi || '').trim());
+                                }
+                            }
+                            if (matchIdx < 0) matchIdx = 0;
+                            const [matchedTrx] = queue.splice(matchIdx, 1);
+
+                            if (item.noKwitansi && !String(matchedTrx.noKwitansi || '').trim()) {
+                                matchedTrx.noKwitansi = item.noKwitansi;
+                                updatedKwitansiCount++;
+                            }
                             duplicateCount++;
                             return;
                         }
@@ -3450,7 +3478,7 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                         added.push(item);
                     });
 
-                    if (!added.length) {
+                    if (!added.length && !updatedKwitansiCount) {
                         if (duplicateCount > 0) {
                             showToast(`Tidak ada transaksi baru (${duplicateCount} baris sudah ada sebelumnya sehingga dilewati).`);
                         } else {
@@ -3460,21 +3488,30 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                         return;
                     }
 
-                    appData.transaksi = [...(appData.transaksi || []), ...added];
+                    if (added.length) {
+                        appData.transaksi = [...(appData.transaksi || []), ...added];
+                    }
                     saveData();
                     renderTransaksiTable();
                     populateCetakTransaksiDropdown(true);
                     renderDashboard();
+                    if (document.getElementById('cetak-sumber-mode')?.value === 'transaksi') {
+                        updateCetakNomor(document.getElementById('cetak-trx-select')?.value || '');
+                    }
                     updateCetakPreview();
 
                     const infoParts = [];
-                    if (duplicateCount > 0) infoParts.push(`${duplicateCount} duplikat dilewati`);
+                    if (updatedKwitansiCount > 0) infoParts.push(`${updatedKwitansiCount} No. Kwitansi dilengkapi`);
+                    const skippedDupCount = duplicateCount - updatedKwitansiCount;
+                    if (skippedDupCount > 0) infoParts.push(`${skippedDupCount} duplikat dilewati`);
                     if (skippedRows.length > 0) {
                         const contohBaris = skippedRows.slice(0, 5).join(', ');
                         infoParts.push(`${skippedRows.length} baris Uraian kosong (baris ${contohBaris}${skippedRows.length > 5 ? ', dst.' : ''})`);
                         console.warn('Baris Excel dilewati (kolom Uraian kosong):', skippedRows);
                     }
-                    if (infoParts.length) {
+                    if (!added.length && updatedKwitansiCount > 0) {
+                        showToast(`${updatedKwitansiCount} No. Kwitansi berhasil dilengkapi ke transaksi yang sudah ada${infoParts.length > 1 ? ` (${infoParts.slice(1).join(', ')})` : ''}.`);
+                    } else if (infoParts.length) {
                         showToast(`${added.length} transaksi baru diimpor dari sheet "${sheetName}" (${infoParts.join(', ')}).`);
                     } else {
                         showToast(`${added.length} transaksi berhasil diimpor dari sheet "${sheetName}".`);
@@ -3487,7 +3524,6 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
             };
             reader.readAsArrayBuffer(file);
         }
-
         function openEditTrxModal(id) {
             const t = (appData.transaksi || []).find(x => x.id === id);
             if (!t) return;
