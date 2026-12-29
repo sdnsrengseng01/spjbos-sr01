@@ -194,6 +194,18 @@
         body.role-viewer #card-kelola-user {
             display: none !important;
         }
+        /* Kunci penuh input anggaran & checkbox pada Tab Dashboard untuk Viewer (Kepsek/Bendahara) */
+        body.role-viewer #tab-dashboard #sem1-anggaran,
+        body.role-viewer #tab-dashboard #sem1-silpa,
+        body.role-viewer #tab-dashboard #sem2-anggaran,
+        body.role-viewer #tab-dashboard #sem2-silpa,
+        body.role-viewer #tab-dashboard #sem2-gabung-sisa,
+        body.role-viewer #tab-dashboard label:has(#sem2-gabung-sisa) {
+            pointer-events: none !important;
+            opacity: 0.65 !important;
+            cursor: not-allowed !important;
+            background-color: #f1f5f9 !important;
+        }
         /* Sembunyikan menu selain Dashboard & Ringkasan saat Viewer dibatasi */
         body.role-viewer.tabs-restricted .nav-btn[data-tab="transaksi"],
         body.role-viewer.tabs-restricted .nav-btn[data-tab="cetak"],
@@ -2255,6 +2267,10 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
         function applyRoleUI() {
         const isViewer = isViewerRole();
         document.body.classList.toggle('role-viewer', isViewer);
+        ['sem1-anggaran', 'sem1-silpa', 'sem2-anggaran', 'sem2-silpa', 'sem2-gabung-sisa'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.disabled = isViewer;
+            });
     
         const allowed = getAllowedTabs();
         const isRestricted = isViewer && allowed !== 'all';
@@ -3105,6 +3121,23 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
             saveData();
             renderDashboard();
         }
+        function handleSemesterBudgetChange() {
+            if (isViewerRole()) return;
+            appData.anggaranSemester = {
+                sem1Anggaran: Number(document.getElementById('sem1-anggaran')?.value) || 0,
+                sem1Silpa: Number(document.getElementById('sem1-silpa')?.value) || 0,
+                sem2Anggaran: Number(document.getElementById('sem2-anggaran')?.value) || 0,
+                sem2Silpa: Number(document.getElementById('sem2-silpa')?.value) || 0,
+                gabungSisaSem1: document.getElementById('sem2-gabung-sisa')?.checked ?? true
+            };
+            saveData();
+            renderDashboard();
+        }
+        function saveAnggaranSemester() {
+            if (isViewerRole()) return;
+            handleSemesterBudgetChange();
+            showToast('Anggaran semester berhasil disimpan.');
+        }
         function saveAnggaranSemester() { handleSemesterBudgetChange(); showToast('Anggaran semester berhasil disimpan.'); }
         function renderAnggaranSemesterForm() {
             const sem = appData.anggaranSemester || DEFAULT_DATA.anggaranSemester;
@@ -3659,6 +3692,7 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
             showToast('Transaksi dihapus.');
         }
         function resetBelanjaAwalTahun() {
+            if (isViewerRole()) return;
             if (!confirm('Reset semua transaksi belanja & anggaran tahun berjalan ke Rp 0?')) return;
             appData.transaksi = [];
             appData.triwulan = (appData.triwulan || []).map(tw => ({ ...tw, saldoAwal: 0, belanjaAwal: 0 }));
