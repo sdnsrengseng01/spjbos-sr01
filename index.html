@@ -3994,34 +3994,21 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                     </tr>`) : '';
 
                 const rincianRowsHtml = isMulti
-                    ? groupItems.map((it, idx) => {
-                        const itQty = Number(it.qty) || 1;
-                        const itHarga = Number(it.harga) || 0;
-                        const itBruto = itQty * itHarga;
-                        const itSatuan = it.satuan || 'pcs';
-                        const isLast = idx === groupItems.length - 1;
-                        return `
+                    ? `
                                     <tr>
-                                        <td class="py-0.5 align-top pr-2">${idx + 1}. ${escapeHtml(it.uraian)}</td>
+                                        <td class="py-0.5 align-top">${isHonor ? 'Jumlah Honor dibayarkan' : 'Jumlah dibayarkan'}</td>
                                         <td class="py-0.5 align-top">:</td>
-                                        <td class="py-0.5 align-top kwitansi-num" style="width:155px;"><span class="inline-block w-10 text-center">${itQty}</span><span>${escapeHtml(itSatuan)}</span></td>
-                                        <td class="py-0.5 align-top text-center px-2" style="width:28px;">X</td>
-                                        <td class="py-0.5 align-top kwitansi-num" style="width:32px;">Rp</td>
-                                        <td class="py-0.5 align-top text-right pr-3 kwitansi-num" style="width:110px;">${formatAngkaRibuan(itHarga)}</td>
+                                        <td class="py-0.5 align-top kwitansi-num" style="width:155px;"><span class="inline-block w-10 text-center">${groupItems.length}</span><span>item</span></td>
+                                        <td class="py-0.5 align-top text-center px-2" style="width:28px;"></td>
+                                        <td class="py-0.5 align-top kwitansi-num" style="width:32px;"></td>
+                                        <td class="py-0.5 align-top text-right pr-3 kwitansi-num" style="width:110px;"></td>
                                         <td class="py-0.5 align-top text-center px-2" style="width:28px;">=</td>
                                         <td class="py-0.5 align-top kwitansi-num" style="width:32px;">Rp</td>
-                                        <td class="py-0.5 align-top text-right kwitansi-num" style="width:130px;${isLast ? 'border-bottom:1.5px solid #0f172a;' : ''}">${formatAngkaDesimal(itBruto)}</td>
-                                    </tr>`;
-                    }).join('') + `
-                                    <tr>
-                                        <td colspan="6" class="py-1 text-right pr-4">Subtotal</td>
-                                        <td class="py-1 text-center px-2">=</td>
-                                        <td class="py-1 kwitansi-num">Rp</td>
-                                        <td class="py-1 text-right kwitansi-num" ${!showPpn && !showPph ? borderStyle : ''}>${formatAngkaDesimal(bruto)}</td>
+                                        <td class="py-0.5 align-top text-right kwitansi-num" style="width:130px;${!showPpn && !showPph ? 'border-bottom:1.5px solid #0f172a;' : ''}">${formatAngkaDesimal(bruto)}</td>
                                     </tr>`
                     : `
                                     <tr>
-                                        <td class="py-0.5 align-top">Jumlah yang dibayarkan</td>
+                                        <td class="py-0.5 align-top">Jumlah Honor dibayarkan</td>
                                         <td class="py-0.5 align-top">:</td>
                                         <td class="py-0.5 align-top kwitansi-num" style="width:155px;"><span class="inline-block w-10 text-center">${qty}</span><span>${escapeHtml(satuanLabel)}</span></td>
                                         <td class="py-0.5 align-top text-center px-2" style="width:28px;">X</td>
