@@ -3796,7 +3796,12 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
             const body = document.getElementById('cetak-document-body');
             if (jenis === 'kwitansi') {
                 if (printArea) printArea.className = 'bg-transparent p-0 border-0 shadow-none text-slate-900 min-w-[960px]';
-                const ppnRowHtml = ppnPct > 0 || ppnNom > 0 ? `
+                const borderStyle = 'style="border-bottom:1.5px solid #0f172a;"';
+                const isHonor = Boolean(trx?.pegawaiId) || /honor/i.test(uraian);
+                const showPpn = ppnPct > 0 || ppnNom > 0;
+                const showPph = pphPct > 0 || pphNom > 0 || isHonor;
+
+                const ppnRowHtml = showPpn ? `
                     <tr>
                         <td class="py-1 align-top">PPN</td>
                         <td class="py-1 align-top"></td>
@@ -3806,7 +3811,20 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                         <td class="py-1 align-top text-right pr-3 kwitansi-num">${formatAngkaRibuan(bruto)}</td>
                         <td class="py-1 align-top text-center px-2">=</td>
                         <td class="py-1 align-top kwitansi-num">Rp</td>
-                        <td class="py-1 align-top text-right kwitansi-num">${formatAngkaDesimal(ppnNom)}</td>
+                        <td class="py-1 align-top text-right kwitansi-num" ${!showPph ? borderStyle : ''}>${formatAngkaDesimal(ppnNom)}</td>
+                    </tr>` : '';
+
+                const pphRowHtml = showPph ? `
+                    <tr>
+                        <td class="py-0.5 align-top">PPh</td>
+                        <td class="py-0.5 align-top">:</td>
+                        <td class="py-0.5 align-top kwitansi-num"><span class="inline-block w-24 text-center">${pphPct === 2.5 ? '50%*5%' : pphPct + '%'}</span></td>
+                        <td class="py-0.5 align-top text-center px-2">X</td>
+                        <td class="py-0.5 align-top kwitansi-num">Rp</td>
+                        <td class="py-0.5 align-top text-right pr-3 kwitansi-num">${formatAngkaRibuan(bruto)}</td>
+                        <td class="py-0.5 align-top text-center px-2">=</td>
+                        <td class="py-0.5 align-top kwitansi-num">Rp</td>
+                        <td class="py-0.5 align-top text-right kwitansi-num" ${borderStyle}>${formatAngkaDesimal(pphNom)}</td>
                     </tr>` : '';
                 body.innerHTML = `
                     <div class="kwitansi-frame">
@@ -3850,21 +3868,17 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
                                         <td class="py-0.5 align-top text-right pr-3 kwitansi-num" style="width:110px;">${formatAngkaRibuan(nominal)}</td>
                                         <td class="py-0.5 align-top text-center px-2" style="width:28px;">=</td>
                                         <td class="py-0.5 align-top kwitansi-num" style="width:32px;">Rp</td>
-                                        <td class="py-0.5 align-top text-right kwitansi-num" style="width:130px;">${formatAngkaDesimal(bruto)}</td>
+                                        <td class="py-0.5 align-top text-right kwitansi-num" style="width:130px;${!showPpn && !showPph ? 'border-bottom:1.5px solid #0f172a;' : ''}">${formatAngkaDesimal(bruto)}</td>
                                     </tr>
                                     ${ppnRowHtml}
+                                    ${pphRowHtml}
                                     <tr>
-                                        <td class="py-0.5 align-top">PPh</td>
-                                        <td class="py-0.5 align-top">:</td>
-                                        <td class="py-0.5 align-top kwitansi-num"><span class="inline-block w-24 text-center">${pphPct === 2.5 ? '50%*5%' : pphPct + '%'}</span></td>
-                                        <td class="py-0.5 align-top text-center px-2">X</td>
-                                        <td class="py-0.5 align-top kwitansi-num">Rp</td>
-                                        <td class="py-0.5 align-top text-right pr-3 kwitansi-num">${formatAngkaRibuan(bruto)}</td>
-                                        <td class="py-0.5 align-top text-center px-2">=</td>
-                                        <td class="py-0.5 align-top kwitansi-num">Rp</td>
-                                        <td class="py-0.5 align-top text-right kwitansi-num" style="border-bottom:1.5px solid #0f172a;">${formatAngkaDesimal(pphNom)}</td>
+                                        <td colspan="6" class="pt-1.5 text-right pr-4">Jumlah diterima</td>
+                                        <td class="pt-1.5 text-center px-2">=</td>
+                                        <td class="pt-1.5 kwitansi-num">Rp</td>
+                                        <td class="pt-1.5 text-right kwitansi-num">${formatAngkaDesimal(diterima)}</td>
                                     </tr>
-                                    <tr>
+                                </table>
                                         <td colspan="6" class="pt-1.5 text-right pr-4">Jumlah diterima</td>
                                         <td class="pt-1.5 text-center px-2">=</td>
                                         <td class="pt-1.5 kwitansi-num">Rp</td>
