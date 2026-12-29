@@ -2242,9 +2242,8 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
         const LOGIN_TABS_KEY = 'spj_bos_auth_tabs';
         let cachedUsersList = [];
 
-        function isDashboardReadOnly() {
-          const role = String(sessionStorage.getItem(LOGIN_ROLE_KEY) || '').trim().toLowerCase();
-          return ['kepsek', 'kepala sekolah', 'bendahara'].includes(role);
+        function isViewerRole() {
+            return sessionStorage.getItem(LOGIN_ROLE_KEY) === 'viewer';
         }
 
         function getAllowedTabs() {
