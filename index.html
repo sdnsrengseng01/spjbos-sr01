@@ -78,7 +78,7 @@
         .tt-kop-logo {
             width: 72px;
             margin-left: 16px;
-            margin-right: 12px;
+            margin-right: 24px;
             flex-shrink: 0;
         }
         .tt-kop-logo img {
@@ -3927,7 +3927,7 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
             const textBlock = `<div class="text-center"><p class="text-[18px] font-bold uppercase tracking-wide leading-tight">${escapeHtml(s.pemerintah)}</p><p class="text-[13px] font-semibold uppercase leading-tight mt-0.5">${escapeHtml(s.sudin)}</p><h2 class="text-2xl font-extrabold uppercase tracking-wide leading-tight mt-1">${escapeHtml(s.nama)}</h2><p class="text-xs text-slate-700 mt-0.5">${escapeHtml(s.alamat)}</p>${alamat2Html}</div>`;
             const logoSrc = s.kopLogo || DEFAULT_LOGO_URL;
             if (logoSrc) {
-                return `<div class="flex items-center justify-center gap-3 -ml-12"><img src="${escapeHtml(logoSrc)}" data-fallback="${escapeHtml(FALLBACK_LOGO_URL)}" onerror="if(this.dataset.fallback && this.src!==this.dataset.fallback){this.src=this.dataset.fallback;}" alt="Logo Kop Surat" class="h-20 w-auto object-contain shrink-0 mr-1">${textBlock}</div>`;
+                return `<div class="flex items-center justify-center gap-6 -ml-12"><img src="${escapeHtml(logoSrc)}" data-fallback="${escapeHtml(FALLBACK_LOGO_URL)}" onerror="if(this.dataset.fallback && this.src!==this.dataset.fallback){this.src=this.dataset.fallback;}" alt="Logo Kop Surat" class="h-20 w-auto object-contain shrink-0 mr-2">${textBlock}</div>`;
             }
             return textBlock;
         }
