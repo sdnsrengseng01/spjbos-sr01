@@ -2539,12 +2539,12 @@ Deddy Ramdhani, S.Pd | Operator | Operator SPMB</textarea>
         const NAMA_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
         const NAMA_BULAN_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'];
 
-        const DEFAULT_LOGO_URL = 'https://lh3.googleusercontent.com/d/1MLMKVhBGMLyxUluxXuPfmKz-5RHd9L8m';
-        const FALLBACK_LOGO_URL = 'https://drive.google.com/uc?export=view&id=1MLMKVhBGMLyxUluxXuPfmKz-5RHd9L8m';
+        const DEFAULT_LOGO_URL = 'logo-jaya-raya.png';
+        const FALLBACK_LOGO_URL = 'logo-sr01.png';
 
         function normalizeKopLogo(sekolah) {
             const next = sekolah || {};
-            if (!next.kopLogo) {
+            if (!next.kopLogo || next.kopLogo.includes('googleusercontent.com') || next.kopLogo.includes('drive.google.com')) {
                 next.kopLogo = DEFAULT_LOGO_URL;
             }
             return next;
